@@ -1,0 +1,183 @@
+.agenda-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.agenda-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agenda-navigation .btn {
+  padding: 9px 16px;
+  font-size: 0.88rem;
+}
+
+.agenda-select-eleve {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.agenda-select-eleve select {
+  padding: 9px 12px;
+  min-width: 220px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 0.94rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-text);
+}
+
+.agenda-periode {
+  margin-top: 18px;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+
+.agenda-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.agenda-jour {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.agenda-jour-actuel {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary) inset;
+}
+
+.agenda-jour-entete {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--color-primary-soft);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.agenda-jour-nom {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.agenda-jour-date {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.agenda-jour-corps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.agenda-creneau {
+  padding: 8px 10px;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: rgba(10, 58, 107, 0.04);
+}
+
+.agenda-creneau-heure {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-primary);
+}
+
+.agenda-creneau-cours {
+  margin-top: 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.agenda-creneau-detail {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.agenda-pastille {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.agenda-pastille-etiquette {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.agenda-pastille-devoir {
+  background: rgba(212, 160, 23, 0.14);
+  color: #6b5200;
+}
+
+.agenda-pastille-devoir .agenda-pastille-etiquette {
+  color: var(--color-accent);
+}
+
+.agenda-pastille-evaluation {
+  background: rgba(180, 35, 24, 0.08);
+  color: var(--color-danger);
+}
+
+.agenda-jour-vide {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* Sous 720 px, la grille devient une liste : une carte par jour, pleine
+   largeur, pour rester lisible sur les téléphones. */
+@media (max-width: 720px) {
+  .agenda-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .agenda-jour-entete {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .agenda-barre {
+    align-items: stretch;
+  }
+
+  .agenda-select-eleve select {
+    min-width: 0;
+    width: 100%;
+  }
+}

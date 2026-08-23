@@ -1,0 +1,135 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px) saturate(1.15);
+  border-bottom: 1px solid rgba(216, 224, 230, 0.95);
+}
+
+.navbar-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 24px;
+}
+
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.navbar-logo {
+  display: flex;
+  color: var(--color-primary);
+}
+
+.navbar-brand-mark {
+  color: var(--color-primary-mid);
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.navbar-link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--transition),
+    background-color var(--transition);
+}
+
+.navbar-link:hover {
+  color: var(--color-text);
+  background: rgba(18, 24, 38, 0.04);
+}
+
+.navbar-link-active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.navbar-link-login {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  padding: 8px 10px;
+}
+
+.navbar-link-login:hover {
+  color: var(--color-primary-mid);
+}
+
+.navbar-cta {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.navbar-cta:hover {
+  background: var(--color-primary-mid);
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-user-name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.navbar-logout {
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-strong);
+}
+
+.navbar-logout:hover {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+  background: rgba(180, 35, 24, 0.06);
+}
+
+@media (max-width: 960px) {
+  .navbar-links {
+    display: none;
+  }
+}

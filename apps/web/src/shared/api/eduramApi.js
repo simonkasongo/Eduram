@@ -1,0 +1,577 @@
+import { apiFetch, apiFetchTexte } from './client';
+import { enfiler, envoyerOuEnfiler, estErreurReseau, estHorsLigne } from '../offline/fileLocale';
+
+/** Sérialise un objet de filtres en chaîne de requête, en ignorant les vides. */
+function chaineRequete(params = {}) {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([cle, valeur]) => {
+    if (valeur !== undefined && valeur !== null && String(valeur).trim() !== '') {
+      q.set(cle, valeur);
+    }
+  });
+  const qs = q.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export const eduramApi = {
+  /** `identifiant` accepte une adresse e-mail ou un numéro de téléphone. */
+  login: (identifiant, motDePasse) =>
+    apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifiant, motDePasse }),
+    }),
+
+  moi: () => apiFetch('/auth/me'),
+
+  changerMotDePasse: (motDePasseActuel, nouveauMotDePasse) =>
+    apiFetch('/auth/mot-de-passe', {
+      method: 'POST',
+      body: JSON.stringify({ motDePasseActuel, nouveauMotDePasse }),
+    }),
+
+  /** Inscription publique : école uniquement. */
+  inscrireEcole: (payload) =>
+    apiFetch('/auth/register-ecole', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  etablissementCourant: () => apiFetch('/etablissements/courant'),
+
+  classes: () => apiFetch('/etablissements/classes'),
+
+  users: {
+    lister: (role) =>
+      apiFetch(role ? `/users?role=${encodeURIComponent(role)}` : '/users'),
+    elevesSansParent: () => apiFetch('/users/eleves-sans-parent'),
+    creerEleve: (payload) =>
+      apiFetch('/users/eleves', { method: 'POST', body: JSON.stringify(payload) }),
+    creerEnseignant: (payload) =>
+      apiFetch('/users/enseignants', { method: 'POST', body: JSON.stringify(payload) }),
+    creerParent: (payload) =>
+      apiFetch('/users/parents', { method: 'POST', body: JSON.stringify(payload) }),
+    creerStaff: (payload) =>
+      apiFetch('/users/staff', { method: 'POST', body: JSON.stringify(payload) }),
+  },
+
+  enseignants: {
+    lister: () => apiFetch('/enseignants'),
+    detail: (id) => apiFetch(`/enseignants/${id}`),
+    cours: () => apiFetch('/enseignants/cours'),
+    mettreAJour: (id, payload) =>
+      apiFetch(`/enseignants/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+    attribuer: (id, payload) =>
+      apiFetch(`/enseignants/${id}/attributions`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    retirerAttribution: (attributionId) =>
+      apiFetch(`/enseignants/attributions/${attributionId}`, { method: 'DELETE' }),
+  },
+
+  notes: {
+    lister: () => apiFetch('/notes'),
+    eleves: () => apiFetch('/notes/eleves'),
+    creer: (payload) =>
+      envoyerOuEnfiler('evaluation', payload, () =>
+        apiFetch('/notes', { method: 'POST', body: JSON.stringify(payload) })
+      ),
+  },
+
+  devoirs: {
+    lister: () => apiFetch('/devoirs'),
+    creer: (payload) =>
+      apiFetch('/devoirs', { method: 'POST', body: JSON.stringify(payload) }),
+  },
+
+  presences: {
+    lister: () => apiFetch('/presences'),
+    creer: async (payload) => {
+      if (!estHorsLigne()) {
+        try {
+          return await apiFetch('/presences', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+        } catch (err) {
+          if (!estErreurReseau(err)) throw err;
+        }
+      }
+
+      const lignes = Array.isArray(payload?.lignes) ? payload.lignes : [payload];
+      lignes.forEach((ligne) => {
+        enfiler('presence', {
+          eleveId: ligne.eleveId,
+          classeId: payload.classeId ?? ligne.classeId,
+          attributionCoursId: ligne.attributionCoursId,
+          datePresence: payload.datePresence ?? ligne.datePresence,
+          statut: ligne.statut,
+          justificatif: ligne.justificatif,
+        });
+      });
+      return { horsLigne: true, enfilees: lignes.length };
+    },
+  },
+
+  communication: {
+    annonces: () => apiFetch('/communication/annonces'),
+    notifications: () => apiFetch('/communication/notifications'),
+    messages: () => apiFetch('/communication/messages'),
+    envoyerMessage: (payload) =>
+      apiFetch('/communication/messages', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  finances: {
+    factures: () => apiFetch('/finances/factures'),
+    etatComptes: (params = {}) => apiFetch(`/finances/etat-comptes${chaineRequete(params)}`),
+    abonnement: () => apiFetch('/finances/abonnement'),
+    payer: (payload) =>
+      apiFetch('/finances/paiements', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    /** Opérateurs Mobile Money et banques configurés par l'école. */
+    operateurs: () => apiFetch('/finances/operateurs'),
+    /** Dernier taux USD → CDF enregistré par l'établissement. */
+    taux: () => apiFetch('/finances/taux'),
+    definirTaux: (payload) =>
+      apiFetch('/finances/taux', { method: 'POST', body: JSON.stringify(payload) }),
+    /** Reçu imprimable d'un encaissement (document HTML A5). */
+    recu: (paiementId) => apiFetchTexte(`/finances/paiements/${paiementId}/recu`),
+  },
+
+  /** Rattachement des enfants à un compte tuteur, par matricule. */
+  parents: {
+    mesEnfants: () => apiFetch('/parents/mes-enfants'),
+    rattacher: (payload) =>
+      apiFetch('/parents/rattachements', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    detacher: (eleveId) =>
+      apiFetch(`/parents/rattachements/${eleveId}`, { method: 'DELETE' }),
+  },
+
+  /** Justification d'absence : demande du tuteur, validation par l'école. */
+  absences: {
+    justifications: (params = {}) =>
+      apiFetch(`/absences/justifications${chaineRequete(params)}`),
+    /** Absences constatées pour lesquelles aucune demande n'existe encore. */
+    aJustifier: () => apiFetch('/absences/a-justifier'),
+    demander: (payload) =>
+      apiFetch('/absences/justifications', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    traiter: (id, payload) =>
+      apiFetch(`/absences/justifications/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  /** Bulletins au format EPST, archivés par année et par période. */
+  bulletins: {
+    lister: (params = {}) => apiFetch(`/bulletins${chaineRequete(params)}`),
+    detail: (eleveId, params = {}) =>
+      apiFetch(`/bulletins/eleve/${eleveId}${chaineRequete(params)}`),
+    periodes: () => apiFetch('/bulletins/periodes'),
+    generer: (payload) =>
+      apiFetch('/bulletins/generation', { method: 'POST', body: JSON.stringify(payload) }),
+    publier: (id, publie) =>
+      apiFetch(`/bulletins/${id}/publication`, {
+        method: 'PUT',
+        body: JSON.stringify({ publie }),
+      }),
+    /** Document imprimable : le navigateur se charge de l'export PDF. */
+    document: (id) => apiFetchTexte(`/bulletins/${id}/document`),
+  },
+
+  /** Horaire hebdomadaire, devoirs et évaluations positionnés sur les périodes. */
+  agenda: {
+    semaine: (params = {}) => apiFetch(`/agenda/semaine${chaineRequete(params)}`),
+    /** Élèves accessibles à l'utilisateur, pour le sélecteur d'agenda. */
+    elevesAccessibles: () => apiFetch('/agenda/eleves'),
+  },
+
+  /** Documents et liens partagés par l'école et les enseignants. */
+  ressources: {
+    lister: (params = {}) => apiFetch(`/ressources${chaineRequete(params)}`),
+    dossiers: () => apiFetch('/ressources/dossiers'),
+    creerDossier: (payload) =>
+      apiFetch('/ressources/dossiers', { method: 'POST', body: JSON.stringify(payload) }),
+    creer: (payload) =>
+      apiFetch('/ressources', { method: 'POST', body: JSON.stringify(payload) }),
+    mettreAJour: (id, payload) =>
+      apiFetch(`/ressources/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+    partager: (id, payload) =>
+      apiFetch(`/ressources/${id}/partages`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    supprimer: (id) => apiFetch(`/ressources/${id}`, { method: 'DELETE' }),
+  },
+
+  /** Suivi des observations et interventions. */
+  soi: {
+    descripteurs: () => apiFetch('/soi/descripteurs'),
+    creerDescripteur: (payload) =>
+      apiFetch('/soi/descripteurs', { method: 'POST', body: JSON.stringify(payload) }),
+    observations: (params = {}) => apiFetch(`/soi/observations${chaineRequete(params)}`),
+    creerObservation: (payload) =>
+      apiFetch('/soi/observations', { method: 'POST', body: JSON.stringify(payload) }),
+    interventions: (params = {}) => apiFetch(`/soi/interventions${chaineRequete(params)}`),
+    creerIntervention: (payload) =>
+      apiFetch('/soi/interventions', { method: 'POST', body: JSON.stringify(payload) }),
+    /** Portrait de la classe ou de l'établissement. */
+    tableauDeBord: (params = {}) => apiFetch(`/soi/tableau-de-bord${chaineRequete(params)}`),
+    dossierEleve: (eleveId) => apiFetch(`/soi/eleves/${eleveId}`),
+    protocoles: () => apiFetch('/soi/protocoles'),
+    creerProtocole: (payload) =>
+      apiFetch('/soi/protocoles', { method: 'POST', body: JSON.stringify(payload) }),
+    basculerProtocole: (id, actif) =>
+      apiFetch(`/soi/protocoles/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ actif }),
+      }),
+    declenchements: (params = {}) => apiFetch(`/soi/declenchements${chaineRequete(params)}`),
+    traiterDeclenchement: (id, payload) =>
+      apiFetch(`/soi/declenchements/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  /** Campagne annuelle de réinscription. */
+  reinscription: {
+    campagnes: () => apiFetch('/reinscription/campagnes'),
+    creerCampagne: (payload) =>
+      apiFetch('/reinscription/campagnes', { method: 'POST', body: JSON.stringify(payload) }),
+    /** Ouvre la campagne : crée une demande par élève et prévient les tuteurs. */
+    lancerCampagne: (id) =>
+      apiFetch(`/reinscription/campagnes/${id}/lancement`, { method: 'POST' }),
+    demandes: (params = {}) => apiFetch(`/reinscription/demandes${chaineRequete(params)}`),
+    /** Confirmation par le tuteur. */
+    confirmer: (id, payload) =>
+      apiFetch(`/reinscription/demandes/${id}/confirmation`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    /** Validation ou refus par l'école ; la validation crée l'inscription. */
+    traiter: (id, payload) =>
+      apiFetch(`/reinscription/demandes/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  /** Modules activés par l'établissement. */
+  modules: {
+    lister: () => apiFetch('/configuration/modules'),
+    enregistrer: (entrees) =>
+      apiFetch('/configuration/modules', {
+        method: 'PUT',
+        body: JSON.stringify({ modules: entrees }),
+      }),
+    reseau: () => apiFetch('/configuration/reseau'),
+    enregistrerReseau: (payload) =>
+      apiFetch('/configuration/reseau', { method: 'PUT', body: JSON.stringify(payload) }),
+  },
+
+  /** File des notifications sortantes (SMS, WhatsApp, e-mail). */
+  notificationsSortantes: {
+    lister: (params = {}) => apiFetch(`/notifications/file${chaineRequete(params)}`),
+    statistiques: () => apiFetch('/notifications/statistiques'),
+    traiterFile: () => apiFetch('/notifications/traitement', { method: 'POST' }),
+  },
+
+  /** Rejeu des saisies effectuées hors ligne. */
+  synchronisation: {
+    pousser: (operations) =>
+      apiFetch('/sync/operations', {
+        method: 'POST',
+        body: JSON.stringify({ operations }),
+      }),
+  },
+};
+
+/** Normalise les colonnes SQL PascalCase vers camelCase côté UI. */
+export function mapEvaluation(row) {
+  return {
+    id: row.Id,
+    eleveId: row.EleveId,
+    attributionCoursId: row.AttributionCoursId,
+    periodeId: row.PeriodeId,
+    type: row.Type,
+    intitule: row.Intitule,
+    pointsObtenus: Number(row.PointsObtenus),
+    pointsMax: Number(row.PointsMax),
+    dateEvaluation: row.DateEvaluation,
+    coursNom: row.CoursNom,
+    eleveNom: [row.ElevePrenom, row.EleveNom].filter(Boolean).join(' '),
+  };
+}
+
+export function mapDevoir(row) {
+  return {
+    id: row.Id,
+    titre: row.Titre,
+    description: row.Description,
+    type: row.Type,
+    dateLimite: row.DateLimite,
+    noteSur: Number(row.NoteSur),
+    coursNom: row.CoursNom,
+    classeNom: row.ClasseNom,
+  };
+}
+
+export function mapPresence(row) {
+  return {
+    id: row.Id,
+    eleveId: row.EleveId,
+    classeId: row.ClasseId,
+    datePresence: row.DatePresence,
+    statut: row.Statut,
+    justificatif: row.Justificatif,
+    eleveNom: [row.ElevePrenom, row.EleveNom].filter(Boolean).join(' '),
+  };
+}
+
+export function mapFacture(row) {
+  return {
+    id: row.Id,
+    eleveId: row.EleveId,
+    montantDu: Number(row.MontantDu),
+    montantPaye: Number(row.MontantPaye),
+    solde: Number(row.Solde),
+    statut: row.Statut,
+    dateEcheance: row.DateEcheance,
+    fraisLibelle: row.FraisLibelle,
+    eleveNom: [row.ElevePrenom, row.EleveNom].filter(Boolean).join(' '),
+  };
+}
+
+export function mapAnnonce(row) {
+  return {
+    id: row.Id,
+    titre: row.Titre,
+    contenu: row.Contenu,
+    rolesCibles: String(row.RolesCibles || '')
+      .split(',')
+      .map((r) => r.trim())
+      .filter(Boolean),
+    epinglee: Boolean(row.Epinglee),
+    datePublication: row.DatePublication,
+    auteurNom: [row.AuteurPrenom, row.AuteurNom].filter(Boolean).join(' '),
+  };
+}
+
+export function mapMessage(row) {
+  return {
+    id: row.Id,
+    expediteurId: row.ExpediteurId,
+    destinataireId: row.DestinataireId,
+    destinataireRole: row.DestinataireRole,
+    objet: row.Objet,
+    contenu: row.Contenu,
+    dateEnvoi: row.DateEnvoi,
+    expediteurNom: [row.ExpediteurPrenom, row.ExpediteurNom].filter(Boolean).join(' '),
+    destinataireNom: [row.DestinatairePrenom, row.DestinataireNom].filter(Boolean).join(' '),
+  };
+}
+
+export function mapNotification(row) {
+  return {
+    id: row.Id,
+    type: row.Type,
+    contenu: row.Contenu,
+    lienAction: row.LienAction,
+    canal: row.Canal,
+    lu: Boolean(row.Lu),
+    dateCreation: row.DateCreation,
+    utilisateurId: row.UtilisateurId,
+  };
+}
+
+const nomComplet = (...parties) => parties.filter(Boolean).join(' ');
+
+export function mapEnfant(row) {
+  return {
+    id: row.Id ?? row.UtilisateurId,
+    nom: nomComplet(row.Prenom, row.Nom, row.Postnom),
+    matricule: row.Matricule,
+    classeNom: row.ClasseNom,
+    niveau: row.Niveau,
+    lienParente: row.LienParente,
+    dateNaissance: row.DateNaissance,
+    statutScolaire: row.StatutScolaire,
+  };
+}
+
+export function mapJustification(row) {
+  return {
+    id: row.Id,
+    presenceId: row.PresenceId,
+    eleveId: row.EleveId,
+    eleveNom: nomComplet(row.ElevePrenom, row.EleveNom),
+    classeNom: row.ClasseNom,
+    categorie: row.Categorie,
+    motif: row.Motif,
+    dateDebut: row.DateDebut,
+    dateFin: row.DateFin,
+    statut: row.Statut,
+    pieceJointeUrl: row.PieceJointeUrl,
+    commentaireEcole: row.CommentaireEcole,
+    dateDemande: row.DateDemande,
+    dateTraitement: row.DateTraitement,
+    demandeParNom: nomComplet(row.DemandeurPrenom, row.DemandeurNom),
+    traiteParNom: nomComplet(row.TraiteurPrenom, row.TraiteurNom),
+  };
+}
+
+export function mapBulletin(row) {
+  return {
+    id: row.Id,
+    eleveId: row.EleveId,
+    eleveNom: nomComplet(row.ElevePrenom, row.EleveNom),
+    matricule: row.Matricule,
+    classeNom: row.ClasseNom,
+    anneeLibelle: row.AnneeLibelle,
+    periodeLibelle: row.PeriodeLibelle,
+    periodeId: row.PeriodeId,
+    total: row.TotalPoints == null ? null : Number(row.TotalPoints),
+    maxima: row.MaximaPoints == null ? null : Number(row.MaximaPoints),
+    pourcentage: row.Pourcentage == null ? null : Number(row.Pourcentage),
+    place: row.Place == null ? null : Number(row.Place),
+    effectif: row.EffectifClasse == null ? null : Number(row.EffectifClasse),
+    mention: row.Mention,
+    publie: Boolean(row.Publie),
+    dateGeneration: row.DateGeneration,
+  };
+}
+
+export function mapCreneauAgenda(row) {
+  return {
+    id: row.Id,
+    jour: row.JourSemaine,
+    heureDebut: row.HeureDebut,
+    heureFin: row.HeureFin,
+    salle: row.Salle,
+    coursNom: row.CoursNom,
+    classeNom: row.ClasseNom,
+    enseignantNom: nomComplet(row.EnseignantPrenom, row.EnseignantNom),
+    attributionCoursId: row.AttributionCoursId,
+  };
+}
+
+export function mapRessource(row) {
+  return {
+    id: row.Id,
+    titre: row.Titre,
+    type: row.Type,
+    url: row.Url,
+    note: row.Note,
+    dossierId: row.DossierId,
+    dossierNom: row.DossierNom,
+    coursNom: row.CoursNom,
+    classeNom: row.ClasseNom,
+    attributionCoursId: row.AttributionCoursId,
+    proprietaireNom: nomComplet(row.ProprietairePrenom, row.ProprietaireNom),
+    dateCreation: row.DateCreation,
+    visibleEleves: row.VisibleEleves == null ? true : Boolean(row.VisibleEleves),
+    visibleParents: row.VisibleParents == null ? true : Boolean(row.VisibleParents),
+  };
+}
+
+export function mapObservation(row) {
+  return {
+    id: row.Id,
+    eleveId: row.EleveId,
+    eleveNom: nomComplet(row.ElevePrenom, row.EleveNom),
+    classeNom: row.ClasseNom,
+    descripteurId: row.DescripteurId,
+    descripteur: row.DescripteurLibelle,
+    categorie: row.Categorie,
+    gravite: Number(row.Gravite || 0),
+    lieu: row.Lieu,
+    commentaire: row.Commentaire,
+    dateObservation: row.DateObservation,
+    auteurNom: nomComplet(row.AuteurPrenom, row.AuteurNom),
+    partageParent: Boolean(row.PartageParent),
+    partageEleve: Boolean(row.PartageEleve),
+  };
+}
+
+export function mapIntervention(row) {
+  return {
+    id: row.Id,
+    eleveId: row.EleveId,
+    eleveNom: nomComplet(row.ElevePrenom, row.EleveNom),
+    observationId: row.ObservationId,
+    observationLibelle: row.DescripteurLibelle,
+    type: row.Type,
+    libelle: row.Libelle,
+    description: row.Description,
+    dateIntervention: row.DateIntervention,
+    resultat: row.Resultat,
+    auteurNom: nomComplet(row.AuteurPrenom, row.AuteurNom),
+    partageParent: Boolean(row.PartageParent),
+  };
+}
+
+export function mapDeclenchement(row) {
+  return {
+    id: row.Id,
+    protocoleId: row.ProtocoleId,
+    protocoleNom: row.ProtocoleNom,
+    eleveId: row.EleveId,
+    eleveNom: nomComplet(row.ElevePrenom, row.EleveNom),
+    classeNom: row.ClasseNom,
+    occurrences: Number(row.NombreOccurrences || 0),
+    dateDeclenchement: row.DateDeclenchement,
+    traite: Boolean(row.Traite),
+    commentaire: row.Commentaire,
+    traiteParNom: nomComplet(row.TraiteurPrenom, row.TraiteurNom),
+  };
+}
+
+export function mapDemandeReinscription(row) {
+  return {
+    id: row.Id,
+    campagneId: row.CampagneId,
+    eleveId: row.EleveId,
+    eleveNom: nomComplet(row.ElevePrenom, row.EleveNom),
+    matricule: row.Matricule,
+    classeActuelle: row.ClasseActuelleNom,
+    classeSouhaiteeId: row.ClasseSouhaiteeId,
+    classeSouhaitee: row.ClasseSouhaiteeNom,
+    statut: row.Statut,
+    dateDemande: row.DateDemande,
+    commentaireParent: row.CommentaireParent,
+    commentaireEcole: row.CommentaireEcole,
+    tuteurTelephone: row.TuteurTelephone,
+    tuteurEmail: row.TuteurEmail,
+    adresseMiseAJour: row.AdresseMiseAJour,
+    campagneLibelle: row.CampagneLibelle,
+    dateFermeture: row.DateFermeture,
+  };
+}
+
+export function mapMessageSortant(row) {
+  return {
+    id: row.Id,
+    destinataire: row.Destinataire,
+    canal: row.Canal,
+    gabarit: row.Gabarit,
+    contenu: row.Contenu,
+    statut: row.Statut,
+    tentatives: Number(row.Tentatives || 0),
+    derniereErreur: row.DerniereErreur,
+    dateCreation: row.DateCreation,
+    dateEnvoi: row.DateEnvoi,
+    destinataireNom: nomComplet(row.UtilisateurPrenom, row.UtilisateurNom),
+  };
+}

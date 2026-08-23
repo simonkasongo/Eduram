@@ -1,0 +1,143 @@
+================================================================================
+EDURAM — Comptes de démonstration
+================================================================================
+Mot de passe commun à TOUS les comptes :  Demo123!
+
+Connexion : e-mail OU numéro de téléphone (champ « identifiant »).
+Après un `npm run db:seed` (ou `npm run db:reset`), ces comptes existent.
+
+Écoles seedées
+  1. Collège Boboto          (données riches)
+  2. Complexe Scolaire Malula
+  3. Institut Saint-Raphaël
+
+
+--------------------------------------------------------------------------------
+1. SUPER ADMINISTRATEUR  (plateforme, hors établissement)
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    Téléphone
+superadmin@eduram.cd            Demo123!        +243 800 000 000
+
+
+--------------------------------------------------------------------------------
+2. DIRECTEUR
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    École
+directeur.boboto@eduram.cd      Demo123!        Collège Boboto
+directeur.malula@eduram.cd      Demo123!        Complexe Scolaire Malula
+directeur.straphael@eduram.cd   Demo123!        Institut Saint-Raphaël
+
+Téléphone Boboto : +243 810 100 001
+
+
+--------------------------------------------------------------------------------
+3. DIRECTEUR DES ÉTUDES  (préfet)
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    École
+prefet.boboto@eduram.cd         Demo123!        Collège Boboto   ← compte principal
+adjoint.boboto@eduram.cd        Demo123!        Collège Boboto (adjoint)
+prefet.malula@eduram.cd         Demo123!        Complexe Scolaire Malula
+prefet.straphael@eduram.cd      Demo123!        Institut Saint-Raphaël
+
+Téléphone Boboto (préfet) : +243 810 100 010
+Téléphone Boboto (adjoint) : +243 810 100 007
+
+
+--------------------------------------------------------------------------------
+4. DIRECTEUR DE DISCIPLINE
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    École
+discipline.boboto@eduram.cd     Demo123!        Collège Boboto
+censeur.boboto@eduram.cd        Demo123!        Collège Boboto
+
+Téléphone : +243 810 100 004  /  +243 810 100 008
+
+
+--------------------------------------------------------------------------------
+5. SECRÉTAIRE
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    École
+secretaire.boboto@eduram.cd     Demo123!        Collège Boboto
+secretaire2.boboto@eduram.cd    Demo123!        Collège Boboto
+
+Téléphone : +243 810 100 002  /  +243 810 100 005
+
+
+--------------------------------------------------------------------------------
+6. ÉCONOME  (caisse / finances)
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    École
+econome.boboto@eduram.cd        Demo123!        Collège Boboto
+caisse.boboto@eduram.cd         Demo123!        Collège Boboto
+
+Téléphone : +243 810 100 003  /  +243 810 100 006
+
+
+--------------------------------------------------------------------------------
+7. ENSEIGNANT
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    Spécialité (Boboto)
+prof1.boboto@eduram.cd          Demo123!        Mathématiques     ← compte principal
+prof2.boboto@eduram.cd          Demo123!        Français
+prof3.boboto@eduram.cd          Demo123!        Anglais
+prof4.boboto@eduram.cd          Demo123!        Sciences
+prof5.boboto@eduram.cd          Demo123!        Physique
+prof6.boboto@eduram.cd          Demo123!        Chimie
+prof7.boboto@eduram.cd          Demo123!        Histoire-Géo
+prof8.boboto@eduram.cd          Demo123!        Informatique
+prof9.boboto@eduram.cd          Demo123!        Électricité
+prof10.boboto@eduram.cd         Demo123!        Économie
+
+prof1.malula@eduram.cd          Demo123!        Mathématiques (Malula)
+prof1.straphael@eduram.cd       Demo123!        Mathématiques (Saint-Raphaël)
+
+Téléphone prof1 Boboto : +243 820 200 010
+
+
+--------------------------------------------------------------------------------
+8. PARENT  (tuteur)
+--------------------------------------------------------------------------------
+Environ 40 comptes parents au Collège Boboto (40 % des 100 élèves).
+
+E-mail                          Mot de passe    Remarque
+parent.boboto@eduram.cd         Demo123!        Compte principal (1er enfant)
+parent2.boboto@eduram.cd        Demo123!        2e parent
+parent3.boboto@eduram.cd        Demo123!        3e parent
+parent4.boboto@eduram.cd        Demo123!        …
+parent40.boboto@eduram.cd       Demo123!        dernier parent seedé
+
+Le compte parent1.boboto@eduram.cd n’existe PAS : le premier parent
+utilise parent.boboto@eduram.cd.
+
+
+--------------------------------------------------------------------------------
+9. ÉLÈVE
+--------------------------------------------------------------------------------
+E-mail                          Mot de passe    École
+eleve.boboto@eduram.cd          Demo123!        Collège Boboto   ← compte principal
+eleve.malula@eduram.cd          Demo123!        Complexe Scolaire Malula
+eleve.straphael@eduram.cd       Demo123!        Institut Saint-Raphaël
+
+Les autres élèves Boboto ont un e-mail généré :
+  prenom.nom.<n>.boboto@eduram.cd
+exemple : grace.kalonji.1.boboto@eduram.cd
+Mot de passe identique : Demo123!
+
+
+--------------------------------------------------------------------------------
+Parcours de test recommandé
+--------------------------------------------------------------------------------
+1. Super admin     superadmin@eduram.cd
+2. Directeur       directeur.boboto@eduram.cd
+3. Préfet          prefet.boboto@eduram.cd
+4. Discipline      discipline.boboto@eduram.cd
+5. Secrétaire      secretaire.boboto@eduram.cd
+6. Économe         econome.boboto@eduram.cd
+7. Enseignant      prof1.boboto@eduram.cd
+8. Parent          parent.boboto@eduram.cd
+9. Élève           eleve.boboto@eduram.cd
+
+URL locale : http://localhost:3000/connexion
+
+Ces identifiants sont UNIQUEMENT pour la démo. Ne pas les réutiliser en production.
+================================================================================

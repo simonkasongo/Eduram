@@ -1,0 +1,33 @@
+.carte-message {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.carte-message-entete {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.carte-message-trajet {
+  font-weight: 600;
+  color: var(--color-primary-mid);
+}
+
+.carte-message-objet {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.02rem;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.carte-message-contenu {
+  font-size: 0.94rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  max-width: 60ch;
+}

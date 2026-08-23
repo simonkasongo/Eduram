@@ -1,0 +1,28 @@
+{
+  "name": "eduram",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Eduram - plateforme SaaS de gestion scolaire (RDC)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@eduram/api & npm run start --workspace=@eduram/web",
+    "dev:web": "npm run start --workspace=@eduram/web",
+    "dev:api": "npm run dev --workspace=@eduram/api",
+    "build": "npm run build --workspace=@eduram/shared && npm run build --workspace=@eduram/api && npm run build --workspace=@eduram/web",
+    "test": "npm run test --workspaces --if-present",
+    "sync:rbac": "node scripts/sync-rbac.mjs",
+    "db:migrate": "npm run db:migrate --workspace=@eduram/api",
+    "db:seed": "npm run db:seed --workspace=@eduram/api",
+    "db:reset": "npm run db:reset --workspace=@eduram/api"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "msnodesqlv8@4.5.0": true,
+    "odbc@2.5.0": true
+  }
+}

@@ -1,0 +1,47 @@
+.carte-annonce {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.carte-annonce:last-child {
+  border-bottom: none;
+}
+
+.carte-annonce-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.carte-annonce-titre {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.carte-annonce-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-accent);
+}
+
+.carte-annonce-epinglee .carte-annonce-titre {
+  color: var(--color-primary);
+}
+
+.carte-annonce-contenu {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 60ch;
+}
+
+.carte-annonce-pied {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}

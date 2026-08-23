@@ -1,0 +1,30 @@
+.not-found.app-page {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: clamp(64px, 10vw, 110px) 24px 80px;
+}
+
+.not-found-code {
+  margin: 8px 0 12px;
+  font-family: var(--font-body);
+  font-size: clamp(3.5rem, 8vw, 5rem);
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.not-found-title {
+  font-family: var(--font-body);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.not-found-text {
+  margin: 12px 0 28px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  max-width: 42ch;
+  font-size: 1.02rem;
+}

@@ -1,0 +1,45 @@
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 36px 28px 40px;
+  min-height: 280px;
+  border-bottom: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.45);
+  transition: background-color var(--transition);
+}
+
+.feature-card:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.feature-card-icon {
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.feature-card-icon svg {
+  display: block;
+}
+
+.feature-card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+}
+
+.feature-card-description {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  max-width: 34ch;
+}

@@ -1,0 +1,135 @@
+/* Formulaires métier - même langage que Login / landing */
+
+.formulaire-note,
+.formulaire-devoir,
+.formulaire-presence,
+.formulaire-message,
+.formulaire-paiement {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 20px 0 28px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.formulaire-note {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.formulaire-devoir-ligne,
+.formulaire-paiement-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.formulaire-note-champ,
+.formulaire-devoir-champ,
+.formulaire-presence-date,
+.formulaire-presence-select,
+.formulaire-message-champ,
+.formulaire-paiement-champ,
+.rejoindre-input,
+.login-input {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  font-size: 0.94rem;
+  font-family: var(--font-body);
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.formulaire-note-champ:focus,
+.formulaire-devoir-champ:focus,
+.formulaire-presence-date:focus,
+.formulaire-presence-select:focus,
+.formulaire-message-champ:focus,
+.formulaire-paiement-champ:focus,
+.rejoindre-input:focus {
+  border-color: var(--color-primary-mid);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.formulaire-note-champ-large,
+.formulaire-devoir-champ-large {
+  grid-column: span 2;
+  flex: 1 1 220px;
+}
+
+.formulaire-note-champ-court,
+.formulaire-paiement-champ-court {
+  max-width: 140px;
+}
+
+.formulaire-devoir-texte,
+.formulaire-message-texte {
+  width: 100%;
+  resize: vertical;
+  min-height: 80px;
+}
+
+.formulaire-note-bouton {
+  justify-self: start;
+}
+
+.formulaire-presence-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.formulaire-presence-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.formulaire-presence-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.formulaire-presence-ligne:last-child {
+  border-bottom: none;
+}
+
+.formulaire-presence-nom {
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.formulaire-paiement-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .formulaire-note-champ-large,
+  .formulaire-devoir-champ-large {
+    grid-column: span 1;
+  }
+}

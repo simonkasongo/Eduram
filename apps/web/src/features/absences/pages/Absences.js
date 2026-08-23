@@ -1,0 +1,274 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../../app/providers/AuthProvider';
+import {
+  eduramApi,
+  mapEnfant,
+  mapJustification,
+  mapPresence,
+} from '../../../shared/api/eduramApi';
+import { PERMISSIONS, STATUTS_JUSTIFICATION } from '../../../shared/rbac';
+import CarteJustification from '../components/CarteJustification';
+import FormulaireJustification from '../components/FormulaireJustification';
+import './Absences.css';
+
+const FILTRES_STATUT = [
+  { valeur: STATUTS_JUSTIFICATION.EN_ATTENTE, libelle: 'En attente' },
+  { valeur: STATUTS_JUSTIFICATION.ACCEPTEE, libelle: 'Acceptées' },
+  { valeur: STATUTS_JUSTIFICATION.REFUSEE, libelle: 'Refusées' },
+  { valeur: '', libelle: 'Toutes' },
+];
+
+const libelleStatutPresence = (statut) => (statut === 'retard' ? 'Retard' : 'Absence');
+
+function Absences() {
+  const { utilisateur } = useAuth();
+  const permissions = utilisateur.permissions || [];
+  const peutJustifier = permissions.includes(PERMISSIONS.ABSENCES_JUSTIFIER);
+  const peutValider = permissions.includes(PERMISSIONS.ABSENCES_VALIDER);
+
+  const [justifications, setJustifications] = useState([]);
+  const [aJustifier, setAJustifier] = useState([]);
+  const [enfants, setEnfants] = useState([]);
+  const [filtreStatut, setFiltreStatut] = useState(STATUTS_JUSTIFICATION.EN_ATTENTE);
+  const [absenceSelectionnee, setAbsenceSelectionnee] = useState(null);
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const [succes, setSucces] = useState('');
+  const [chargement, setChargement] = useState(true);
+  const [envoi, setEnvoi] = useState(false);
+
+  const charger = async (statut = filtreStatut) => {
+    setChargement(true);
+    setErreur('');
+    try {
+      const [demandes, absences, mesEnfants] = await Promise.all([
+        eduramApi.absences.justifications(peutValider ? { statut } : {}),
+        peutJustifier ? eduramApi.absences.aJustifier() : Promise.resolve([]),
+        peutJustifier ? eduramApi.parents.mesEnfants() : Promise.resolve([]),
+      ]);
+      setJustifications(demandes.map(mapJustification));
+      setAJustifier(
+        absences.map((row) => ({
+          ...mapPresence(row),
+          presenceId: row.PresenceId,
+          classeNom: row.ClasseNom,
+        }))
+      );
+      setEnfants(mesEnfants.map(mapEnfant));
+    } catch (err) {
+      setErreur(err.message);
+    } finally {
+      setChargement(false);
+    }
+  };
+
+  useEffect(() => {
+    charger();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const ouvrirFormulaire = (absence = null) => {
+    setSucces('');
+    setErreur('');
+    setAbsenceSelectionnee(absence);
+    setFormulaireOuvert(true);
+  };
+
+  const fermerFormulaire = () => {
+    setAbsenceSelectionnee(null);
+    setFormulaireOuvert(false);
+  };
+
+  const envoyerDemande = async (payload) => {
+    setEnvoi(true);
+    setErreur('');
+    try {
+      await eduramApi.absences.demander(payload);
+      fermerFormulaire();
+      setSucces('Votre demande a été transmise à l’école.');
+      await charger();
+    } catch (err) {
+      setErreur(err.message);
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  const traiterDemande = async (id, payload) => {
+    setEnvoi(true);
+    setErreur('');
+    setSucces('');
+    try {
+      await eduramApi.absences.traiter(id, payload);
+      setSucces(
+        payload.statut === STATUTS_JUSTIFICATION.ACCEPTEE
+          ? 'Justification acceptée, le tuteur est prévenu.'
+          : 'Justification refusée, le tuteur est prévenu.'
+      );
+      await charger();
+    } catch (err) {
+      setErreur(err.message);
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  const changerFiltre = (valeur) => {
+    setFiltreStatut(valeur);
+    charger(valeur);
+  };
+
+  return (
+    <div className="absences-page app-page">
+      <header className="app-page-header">
+        <p className="app-page-eyebrow">Absences</p>
+        <h1 className="app-page-title">
+          {peutValider ? 'Justifications à traiter' : 'Justifier une absence'}
+        </h1>
+        <p className="app-page-subtitle">
+          {peutValider
+            ? 'Les demandes déposées par les tuteurs, à accepter ou à refuser.'
+            : 'Expliquez à l’école une absence constatée, ou annoncez-la à l’avance.'}
+        </p>
+      </header>
+
+      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {succes && <p className="absences-succes">{succes}</p>}
+
+      {chargement ? (
+        <p className="app-etat">Chargement des absences…</p>
+      ) : (
+        <>
+          {peutJustifier && (
+            <>
+              <section className="app-section absences-section-premiere">
+                <h2 className="app-section-title">Absences à justifier</h2>
+                {aJustifier.length === 0 ? (
+                  <p className="app-empty">
+                    Aucune absence en attente de justification sur les 60 derniers jours.
+                  </p>
+                ) : (
+                  <table className="tableau-presences">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Élève</th>
+                        <th>Classe</th>
+                        <th>Situation</th>
+                        <th aria-label="Action" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {aJustifier.map((ligne) => (
+                        <tr key={ligne.presenceId}>
+                          <td>{String(ligne.datePresence).slice(0, 10)}</td>
+                          <td>{ligne.eleveNom}</td>
+                          <td>{ligne.classeNom || '—'}</td>
+                          <td>
+                            <span className={`badge-presence badge-presence-${ligne.statut}`}>
+                              {libelleStatutPresence(ligne.statut)}
+                            </span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-accent absences-bouton-ligne"
+                              onClick={() => ouvrirFormulaire(ligne)}
+                            >
+                              Justifier
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+
+                <div className="absences-annonce">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => ouvrirFormulaire(null)}
+                    disabled={enfants.length === 0}
+                  >
+                    Annoncer une absence à venir
+                  </button>
+                  {enfants.length === 0 && (
+                    <span className="absences-annonce-note">
+                      Rattachez d’abord un enfant depuis « Mes enfants ».
+                    </span>
+                  )}
+                </div>
+
+                {formulaireOuvert && (
+                  <FormulaireJustification
+                    key={absenceSelectionnee?.presenceId || 'annonce'}
+                    enfants={enfants}
+                    absence={absenceSelectionnee}
+                    onEnvoyer={envoyerDemande}
+                    onAnnuler={fermerFormulaire}
+                    enCours={envoi}
+                  />
+                )}
+              </section>
+
+              <section className="app-section">
+                <h2 className="app-section-title">Mes demandes</h2>
+                {justifications.length === 0 ? (
+                  <p className="app-empty">Vous n’avez encore déposé aucune demande.</p>
+                ) : (
+                  <div className="absences-liste">
+                    {justifications.map((justification) => (
+                      <CarteJustification
+                        key={justification.id}
+                        justification={justification}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          {peutValider && (
+            <section className="app-section">
+              <h2 className="app-section-title">File des demandes</h2>
+              <div className="absences-filtres">
+                {FILTRES_STATUT.map((filtre) => (
+                  <button
+                    key={filtre.valeur || 'toutes'}
+                    type="button"
+                    className={
+                      filtre.valeur === filtreStatut
+                        ? 'absences-filtre absences-filtre-actif'
+                        : 'absences-filtre'
+                    }
+                    onClick={() => changerFiltre(filtre.valeur)}
+                  >
+                    {filtre.libelle}
+                  </button>
+                ))}
+              </div>
+              {justifications.length === 0 ? (
+                <p className="app-empty">Aucune demande pour ce filtre.</p>
+              ) : (
+                <div className="absences-liste">
+                  {justifications.map((justification) => (
+                    <CarteJustification
+                      key={justification.id}
+                      justification={justification}
+                      onTraiter={traiterDemande}
+                      enCours={envoi}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default Absences;

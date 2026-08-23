@@ -1,0 +1,17 @@
+.bandeau-hors-ligne {
+  padding: 10px 24px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  z-index: 20;
+}
+
+.bandeau-hors-ligne-offline {
+  background: var(--color-accent-soft);
+  color: var(--color-primary-dark);
+}
+
+.bandeau-hors-ligne-sync {
+  background: rgba(15, 122, 76, 0.1);
+  color: var(--color-success);
+}

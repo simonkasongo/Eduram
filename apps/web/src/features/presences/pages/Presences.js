@@ -1,0 +1,53 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../../../app/providers/AuthProvider';
+import { eduramApi, mapPresence } from '../../../shared/api/eduramApi';
+import { calculerTauxPresence, compterParStatut } from '../../../shared/utils/presences';
+import TableauPresences from '../components/TableauPresences';
+import './Presences.css';
+
+function Presences() {
+  const { utilisateur } = useAuth();
+  const [presences, setPresences] = useState([]);
+  const [erreur, setErreur] = useState('');
+  const [chargement, setChargement] = useState(true);
+
+  useEffect(() => {
+    let annule = false;
+    eduramApi.presences
+      .lister()
+      .then((rows) => {
+        if (!annule) setPresences(rows.map(mapPresence));
+      })
+      .catch((err) => {
+        if (!annule) setErreur(err.message);
+      })
+      .finally(() => {
+        if (!annule) setChargement(false);
+      });
+    return () => {
+      annule = true;
+    };
+  }, []);
+
+  const taux = useMemo(() => calculerTauxPresence(presences), [presences]);
+  const compteurs = useMemo(() => compterParStatut(presences), [presences]);
+
+  if (chargement) return <p className="app-etat">Chargement des présences…</p>;
+  if (erreur) return <p className="app-etat app-page-alert">{erreur}</p>;
+
+  return (
+    <div className="presences-page app-page">
+      <header className="app-page-header">
+        <p className="app-page-eyebrow">Présences</p>
+        <h1 className="presences-titre">Suivi d&apos;assiduité</h1>
+        <p className="presences-sous-titre">
+          Taux de présence {taux}% ({compteurs.present || 0} présents,{' '}
+          {compteurs.absent || 0} absents) - rôle {utilisateur.role}.
+        </p>
+      </header>
+      <TableauPresences lignes={presences} />
+    </div>
+  );
+}
+
+export default Presences;

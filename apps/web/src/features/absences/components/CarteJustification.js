@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import PropTypes from 'prop-types';
+import {
+  libelleCategorieJustification,
+  libelleStatutJustification,
+  STATUTS_JUSTIFICATION,
+} from '../../../shared/rbac';
+
+const jour = (valeur) => (valeur ? String(valeur).slice(0, 10) : '—');
+
+function CarteJustification({ justification, onTraiter = null, enCours = false }) {
+  const [commentaire, setCommentaire] = useState('');
+
+  const enAttente = justification.statut === STATUTS_JUSTIFICATION.EN_ATTENTE;
+  const traitable = Boolean(onTraiter) && enAttente;
+
+  const traiter = (statut) => {
+    onTraiter(justification.id, {
+      statut,
+      commentaireEcole: commentaire.trim() || undefined,
+    });
+  };
+
+  return (
+    <article className="carte-justification">
+      <div className="carte-justification-entete">
+        <div>
+          <span className="carte-justification-categorie">
+            {libelleCategorieJustification(justification.categorie)}
+          </span>
+          <h3 className="carte-justification-titre">
+            {justification.eleveNom || 'Élève'}
+            {justification.classeNom ? ` · ${justification.classeNom}` : ''}
+          </h3>
+        </div>
+        <span
+          className={`carte-justification-badge carte-justification-badge-${justification.statut}`}
+        >
+          {libelleStatutJustification(justification.statut)}
+        </span>
+      </div>
+
+      <p className="carte-justification-dates">
+        Du {jour(justification.dateDebut)} au {jour(justification.dateFin)}
+        {justification.presenceId ? ' · absence constatée' : ' · absence annoncée'}
+      </p>
+
+      <p className="carte-justification-motif">{justification.motif}</p>
+
+      {justification.pieceJointeUrl && (
+        <a
+          className="carte-justification-piece"
+          href={justification.pieceJointeUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Voir la pièce justificative
+        </a>
+      )}
+
+      <p className="carte-justification-meta">
+        Demandé par {justification.demandeParNom || '—'} le {jour(justification.dateDemande)}
+        {justification.traiteParNom
+          ? ` · traité par ${justification.traiteParNom} le ${jour(justification.dateTraitement)}`
+          : ''}
+      </p>
+
+      {justification.commentaireEcole && (
+        <p className="carte-justification-reponse">
+          Réponse de l’école : {justification.commentaireEcole}
+        </p>
+      )}
+
+      {traitable && (
+        <div className="carte-justification-actions">
+          <input
+            type="text"
+            value={commentaire}
+            onChange={(evenement) => setCommentaire(evenement.target.value)}
+            placeholder="Commentaire pour le tuteur (facultatif)"
+            aria-label="Commentaire de l’école"
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={enCours}
+            onClick={() => traiter(STATUTS_JUSTIFICATION.ACCEPTEE)}
+          >
+            Accepter
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={enCours}
+            onClick={() => traiter(STATUTS_JUSTIFICATION.REFUSEE)}
+          >
+            Refuser
+          </button>
+        </div>
+      )}
+    </article>
+  );
+}
+
+CarteJustification.propTypes = {
+  justification: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    presenceId: PropTypes.number,
+    eleveNom: PropTypes.string,
+    classeNom: PropTypes.string,
+    categorie: PropTypes.string,
+    motif: PropTypes.string,
+    dateDebut: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
+    dateFin: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
+    statut: PropTypes.string.isRequired,
+    pieceJointeUrl: PropTypes.string,
+    commentaireEcole: PropTypes.string,
+    dateDemande: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
+    dateTraitement: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
+    demandeParNom: PropTypes.string,
+    traiteParNom: PropTypes.string,
+  }).isRequired,
+  onTraiter: PropTypes.func,
+  enCours: PropTypes.bool,
+};
+
+export default CarteJustification;

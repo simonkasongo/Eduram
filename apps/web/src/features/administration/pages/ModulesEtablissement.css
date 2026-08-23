@@ -1,0 +1,195 @@
+.modules-succes {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 122, 76, 0.09);
+  color: var(--color-success);
+  font-size: 0.9rem;
+}
+
+.modules-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.modules-compteur {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.modules-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modules-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.modules-carte-active {
+  border-color: rgba(10, 58, 107, 0.28);
+  background: linear-gradient(180deg, #fff, var(--color-primary-soft));
+}
+
+.modules-carte-titre {
+  margin: 0 0 4px;
+  font-size: 1.02rem;
+  color: var(--color-primary);
+}
+
+.modules-carte-description {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  max-width: 62ch;
+}
+
+.modules-carte-route {
+  font-size: 0.78rem;
+  color: var(--color-primary-mid);
+}
+
+.modules-verrouille {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  background: rgba(248, 250, 252, 0.95);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+.modules-bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.modules-bascule input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.modules-bascule-piste {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-border-strong);
+  position: relative;
+  transition: background var(--transition);
+}
+
+.modules-bascule-piste::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--transition);
+}
+
+.modules-bascule input:checked + .modules-bascule-piste {
+  background: var(--color-success);
+}
+
+.modules-bascule input:checked + .modules-bascule-piste::after {
+  transform: translateX(18px);
+}
+
+.modules-bascule input:disabled + .modules-bascule-piste {
+  opacity: 0.55;
+}
+
+.modules-bascule-etat {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.modules-aide {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  max-width: 62ch;
+  margin-bottom: 12px;
+}
+
+.modules-reseau-actuel {
+  margin-bottom: 16px;
+}
+
+.modules-reseau-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.modules-reseau-choix {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.modules-reseau-choix label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modules-reseau-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.modules-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.modules-champ input,
+.modules-champ select {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  font-weight: 400;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+}
+
+@media (max-width: 720px) {
+  .modules-reseau-grille {
+    grid-template-columns: 1fr;
+  }
+}

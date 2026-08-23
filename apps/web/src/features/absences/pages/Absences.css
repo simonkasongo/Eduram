@@ -1,0 +1,240 @@
+.absences-succes {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 122, 76, 0.09);
+  color: var(--color-success);
+  font-size: 0.9rem;
+}
+
+.absences-section-premiere {
+  border-top: none;
+  padding-top: 8px;
+}
+
+.absences-bouton-ligne {
+  padding: 6px 14px;
+  font-size: 0.82rem;
+}
+
+.absences-annonce {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.absences-annonce-note {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.absences-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.absences-filtre {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.absences-filtre-actif {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.absences-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Formulaire de demande */
+.formulaire-justification {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.formulaire-justification-intro {
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.formulaire-justification-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.formulaire-justification label,
+.formulaire-justification-large {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.formulaire-justification-large {
+  margin-top: 14px;
+}
+
+.formulaire-justification input,
+.formulaire-justification select,
+.formulaire-justification textarea {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.formulaire-justification textarea {
+  resize: vertical;
+}
+
+.formulaire-justification-note {
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.formulaire-justification-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Carte de demande */
+.carte-justification {
+  padding: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.carte-justification-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.carte-justification-categorie {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary-mid);
+  margin-bottom: 6px;
+}
+
+.carte-justification-titre {
+  font-family: var(--font-body);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.carte-justification-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.carte-justification-badge-acceptee {
+  background: rgba(15, 122, 76, 0.1);
+  color: var(--color-success);
+}
+
+.carte-justification-badge-refusee {
+  background: rgba(180, 35, 24, 0.1);
+  color: var(--color-danger);
+}
+
+.carte-justification-badge-en_attente {
+  background: var(--color-accent-soft);
+  color: #8a6a00;
+}
+
+.carte-justification-dates {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.carte-justification-motif {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.carte-justification-piece {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.carte-justification-meta {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.carte-justification-reponse {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  font-size: 0.88rem;
+}
+
+.carte-justification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.carte-justification-actions input {
+  flex: 1 1 240px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+}
+
+.carte-justification-actions .btn {
+  padding: 10px 18px;
+  font-size: 0.88rem;
+}
