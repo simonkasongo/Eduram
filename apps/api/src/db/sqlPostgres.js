@@ -137,10 +137,10 @@ function finDeSelect(sql, selectPos) {
 }
 
 function injecterLimites(sql) {
-  const re = /SELECT\s+TOP\s*\(\s*(\$\d+|\d+)\s*\)/gi;
+  const re = /SELECT\s+TOP\s*(?:\(\s*(\$\d+|\d+)\s*\)|(\$\d+|\d+))\s*/gi;
   const matches = [...sql.matchAll(re)];
   for (const m of matches.reverse()) {
-    const limite = m[1];
+    const limite = m[1] || m[2];
     const start = m.index;
     const sansTop = `${sql.slice(0, start)}SELECT ${sql.slice(start + m[0].length)}`;
     const insertAt = finDeSelect(sansTop, start);

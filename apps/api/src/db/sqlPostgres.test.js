@@ -55,6 +55,15 @@ test('INSERT SELECT avec TOP (1) en sous-requête', () => {
   assert.match(sql, /\$2/);
 });
 
+test('SELECT TOP 1 sans parenthèses (login)', () => {
+  const sql = traduireRequete(
+    `SELECT TOP 1 * FROM dbo.Utilisateur WHERE LOWER(Email) = LOWER(?)`
+  );
+  assert.match(sql, /LIMIT 1/);
+  assert.doesNotMatch(sql, /\bTOP\b/i);
+  assert.match(sql, /\$1/);
+});
+
 test('schéma : IDENTITY et BIT', () => {
   const pg = convertirSchemaSqlServer(`
 CREATE TABLE dbo.Periode (
