@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { env } from './config/env.js';
-import { getPool } from './db/pool.js';
+import { getPool, query, utilisePostgres } from './db/pool.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './modules/auth/auth.routes.js';
@@ -32,8 +32,16 @@ export function createApp() {
 
   app.get('/api/health', async (req, res) => {
     try {
-      await getPool();
-      res.json({ status: 'ok', service: 'eduram-api', database: env.dbName });
+      if (utilisePostgres()) {
+        await query('SELECT 1');
+      } else {
+        await getPool();
+      }
+      res.json({
+        status: 'ok',
+        service: 'eduram-api',
+        database: utilisePostgres() ? 'postgres' : env.dbName,
+      });
     } catch (err) {
       res.status(503).json({ status: 'error', message: err.message });
     }

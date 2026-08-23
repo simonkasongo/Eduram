@@ -67,16 +67,19 @@ export async function enregistrerConfiguration(etablissementId, entrees, modifie
     const ordre = demande.ordre == null ? definition.ordre : Number(demande.ordre);
 
     await query(
-      `MERGE dbo.ConfigurationModule AS cible
-       USING (SELECT ? AS EtablissementId, ? AS CleModule) AS source
-         ON cible.EtablissementId = source.EtablissementId
-        AND cible.CleModule = source.CleModule
-       WHEN MATCHED THEN
-         UPDATE SET Actif = ?, Ordre = ?, ModifieParId = ?, DateModification = SYSUTCDATETIME()
-       WHEN NOT MATCHED THEN
-         INSERT (EtablissementId, CleModule, Actif, Ordre, ModifieParId)
-         VALUES (source.EtablissementId, source.CleModule, ?, ?, ?);`,
-      [cle, definition.cle, actif ? 1 : 0, ordre, modifieParId, actif ? 1 : 0, ordre, modifieParId]
+      `UPDATE dbo.ConfigurationModule
+       SET Actif = ?, Ordre = ?, ModifieParId = ?, DateModification = SYSUTCDATETIME()
+       WHERE EtablissementId = ? AND CleModule = ?`,
+      [actif ? 1 : 0, ordre, modifieParId, cle, definition.cle]
+    );
+    await query(
+      `INSERT INTO dbo.ConfigurationModule (EtablissementId, CleModule, Actif, Ordre, ModifieParId)
+       SELECT ?, ?, ?, ?, ?
+       WHERE NOT EXISTS (
+         SELECT 1 FROM dbo.ConfigurationModule
+         WHERE EtablissementId = ? AND CleModule = ?
+       )`,
+      [cle, definition.cle, actif ? 1 : 0, ordre, modifieParId, cle, definition.cle]
     );
   }
 
@@ -88,19 +91,12 @@ export async function enregistrerConfiguration(etablissementId, entrees, modifie
 export async function initialiserConfiguration(etablissementId) {
   for (const entree of configurationParDefaut()) {
     await query(
-      `IF NOT EXISTS (
+      `INSERT INTO dbo.ConfigurationModule (EtablissementId, CleModule, Actif, Ordre)
+       SELECT ?, ?, ?, ?
+       WHERE NOT EXISTS (
          SELECT 1 FROM dbo.ConfigurationModule WHERE EtablissementId = ? AND CleModule = ?
-       )
-       INSERT INTO dbo.ConfigurationModule (EtablissementId, CleModule, Actif, Ordre)
-       VALUES (?, ?, ?, ?)`,
-      [
-        etablissementId,
-        entree.cle,
-        etablissementId,
-        entree.cle,
-        entree.actif ? 1 : 0,
-        entree.ordre,
-      ]
+       )`,
+      [etablissementId, entree.cle, entree.actif ? 1 : 0, entree.ordre, etablissementId, entree.cle]
     );
   }
   invaliderCacheModules(etablissementId);

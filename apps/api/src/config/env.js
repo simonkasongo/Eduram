@@ -22,4 +22,7 @@ export const env = {
   dbEncrypt: ouiNon(process.env.DB_ENCRYPT, 'Yes'),
   dbTrustServerCertificate: ouiNon(process.env.DB_TRUST_SERVER_CERTIFICATE, 'Yes'),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  /* Présent sur Vercel / Neon. Absent en local → SQL Server via ODBC. */
+  databaseUrl: process.env.DATABASE_URL || '',
+  databaseUrlUnpooled: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || '',
 };

@@ -159,12 +159,9 @@ LocalDB / ODBC ne fonctionnent pas sur Vercel. Le backend de production doit par
 1. Ouvrir le projet **`eduram-api`** sur Vercel.
 2. Onglet **Storage** → **Create Database** → **Neon Postgres**.
 3. Région : la plus proche (ex. Francfort).
-4. Valider. Vercel injecte automatiquement :
-   - `DATABASE_URL` (connexion applicative, pooler)
-   - `DATABASE_URL_UNPOOLED` (migrations, admin)
-5. Dans **Storage**, relier aussi cette base au projet **`eduram-web`** si vous voulez y lire les variables — en pratique seul le backend s’y connecte.
-
-Copier `DATABASE_URL` : **Settings → Environment Variables** du projet `eduram-api`.
+4. Valider. Vercel **injecte tout seul** `DATABASE_URL` et `DATABASE_URL_UNPOOLED` dans le projet `eduram-api`. Tu n’as **rien à coller**.
+5. Pour vérifier : projet **`eduram-api`** → **Settings → Environment Variables**. Tu dois voir `DATABASE_URL` (cadenas / gérée par Storage). Ne la recopie pas dans `eduram-web` : seul le backend s’en sert.
+6. Relier la base à `eduram-web` (Storage → Connect) n’est **pas** nécessaire.
 
 ### 2.3 Variables d’environnement
 
@@ -175,7 +172,7 @@ Copier `DATABASE_URL` : **Settings → Environment Variables** du projet `eduram
 | `NODE_ENV` | `production` |
 | `JWT_SECRET` | chaîne longue aléatoire (jamais `eduram-dev-secret`) |
 | `JWT_EXPIRES_IN` | `8h` |
-| `DATABASE_URL` | fournie par Neon (déjà injectée si créée via Storage) |
+| `DATABASE_URL` | **ne pas créer à la main** — déjà injectée par Storage / Neon |
 | `CORS_ORIGIN` | URL HTTPS du frontend, ex. `https://eduram-web.vercel.app` |
 
 **Frontend (`eduram-web`) :**
@@ -228,38 +225,36 @@ Le fichier `apps/api/vercel.json` redirige toutes les requêtes vers cette fonct
 
 ### 2.6 Porter le schéma vers PostgreSQL (Neon)
 
-Le fichier `apps/api/src/db/schema.sql` est du **T-SQL** (SQL Server : `dbo.`, `NVARCHAR`, `IDENTITY`, `SYSUTCDATETIME()`). Neon attend du **PostgreSQL**.
+Le code le fait déjà : `DATABASE_URL` (injectée par Vercel Storage) bascule l’API sur PostgreSQL ; sans cette variable, le local reste sur SQL Server / ODBC.
 
-À faire une fois, avant le premier déploiement utile :
+Fichiers concernés :
 
-1. Dupliquer le schéma en `apps/api/src/db/schema.postgres.sql` :
-   - `dbo.Table` → `table` (snake_case ou garder les noms entre `"Quotes"`)
-   - `NVARCHAR(n)` → `VARCHAR(n)` / `TEXT`
-   - `INT IDENTITY(1,1)` → `SERIAL` ou `GENERATED ALWAYS AS IDENTITY`
-   - `DATETIME2` → `TIMESTAMPTZ`
-   - `BIT` → `BOOLEAN`
-   - `SYSUTCDATETIME()` → `NOW()`
-   - `TOP (1)` → `LIMIT 1`
-2. Installer le driver : `npm install pg --workspace=@eduram/api`
-3. Brancher `pool.js` sur `DATABASE_URL` quand elle est définie, et garder ODBC en local :
+- `apps/api/src/db/schema.postgres.sql` — schéma Neon
+- `apps/api/src/db/pool.js` — `pg` si `DATABASE_URL`, sinon ODBC
+- `apps/api/src/db/sqlPostgres.js` — traduction T-SQL (`?`, `TOP`, `OUTPUT INSERTED`, …) vers PostgreSQL
 
-```js
-import pg from 'pg';
+**Une fois**, appliquer le schéma (et éventuellement le seed) sur Neon.
 
-const pool = process.env.DATABASE_URL
-  ? new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
-  : null;
-```
-
-4. Appliquer le schéma sur Neon (SQL Editor du dashboard Neon, ou `psql`) :
+**Option A — depuis votre PC**, avec la chaîne **unpooled** (Settings Vercel → Environment Variables → `DATABASE_URL_UNPOOLED`, ou dashboard Neon → Connection string → « direct ») :
 
 ```bash
-psql "$DATABASE_URL_UNPOOLED" -f apps/api/src/db/schema.postgres.sql
+# À la racine du dépôt. Collez l’URL entre guillemets.
+set DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+npm run db:migrate
+npm run db:seed
 ```
 
-5. Adapter le seed (`?` ODBC reste valide avec `pg` en mode texte, ou passer à `$1, $2`).
+Sous PowerShell :
 
-Tant que cette bascule n’est pas faite, le frontend Vercel s’affiche mais l’API ne pourra pas parler à Neon.
+```powershell
+$env:DATABASE_URL = "postgresql://...neon.tech/neondb?sslmode=require"
+npm run db:migrate
+npm run db:seed
+```
+
+**Option B — SQL Editor Neon** : dashboard Neon (lien depuis Vercel → Storage → Open in Neon) → **SQL Editor** → coller le contenu de `apps/api/src/db/schema.postgres.sql` → Run. Puis lancer le seed (option A) pour les comptes démo.
+
+Sans migrate, `/api/health` peut répondre `ok` (simple `SELECT 1`) alors que login échoue : les tables n’existent pas encore.
 
 ### 2.7 Vérifier le déploiement
 

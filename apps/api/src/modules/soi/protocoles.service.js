@@ -146,18 +146,18 @@ export async function initialiserDescripteurs(etablissementId) {
   let crees = 0;
   for (const descripteur of DESCRIPTEURS_SOI) {
     await query(
-      `IF NOT EXISTS (
+      `INSERT INTO dbo.DescripteurSOI (EtablissementId, Categorie, Libelle, Gravite, Actif)
+       SELECT ?, ?, ?, ?, 1
+       WHERE NOT EXISTS (
          SELECT 1 FROM dbo.DescripteurSOI WHERE EtablissementId = ? AND Libelle = ?
-       )
-       INSERT INTO dbo.DescripteurSOI (EtablissementId, Categorie, Libelle, Gravite, Actif)
-       VALUES (?, ?, ?, ?, 1)`,
+       )`,
       [
-        etablissementId,
-        descripteur.libelle,
         etablissementId,
         descripteur.categorie,
         descripteur.libelle,
         GRAVITE_CATEGORIE[descripteur.categorie] || 1,
+        etablissementId,
+        descripteur.libelle,
       ]
     );
     crees += 1;
@@ -178,16 +178,14 @@ export async function initialiserProtocoles(etablissementId, creeParId = null) {
   let crees = 0;
   for (const protocole of PROTOCOLES_PAR_DEFAUT) {
     await query(
-      `IF NOT EXISTS (
-         SELECT 1 FROM dbo.ProtocoleAlerte WHERE EtablissementId = ? AND Nom = ?
-       )
-       INSERT INTO dbo.ProtocoleAlerte
+      `INSERT INTO dbo.ProtocoleAlerte
          (EtablissementId, Nom, CategorieDeclencheur, GraviteMinimale, SeuilOccurrences,
           FenetreJours, RolesNotifies, NotifierTuteur, Actif, CreeParId)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1, ?
+       WHERE NOT EXISTS (
+         SELECT 1 FROM dbo.ProtocoleAlerte WHERE EtablissementId = ? AND Nom = ?
+       )`,
       [
-        etablissementId,
-        protocole.nom,
         etablissementId,
         protocole.nom,
         protocole.categorieDeclencheur,
@@ -197,6 +195,8 @@ export async function initialiserProtocoles(etablissementId, creeParId = null) {
         protocole.rolesNotifies,
         protocole.notifierTuteur ? 1 : 0,
         creeParId,
+        etablissementId,
+        protocole.nom,
       ]
     );
     crees += 1;

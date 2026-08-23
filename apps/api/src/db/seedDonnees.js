@@ -45,7 +45,10 @@ function jourOuvre(decalage) {
 /** Ordre de suppression respectant les clés étrangères du schéma étendu. */
 export async function nettoyerBase() {
   const verif = await query(
-    `SELECT OBJECT_ID(N'dbo.FileSynchronisation') AS Id`
+    `SELECT CASE WHEN EXISTS (
+        SELECT 1 FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_NAME IN ('FileSynchronisation', 'filesynchronisation')
+      ) THEN 1 ELSE NULL END AS Id`
   );
   if (!verif.recordset[0]?.Id) {
     throw new Error(

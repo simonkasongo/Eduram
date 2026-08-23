@@ -9,8 +9,9 @@
     "db:migrate": "node src/db/migrate.js",
     "db:seed": "node src/db/seed.js",
     "db:reset": "node src/db/reset.js",
+    "db:schema:pg": "node src/db/genererSchemaPostgres.js",
     "notifications:traiter": "node src/scripts/traiterNotifications.js",
-    "test": "node --test src/modules/auth/roles.behavior.test.js"
+    "test": "node --test src/modules/auth/roles.behavior.test.js src/db/sqlPostgres.test.js"
   },
   "dependencies": {
     "@eduram/shared": "*",
@@ -19,6 +20,9 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.0"
+  },
+  "optionalDependencies": {
     "odbc": "^2.5.0"
   }
 }
