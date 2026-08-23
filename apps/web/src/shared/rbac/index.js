@@ -80,6 +80,9 @@ export {
   pourcentage,
   agregerBulletin,
   calculerPlaces,
+  construireGrilleEpst,
+  periodeConcernee,
+  agregerBulletinAnnuel,
 } from './bulletin';
 
 export {

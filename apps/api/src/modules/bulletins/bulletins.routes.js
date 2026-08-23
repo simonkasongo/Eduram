@@ -5,6 +5,7 @@ import { exigerModule } from '../../services/configurationModules.js';
 import { notifierTuteursEleve } from '../../services/notificationsSortantes.js';
 import {
   agregerBulletin,
+  agregerBulletinAnnuel,
   calculerPlaces,
   mentionPour,
   pourcentage,
@@ -316,6 +317,149 @@ function grouperParCategorie(lignes, ordreParCours = new Map()) {
   }).filter((groupe) => groupe.lignes.length > 0);
 }
 
+async function lireEtablissement(etablissementId) {
+  const result = await query(
+    `SELECT TOP (1) Id, Nom, Sigle, Type, NumeroMinistere, Province, Ville, Commune
+     FROM dbo.Etablissement WHERE Id = ?`,
+    [etablissementId]
+  );
+  return result.recordset[0] || null;
+}
+
+function etablissementPourReponse(etab) {
+  if (!etab) return null;
+  return {
+    nom: etab.Nom,
+    sigle: etab.Sigle,
+    type: etab.Type,
+    numeroMinistere: etab.NumeroMinistere,
+    province: etab.Province,
+    ville: etab.Ville,
+    commune: etab.Commune,
+  };
+}
+
+function periodePourGrille(periode) {
+  return {
+    id: periode.Id,
+    type: periode.Type,
+    numero: periode.Numero,
+    libelle: libellePeriode(periode.Type, periode.Numero),
+    dateDebut: periode.DateDebut,
+    dateFin: periode.DateFin,
+    cloturee: Boolean(periode.Cloturee),
+  };
+}
+
+async function periodesDeLAnnee(anneeScolaireId, etablissementId) {
+  const result = await query(
+    `SELECT p.Id, p.AnneeScolaireId, p.Type, p.Numero, p.DateDebut, p.DateFin,
+            p.DateProclamation, p.MaximaTotal, p.Cloturee, a.Libelle AS AnneeLibelle
+     FROM dbo.Periode p
+     JOIN dbo.AnneeScolaire a ON a.Id = p.AnneeScolaireId
+     WHERE p.AnneeScolaireId = ? AND a.EtablissementId = ?
+     ORDER BY p.Numero`,
+    [anneeScolaireId, etablissementId]
+  );
+  return result.recordset;
+}
+
+async function evaluationsAnnuelles(classeId, periodeIds, etablissementId) {
+  if (!periodeIds.length) return [];
+  const result = await query(
+    `SELECT e.EleveId, e.PeriodeId, e.PointsObtenus, e.PointsMax, e.Publie,
+            co.Id AS CoursId, co.Nom AS CoursNom, co.Categorie,
+            co.MaximaPeriode, co.OrdreBulletin
+     FROM dbo.Evaluation e
+     JOIN dbo.AttributionCours ac ON ac.Id = e.AttributionCoursId
+     JOIN dbo.Cours co ON co.Id = ac.CoursId
+     JOIN dbo.Classe cl ON cl.Id = ac.ClasseId
+     WHERE ac.ClasseId = ? AND cl.EtablissementId = ? AND e.Publie = 1
+       AND e.PeriodeId IN (${periodeIds.map(() => '?').join(',')})
+     ORDER BY co.OrdreBulletin, co.Nom`,
+    [classeId, etablissementId, ...periodeIds]
+  );
+  return result.recordset;
+}
+
+async function bulletinsAnnuelsDeLaClasse(classeId, periodes, etablissementId) {
+  const periodeIds = periodes.map((p) => p.Id);
+  const [eleves, evaluations] = await Promise.all([
+    elevesDeLaClasse(classeId, etablissementId),
+    evaluationsAnnuelles(classeId, periodeIds, etablissementId),
+  ]);
+
+  const parEleve = new Map();
+  const ordreParCours = new Map();
+  evaluations.forEach((row) => {
+    if (!parEleve.has(row.EleveId)) parEleve.set(row.EleveId, {});
+    const parPeriode = parEleve.get(row.EleveId);
+    if (!parPeriode[row.PeriodeId]) parPeriode[row.PeriodeId] = [];
+    parPeriode[row.PeriodeId].push(versEvaluationPartagee(row));
+    if (row.OrdreBulletin != null && !ordreParCours.has(row.CoursId)) {
+      ordreParCours.set(row.CoursId, Number(row.OrdreBulletin));
+    }
+  });
+
+  const periodesGrille = periodes.map(periodePourGrille);
+  const resultats = eleves.map((eleve) => {
+    const annuel = agregerBulletinAnnuel({
+      periodes: periodesGrille,
+      evaluationsParPeriode: parEleve.get(eleve.Id) || {},
+    });
+    return { eleve, eleveId: eleve.Id, ...annuel };
+  });
+
+  return { resultats: calculerPlaces(resultats), ordreParCours, periodesGrille };
+}
+
+function grouperLignesAnnuelles(lignes, ordreParCours = new Map()) {
+  return ORDRE_CATEGORIES.map((categorie) => {
+    const lignesCategorie = trierLignes(
+      lignes.filter((l) => (l.categorie || CATEGORIES_BRANCHES.PRINCIPALE) === categorie),
+      ordreParCours
+    );
+    return {
+      categorie,
+      libelle: LIBELLES_CATEGORIES_BRANCHES[categorie],
+      lignes: lignesCategorie,
+    };
+  }).filter((groupe) => groupe.lignes.length > 0);
+}
+
+function payloadBulletinAnnuel({
+  etablissement,
+  eleve,
+  classe,
+  periodes,
+  resultat,
+  ordreParCours,
+  anneeLibelle,
+}) {
+  const lignes = trierLignes(resultat?.lignes || [], ordreParCours);
+  return {
+    etablissement: etablissementPourReponse(etablissement),
+    eleve: elevePourReponse(eleve),
+    classe: classePourReponse(classe),
+    anneeLibelle,
+    periodes: (resultat?.grille?.periodes || periodes.map(periodePourGrille)).map((p) => ({
+      ...p,
+      libelle: p.libelle || libellePeriode(p.type, p.numero),
+    })),
+    semestres: resultat?.grille?.semestres || [],
+    periodesConcernees: resultat?.periodesConcernees || [],
+    groupes: grouperLignesAnnuelles(lignes, ordreParCours),
+    lignes,
+    total: resultat?.total ?? 0,
+    maxima: resultat?.maxima ?? 0,
+    pourcentage: resultat?.pourcentage ?? 0,
+    mention: resultat?.mention ?? mentionPour(0).libelle,
+    reussi: Boolean(resultat?.reussi),
+    place: resultat?.place ?? null,
+    effectif: resultat?.effectif ?? 0,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Périodes                                                            */
 /* ------------------------------------------------------------------ */
@@ -458,6 +602,86 @@ router.get('/eleve/:eleveId', exigerPermissions(...LECTURE_BULLETINS), async (re
     return next(err);
   }
 });
+
+async function chargerBulletinAnnuel(utilisateur, eleveId) {
+  if (!(await peutConsulterEleve(utilisateur, eleveId))) {
+    const erreur = new Error('Bulletin non accessible pour cet élève.');
+    erreur.status = 403;
+    throw erreur;
+  }
+
+  const eleve = await lireEleve(eleveId, utilisateur.etablissementId);
+  if (!eleve) {
+    const erreur = new Error('Élève introuvable.');
+    erreur.status = 404;
+    throw erreur;
+  }
+
+  const etablissement = await lireEtablissement(utilisateur.etablissementId);
+  const annee =
+    (
+      await query(
+        `SELECT TOP (1) Id, Libelle FROM dbo.AnneeScolaire
+         WHERE EtablissementId = ? AND Statut = N'en_cours'`,
+        [utilisateur.etablissementId]
+      )
+    ).recordset[0] || null;
+
+  const anneeId = annee?.Id;
+  if (!anneeId) {
+    const erreur = new Error('Aucune année scolaire en cours.');
+    erreur.status = 404;
+    throw erreur;
+  }
+
+  const classe = await classeDeLEleve(eleve, anneeId, utilisateur.etablissementId);
+  if (!classe) {
+    const erreur = new Error('Aucune classe rattachée à cet élève.');
+    erreur.status = 404;
+    throw erreur;
+  }
+
+  const periodes = await periodesDeLAnnee(anneeId, utilisateur.etablissementId);
+  const { resultats, ordreParCours, periodesGrille } = await bulletinsAnnuelsDeLaClasse(
+    classe.Id,
+    periodes,
+    utilisateur.etablissementId
+  );
+  const resultat = resultats.find((r) => String(r.eleveId) === String(eleve.Id));
+
+  return payloadBulletinAnnuel({
+    etablissement,
+    eleve,
+    classe,
+    periodes: periodesGrille,
+    resultat,
+    ordreParCours,
+    anneeLibelle: annee?.Libelle || periodes[0]?.AnneeLibelle,
+  });
+}
+
+router.get('/eleve/:eleveId/annuel', exigerPermissions(...LECTURE_BULLETINS), async (req, res, next) => {
+  try {
+    return res.json(await chargerBulletinAnnuel(req.utilisateur, req.params.eleveId));
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ message: err.message });
+    return next(err);
+  }
+});
+
+router.get(
+  '/eleve/:eleveId/document-annuel',
+  exigerPermissions(...LECTURE_BULLETINS),
+  async (req, res, next) => {
+    try {
+      const payload = await chargerBulletinAnnuel(req.utilisateur, req.params.eleveId);
+      return res.type('html').send(rendreDocumentAnnuel(payload));
+    } catch (err) {
+      if (err.status) return res.status(err.status).json({ message: err.message });
+      return next(err);
+    }
+  }
+);
 
 /* ------------------------------------------------------------------ */
 /* Génération et publication                                           */
@@ -625,6 +849,204 @@ function libelleSexe(sexe) {
 
 function champ(libelle, valeur) {
   return `<div class="champ"><span class="champ-libelle">${echapper(libelle)}</span><span class="champ-valeur">${echapper(valeur || '—')}</span></div>`;
+}
+
+function coteOuVide(valeur, decimales = 2) {
+  if (valeur == null || valeur === '') return '';
+  return formaterNombre(valeur, decimales);
+}
+
+function rendreDocumentAnnuel(payload) {
+  const {
+    etablissement,
+    eleve,
+    classe,
+    anneeLibelle,
+    periodes = [],
+    semestres = [],
+    groupes = [],
+    total,
+    maxima,
+    pourcentage: pct,
+    mention,
+    place,
+    effectif,
+    reussi,
+  } = payload;
+
+  const localisation = [etablissement?.province, etablissement?.ville, etablissement?.commune]
+    .filter(Boolean)
+    .join(' — ');
+
+  const nbPeriodesSemestre = (semestre) => semestre.periodeIds.length + 1;
+  const colspanSemestres = semestres.reduce((s, sem) => s + nbPeriodesSemestre(sem), 0);
+  const colspanTotal = 2 + colspanSemestres + 2;
+
+  const enTetePeriodes = semestres
+    .map((semestre) =>
+      periodes
+        .filter((p) => semestre.periodeIds.includes(p.id))
+        .map((p) => `<th class="nombre">${echapper(p.libelle)}</th>`)
+        .join('') + `<th class="nombre">Total ${echapper(semestre.libelle)}</th>`
+    )
+    .join('');
+
+  const cellulesLigne = (ligne) =>
+    semestres
+      .map((semestre) => {
+        const periodesSem = periodes.filter((p) => semestre.periodeIds.includes(p.id));
+        const cellules = periodesSem
+          .map((p) => `<td class="nombre">${coteOuVide(ligne.parPeriode?.[p.id])}</td>`)
+          .join('');
+        const tot = ligne.totauxSemestre?.[semestre.cle];
+        return `${cellules}<td class="nombre sem">${tot ? coteOuVide(tot.points) : ''}</td>`;
+      })
+      .join('');
+
+  const corps = groupes
+    .map((groupe) => {
+      const branches = groupe.lignes
+        .map(
+          (ligne) => `
+          <tr>
+            <td class="branche">${echapper(ligne.coursNom)}</td>
+            <td class="nombre">${formaterNombre(ligne.maximaPeriode, 0)}</td>
+            ${cellulesLigne(ligne)}
+            <td class="nombre">${ligne.maxima ? coteOuVide(ligne.total) : ''}</td>
+            <td class="nombre">${ligne.maxima ? `${coteOuVide(ligne.pourcentage, 1)} %` : ''}</td>
+          </tr>`
+        )
+        .join('');
+      return `
+          <tr class="categorie">
+            <th colspan="${colspanTotal}">${echapper(groupe.libelle)}</th>
+          </tr>${branches}`;
+    })
+    .join('');
+
+  return `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Bulletin — ${echapper(eleve.nomComplet)} — ${echapper(anneeLibelle)}</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm }
+  * { box-sizing: border-box }
+  body { margin: 0; font-family: 'Times New Roman', Times, serif; font-size: 11px; color: #111; }
+  .entete { text-align: center; border-bottom: 2px solid #0a3a6b; padding-bottom: 6px }
+  .republique { margin: 0; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px }
+  .devise { margin: 2px 0 0; font-size: 9px; font-style: italic }
+  .ministere { margin: 4px 0 0; text-transform: uppercase; font-size: 10.5px }
+  .ecole { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: #0a3a6b }
+  .ecole-details { margin: 2px 0 0; font-size: 10px }
+  .titre { margin: 10px 0 8px; text-align: center; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase }
+  .identite { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px 16px; border: 1px solid #1d3348; padding: 7px 9px; margin-bottom: 8px }
+  .champ { display: flex; gap: 6px }
+  .champ-libelle { color: #445; min-width: 88px }
+  .champ-valeur { font-weight: 700 }
+  table { width: 100%; border-collapse: collapse }
+  th, td { border: 1px solid #1d3348; padding: 3px 5px }
+  thead th { background: #0a3a6b; color: #fff; font-size: 9px; text-transform: uppercase }
+  thead th.semestre { background: #124e86 }
+  tr.categorie th { background: #e8eef4; color: #0a3a6b; text-align: left; font-size: 9.5px; text-transform: uppercase }
+  td.nombre, th.nombre { text-align: center; white-space: nowrap }
+  td.sem { font-weight: 700; background: #f4f7fa }
+  tfoot td { background: #e8eef4; font-weight: 700 }
+  .synthese { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px }
+  .case { border: 1px solid #1d3348; padding: 6px; text-align: center }
+  .valeur { display: block; font-size: 14px; font-weight: 700; color: #0a3a6b }
+  .libelle { font-size: 9px; text-transform: uppercase }
+  .verdict { margin-top: 8px; text-align: center; font-weight: 700; text-transform: uppercase; padding: 5px; border: 1px solid }
+  .verdict-reussi { color: #0f7a4c; border-color: #0f7a4c }
+  .verdict-echec { color: #b42318; border-color: #b42318 }
+  .note { margin: 6px 0 0; font-size: 9px; font-style: italic; color: #445 }
+  .signatures { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 22px }
+  .signature { text-align: center }
+  .trait { margin-top: 28px; border-top: 1px solid #111 }
+  .pied { margin-top: 12px; font-size: 8.5px; text-align: center; color: #445 }
+</style>
+</head>
+<body>
+  <header class="entete">
+    <p class="republique">République Démocratique du Congo</p>
+    <p class="devise">Justice — Paix — Travail</p>
+    <p class="ministere">Ministère de l'Enseignement Primaire, Secondaire et Technique</p>
+    <p class="ecole">${echapper(etablissement?.nom || '')}</p>
+    <p class="ecole-details">
+      N° d'identification ministériel : ${echapper(etablissement?.numeroMinistere || 'non renseigné')}
+      ${localisation ? ` &middot; ${echapper(localisation)}` : ''}
+    </p>
+  </header>
+
+  <h1 class="titre">Bulletin scolaire — Année ${echapper(anneeLibelle || '')}</h1>
+
+  <section class="identite">
+    ${champ('Nom', eleve.nom)}
+    ${champ('Post-nom', eleve.postnom)}
+    ${champ('Prénom', eleve.prenom)}
+    ${champ('Sexe', libelleSexe(eleve.sexe))}
+    ${champ('Né(e) le', formaterDate(eleve.dateNaissance))}
+    ${champ('Lieu de naissance', eleve.lieuNaissance)}
+    ${champ('Classe', classe.nom)}
+    ${champ('Niveau', classe.niveau)}
+    ${champ('Matricule', eleve.matricule)}
+  </section>
+
+  <table>
+    <thead>
+      <tr>
+        <th rowspan="2">Branches d'études</th>
+        <th rowspan="2" class="nombre">Maxima</th>
+        ${semestres
+          .map(
+            (s) =>
+              `<th class="semestre" colspan="${nbPeriodesSemestre(s)}">${echapper(s.libelle)}</th>`
+          )
+          .join('')}
+        <th rowspan="2" class="nombre">Total</th>
+        <th rowspan="2" class="nombre">%</th>
+      </tr>
+      <tr>${enTetePeriodes}</tr>
+    </thead>
+    <tbody>${corps}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>Total général</td>
+        <td class="nombre"></td>
+        ${semestres
+          .flatMap((s) => [
+            ...periodes.filter((p) => s.periodeIds.includes(p.id)).map(() => '<td></td>'),
+            '<td class="nombre sem"></td>',
+          ])
+          .join('')}
+        <td class="nombre">${maxima ? coteOuVide(total) : ''}</td>
+        <td class="nombre">${maxima ? `${coteOuVide(pct, 1)} %` : ''}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p class="note">Les cases des périodes ou semestres non encore cotés restent vides. Seules les périodes commencées sont concernées.</p>
+
+  <section class="synthese">
+    <div class="case"><span class="valeur">${maxima ? `${coteOuVide(total)} / ${coteOuVide(maxima, 0)}` : '—'}</span><span class="libelle">Total des points</span></div>
+    <div class="case"><span class="valeur">${maxima ? `${coteOuVide(pct, 1)} %` : '—'}</span><span class="libelle">Pourcentage</span></div>
+    <div class="case"><span class="valeur">${place ? `${place} / ${effectif}` : '—'}</span><span class="libelle">Place</span></div>
+    <div class="case"><span class="valeur">${echapper(mention || '—')}</span><span class="libelle">Mention</span></div>
+  </section>
+
+  <p class="verdict ${reussi ? 'verdict-reussi' : 'verdict-echec'}">
+    ${reussi ? 'Réussi' : 'Échec'} — seuil de réussite ${SEUIL_REUSSITE} %
+  </p>
+
+  <section class="signatures">
+    <div class="signature"><div class="trait"></div><p>Le titulaire${classe.titulaireNom ? ` — ${echapper(classe.titulaireNom)}` : ''}</p></div>
+    <div class="signature"><div class="trait"></div><p>Le chef d'établissement</p></div>
+    <div class="signature"><div class="trait"></div><p>Le parent / tuteur</p></div>
+  </section>
+  <p class="pied">Document généré par Eduram le ${formaterDate(new Date())} — sceau et signatures obligatoires pour toute valeur officielle.</p>
+</body>
+</html>`;
 }
 
 function lignesGroupe(groupe) {

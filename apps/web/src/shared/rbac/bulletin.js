@@ -110,6 +110,154 @@ export function agregerBulletin(evaluations = []) {
   };
 }
 
+/**
+ * Découpe l'année en deux semestres, comme le bulletin papier EPST.
+ * Trois trimestres → 1er semestre = T1+T2, 2e semestre = T3.
+ * Quatre périodes → 1er semestre = P1+P2, 2e semestre = P3+P4.
+ */
+export function construireGrilleEpst(periodes = []) {
+  const triees = [...periodes].sort((a, b) => Number(a.numero || 0) - Number(b.numero || 0));
+  if (triees.length === 0) {
+    return { periodes: [], semestres: [] };
+  }
+
+  const types = new Set(triees.map((p) => String(p.type || '').toLowerCase()));
+  if (types.size === 1 && types.has('semestre')) {
+    return {
+      periodes: triees,
+      semestres: triees.map((p) => ({
+        cle: `s${p.id}`,
+        libelle: Number(p.numero) === 1 ? '1er semestre' : `${p.numero}e semestre`,
+        periodeIds: [p.id],
+      })),
+    };
+  }
+
+  const milieu = Math.ceil(triees.length / 2);
+  const premier = triees.slice(0, milieu);
+  const second = triees.slice(milieu);
+  return {
+    periodes: triees,
+    semestres: [
+      { cle: 's1', libelle: '1er semestre', periodeIds: premier.map((p) => p.id) },
+      { cle: 's2', libelle: '2e semestre', periodeIds: second.map((p) => p.id) },
+    ].filter((s) => s.periodeIds.length > 0),
+  };
+}
+
+/** Une période est « concernée » dès qu'elle a commencé (ou qu'elle est clôturée). */
+export function periodeConcernee(periode, dateRef = new Date()) {
+  if (!periode) return false;
+  if (periode.cloturee) return true;
+  const debut = periode.dateDebut ? new Date(periode.dateDebut) : null;
+  if (debut && !Number.isNaN(debut.getTime()) && debut <= dateRef) return true;
+  return false;
+}
+
+function pointsBranche(evaluations, coursId) {
+  const sous = evaluations.filter((e) => (e.coursId ?? e.coursNom) === coursId);
+  const agrege = agregerBulletin(sous);
+  return agrege.lignes[0] || null;
+}
+
+/**
+ * Lignes du bulletin annuel : une cote par période concernée, totaux de semestre,
+ * total général. Les périodes non commencées restent vides (`null`).
+ *
+ * `evaluationsParPeriode` : { [periodeId]: evaluations[] }
+ */
+export function agregerBulletinAnnuel({
+  periodes = [],
+  evaluationsParPeriode = {},
+  dateRef = new Date(),
+} = {}) {
+  const grille = construireGrilleEpst(periodes);
+  const concernees = new Set(
+    grille.periodes.filter((p) => periodeConcernee(p, dateRef)).map((p) => p.id)
+  );
+
+  const catalogue = new Map();
+  grille.periodes.forEach((periode) => {
+    const evaluations = evaluationsParPeriode[periode.id] || [];
+    agregerBulletin(evaluations).lignes.forEach((ligne) => {
+      const cle = ligne.coursId ?? ligne.coursNom;
+      if (!catalogue.has(cle)) {
+        catalogue.set(cle, {
+          coursId: ligne.coursId,
+          coursNom: ligne.coursNom,
+          categorie: ligne.categorie,
+          maximaPeriode: ligne.maxima,
+        });
+      }
+    });
+  });
+
+  const lignes = [...catalogue.values()].map((branche) => {
+    const parPeriode = {};
+    grille.periodes.forEach((periode) => {
+      if (!concernees.has(periode.id)) {
+        parPeriode[periode.id] = null;
+        return;
+      }
+      const cote = pointsBranche(evaluationsParPeriode[periode.id] || [], branche.coursId ?? branche.coursNom);
+      parPeriode[periode.id] = cote ? cote.points : null;
+    });
+
+    const totauxSemestre = {};
+    grille.semestres.forEach((semestre) => {
+      let total = 0;
+      let maxima = 0;
+      let rempli = false;
+      semestre.periodeIds.forEach((id) => {
+        if (parPeriode[id] == null) return;
+        rempli = true;
+        total += parPeriode[id];
+        maxima += branche.maximaPeriode;
+      });
+      totauxSemestre[semestre.cle] = rempli
+        ? {
+            points: Math.round(total * 100) / 100,
+            maxima,
+            pourcentage: pourcentage(total, maxima),
+          }
+        : null;
+    });
+
+    let total = 0;
+    let maxima = 0;
+    Object.values(parPeriode).forEach((points) => {
+      if (points == null) return;
+      total += points;
+      maxima += branche.maximaPeriode;
+    });
+
+    return {
+      ...branche,
+      parPeriode,
+      totauxSemestre,
+      total: Math.round(total * 100) / 100,
+      maxima,
+      pourcentage: pourcentage(total, maxima),
+      reussi: pourcentage(total, maxima) >= SEUIL_REUSSITE,
+    };
+  });
+
+  const total = lignes.reduce((s, l) => s + l.total, 0);
+  const maxima = lignes.reduce((s, l) => s + l.maxima, 0);
+  const pct = pourcentage(total, maxima);
+
+  return {
+    grille,
+    periodesConcernees: [...concernees],
+    lignes,
+    total: Math.round(total * 100) / 100,
+    maxima,
+    pourcentage: pct,
+    mention: mentionPour(pct).libelle,
+    reussi: pct >= SEUIL_REUSSITE,
+  };
+}
+
 /** Classement décroissant par total de points, places ex æquo partagées. */
 export function calculerPlaces(resultats = []) {
   const tries = [...resultats].sort((a, b) => Number(b.total || 0) - Number(a.total || 0));

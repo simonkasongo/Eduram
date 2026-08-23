@@ -5,6 +5,8 @@ import {
   calculerPlaces,
   mentionPour,
   pourcentage,
+  construireGrilleEpst,
+  agregerBulletinAnnuel,
   CATEGORIES_BRANCHES,
 } from './bulletin.js';
 
@@ -106,4 +108,46 @@ test('les mentions suivent les paliers officiels', () => {
 test('le pourcentage garde deux décimales', () => {
   assert.equal(pourcentage(1, 3), 33.33);
   assert.equal(pourcentage(0, 0), 0);
+});
+
+test('trois trimestres forment deux semestres EPST', () => {
+  const grille = construireGrilleEpst([
+    { id: 3, numero: 3, type: 'trimestre' },
+    { id: 1, numero: 1, type: 'trimestre' },
+    { id: 2, numero: 2, type: 'trimestre' },
+  ]);
+  assert.deepEqual(grille.semestres[0].periodeIds, [1, 2]);
+  assert.deepEqual(grille.semestres[1].periodeIds, [3]);
+});
+
+test('le bulletin annuel laisse vides les périodes non commencées', () => {
+  const periodes = [
+    { id: 1, numero: 1, type: 'trimestre', dateDebut: '2025-09-01', cloturee: true },
+    { id: 2, numero: 2, type: 'trimestre', dateDebut: '2026-01-06', cloturee: false },
+    { id: 3, numero: 3, type: 'trimestre', dateDebut: '2026-04-07', cloturee: false },
+  ];
+  const resultat = agregerBulletinAnnuel({
+    periodes,
+    dateRef: new Date('2026-02-01'),
+    evaluationsParPeriode: {
+      1: [
+        {
+          coursId: 1,
+          coursNom: 'Mathématiques',
+          maximaPeriode: 40,
+          pointsObtenus: 30,
+          pointsMax: 40,
+        },
+      ],
+    },
+  });
+
+  assert.equal(resultat.lignes.length, 1);
+  assert.equal(resultat.lignes[0].parPeriode[1], 30);
+  assert.equal(resultat.lignes[0].parPeriode[2], null);
+  assert.equal(resultat.lignes[0].parPeriode[3], null);
+  assert.equal(resultat.lignes[0].totauxSemestre.s1.points, 30);
+  assert.equal(resultat.lignes[0].totauxSemestre.s2, null);
+  assert.equal(resultat.total, 30);
+  assert.equal(resultat.maxima, 40);
 });

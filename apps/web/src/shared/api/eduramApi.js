@@ -178,6 +178,7 @@ export const eduramApi = {
     lister: (params = {}) => apiFetch(`/bulletins${chaineRequete(params)}`),
     detail: (eleveId, params = {}) =>
       apiFetch(`/bulletins/eleve/${eleveId}${chaineRequete(params)}`),
+    annuel: (eleveId) => apiFetch(`/bulletins/eleve/${eleveId}/annuel`),
     periodes: () => apiFetch('/bulletins/periodes'),
     generer: (payload) =>
       apiFetch('/bulletins/generation', { method: 'POST', body: JSON.stringify(payload) }),
@@ -188,6 +189,7 @@ export const eduramApi = {
       }),
     /** Document imprimable : le navigateur se charge de l'export PDF. */
     document: (id) => apiFetchTexte(`/bulletins/${id}/document`),
+    documentAnnuel: (eleveId) => apiFetchTexte(`/bulletins/eleve/${eleveId}/document-annuel`),
   },
 
   /** Horaire hebdomadaire, devoirs et évaluations positionnés sur les périodes. */

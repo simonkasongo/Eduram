@@ -35,7 +35,7 @@ function LigneBulletinClasse({ bulletin, onBasculerPublication, onTelecharger, o
         <button
           type="button"
           className="btn btn-secondary bulletin-bouton-ligne"
-          onClick={() => onTelecharger(bulletin.id)}
+          onClick={() => onTelecharger(bulletin.eleveId)}
           disabled={occupe}
         >
           Imprimer
@@ -48,6 +48,7 @@ function LigneBulletinClasse({ bulletin, onBasculerPublication, onTelecharger, o
 LigneBulletinClasse.propTypes = {
   bulletin: PropTypes.shape({
     id: PropTypes.number.isRequired,
+    eleveId: PropTypes.number,
     eleveNom: PropTypes.string,
     matricule: PropTypes.string,
     total: PropTypes.number,

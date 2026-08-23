@@ -76,6 +76,9 @@ export {
   pourcentage,
   agregerBulletin,
   calculerPlaces,
+  construireGrilleEpst,
+  periodeConcernee,
+  agregerBulletinAnnuel,
 } from './bulletin.js';
 
 export {

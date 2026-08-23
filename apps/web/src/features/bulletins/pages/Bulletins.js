@@ -66,12 +66,9 @@ function Bulletins() {
     setChargement(true);
     setErreur('');
     try {
-      const [detailBulletin, archives] = await Promise.all([
-        eduramApi.bulletins.detail(eleveId, { periodeId }),
-        eduramApi.bulletins.lister({ eleveId, periodeId }).catch(() => []),
-      ]);
+      const detailBulletin = await eduramApi.bulletins.annuel(eleveId);
       setDetail(detailBulletin);
-      setBulletins(archives.map(mapBulletin));
+      setBulletins([]);
     } catch (err) {
       setDetail(null);
       setBulletins([]);
@@ -79,7 +76,7 @@ function Bulletins() {
     } finally {
       setChargement(false);
     }
-  }, [eleveId, periodeId]);
+  }, [eleveId]);
 
   const chargerBulletinsClasse = useCallback(async () => {
     setChargement(true);
@@ -96,23 +93,23 @@ function Bulletins() {
   }, [classeId, periodeId]);
 
   useEffect(() => {
-    if (estPersonnel || !eleveId || !periodeId) return;
+    if (estPersonnel || !eleveId) return;
     chargerBulletinEleve();
-  }, [estPersonnel, eleveId, periodeId, chargerBulletinEleve]);
+  }, [estPersonnel, eleveId, chargerBulletinEleve]);
 
   useEffect(() => {
     if (!estPersonnel || !classeId || !periodeId) return;
     chargerBulletinsClasse();
   }, [estPersonnel, classeId, periodeId, chargerBulletinsClasse]);
 
-  const telecharger = async (id) => {
-    if (!id) {
-      setErreur('Aucun bulletin archivé pour cette période.');
+  const telechargerAnnuel = async (idEleve) => {
+    if (!idEleve) {
+      setErreur('Aucun élève sélectionné.');
       return;
     }
     setErreur('');
     try {
-      const html = await eduramApi.bulletins.document(id);
+      const html = await eduramApi.bulletins.documentAnnuel(idEleve);
       const fenetre = window.open('', '_blank');
       if (!fenetre) {
         setErreur('Autorisez les fenêtres surgissantes pour imprimer le bulletin.');
@@ -180,8 +177,6 @@ function Bulletins() {
     </label>
   );
 
-  const idDocument = detail?.bulletinId ?? bulletins[0]?.id ?? null;
-
   return (
     <div className="bulletins-page app-page">
       <header className="app-page-header">
@@ -190,7 +185,7 @@ function Bulletins() {
         <p className="app-page-subtitle">
           {estPersonnel
             ? 'Calculez les bulletins d’une classe pour une période, puis publiez-les aux tuteurs.'
-            : 'Consultez le bulletin de la période et téléchargez-le au format officiel.'}
+            : 'Bulletin officiel EPST : seules les périodes et semestres déjà commencés sont remplis.'}
         </p>
       </header>
 
@@ -234,14 +229,13 @@ function Bulletins() {
                 </select>
               </label>
             )}
-            {selecteurPeriode}
             <button
               type="button"
               className="btn btn-accent"
-              onClick={() => telecharger(idDocument)}
-              disabled={!idDocument}
+              onClick={() => telechargerAnnuel(eleveId)}
+              disabled={!eleveId}
             >
-              Télécharger le bulletin
+              Imprimer le bulletin officiel
             </button>
           </>
         )}
@@ -279,7 +273,7 @@ function Bulletins() {
                     key={bulletin.id}
                     bulletin={bulletin}
                     onBasculerPublication={basculerPublication}
-                    onTelecharger={telecharger}
+                    onTelecharger={telechargerAnnuel}
                     occupe={occupe}
                   />
                 ))}
@@ -289,10 +283,13 @@ function Bulletins() {
         </section>
       ) : detail ? (
         <TableauBulletin
+          etablissement={detail.etablissement}
           eleve={detail.eleve}
           classe={detail.classe}
-          periode={detail.periode}
-          lignes={detail.lignes}
+          anneeLibelle={detail.anneeLibelle}
+          periodes={detail.periodes}
+          semestres={detail.semestres}
+          groupes={detail.groupes}
           total={detail.total}
           maxima={detail.maxima}
           pourcentage={detail.pourcentage}

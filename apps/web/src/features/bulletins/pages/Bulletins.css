@@ -170,3 +170,132 @@
   background: var(--color-accent-soft);
   color: #8a6a00;
 }
+
+.bulletin-officiel {
+  margin-top: 8px;
+  padding: 22px 20px 18px;
+  background: #fff;
+  border: 1px solid #1d3348;
+  box-shadow: var(--shadow-sm);
+}
+
+.bulletin-officiel-entete {
+  text-align: center;
+  border-bottom: 2px solid #0a3a6b;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.bulletin-officiel-republique {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+}
+
+.bulletin-officiel-devise {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.bulletin-officiel-ministere {
+  margin: 6px 0 0;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.bulletin-officiel-ecole {
+  margin: 10px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0a3a6b;
+}
+
+.bulletin-officiel-details {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.bulletin-officiel-titre {
+  margin: 12px 0 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0a3a6b;
+}
+
+.bulletin-officiel-identite {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 16px;
+  border: 1px solid #1d3348;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+}
+
+.bulletin-officiel-identite span {
+  display: inline-block;
+  min-width: 72px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.bulletin-officiel-scroll {
+  overflow-x: auto;
+}
+
+.bulletin-officiel-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.bulletin-officiel-table th,
+.bulletin-officiel-table td {
+  border: 1px solid #1d3348;
+  padding: 5px 6px;
+  text-align: center;
+}
+
+.bulletin-officiel-table thead th {
+  background: #0a3a6b;
+  color: #fff;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bulletin-col-branche,
+.bulletin-officiel-table td.bulletin-branche {
+  text-align: left;
+  padding-left: 10px;
+}
+
+.bulletin-officiel-table .bulletin-sem {
+  font-weight: 700;
+  background: #f4f7fa;
+}
+
+.bulletin-officiel-note {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.bulletin-officiel .bulletin-verdict {
+  display: inline-block;
+  margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+  .bulletin-officiel-identite {
+    grid-template-columns: 1fr;
+  }
+}
