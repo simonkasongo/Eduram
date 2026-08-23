@@ -179,9 +179,11 @@ LocalDB / ODBC ne fonctionnent pas sur Vercel. Le backend de production doit par
 
 | Variable | Valeur |
 |----------|--------|
-| `REACT_APP_API_URL` | `https://eduram-api.vercel.app/api` |
+| `REACT_APP_API_URL` | facultatif : `apps/web/vercel.json` envoie déjà `/api` vers `eduram-api` |
 
 Après chaque changement de variable : **Deployments → … → Redeploy**.
+
+`CORS_ORIGIN` : URL du frontend **sans slash final** (`https://eduram-web.vercel.app`).
 
 ### 2.4 Frontend — build Vercel
 
@@ -203,7 +205,7 @@ Si le preset CRA depuis `apps/web` ne voit pas `@eduram/shared`, définissez plu
 - Build Command : `npm run build --workspace=@eduram/web`
 - Output Directory : `apps/web/build`
 
-Le fichier `apps/web/vercel.json` (déjà dans le dépôt) envoie toutes les URLs vers `index.html`, pour que React Router fonctionne en production.
+Le fichier `apps/web/vercel.json` envoie `/api/...` vers le backend (`eduram-api`) et le reste des URLs vers `index.html` (React Router).
 
 ### 2.5 Backend — Express sur Vercel
 

@@ -27,7 +27,8 @@ import syncRoutes from './modules/sync/sync.routes.js';
 export function createApp() {
   const app = express();
 
-  app.use(cors({ origin: env.corsOrigin, credentials: true }));
+  const origineCors = String(env.corsOrigin || '').replace(/\/+$/, '') || true;
+  app.use(cors({ origin: origineCors, credentials: true }));
   app.use(express.json());
 
   app.get('/api/health', async (req, res) => {

@@ -1,5 +1,5 @@
-// En dev CRA, le proxy (`package.json` → localhost:4000) gère `/api`.
-// Sinon définir REACT_APP_API_URL=http://localhost:4000/api
+// En local, CRA proxy (`package.json`) envoie `/api` vers le port 4000.
+// En production Vercel, `vercel.json` envoie `/api` vers eduram-api.
 const API_BASE = process.env.REACT_APP_API_URL || '/api';
 const CLE_TOKEN = 'eduram_token';
 
