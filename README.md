@@ -180,6 +180,7 @@ LocalDB / ODBC ne fonctionnent pas sur Vercel. Le backend de production doit par
 | Variable | Valeur |
 |----------|--------|
 | `REACT_APP_API_URL` | facultatif : `apps/web/vercel.json` envoie déjà `/api` vers `eduram-api` |
+| `REACT_APP_AFFICHER_COMPTES_DEMO` | facultatif : `true` pour afficher les comptes démo sur la page de connexion (déploiement de démonstration). Absent = masqués en production ; toujours visibles avec `npm start`. |
 
 Après chaque changement de variable : **Deployments → … → Redeploy**.
 

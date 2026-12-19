@@ -3,6 +3,15 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import './Login.css';
 
+/**
+ * Les comptes de démonstration (et leur mot de passe) ne s'affichent qu'en
+ * développement, ou sur un déploiement de démo qui définit
+ * REACT_APP_AFFICHER_COMPTES_DEMO=true au moment du build.
+ */
+const AFFICHER_COMPTES_DEMO =
+  process.env.NODE_ENV === 'development' ||
+  process.env.REACT_APP_AFFICHER_COMPTES_DEMO === 'true';
+
 function Login() {
   const emplacement = useLocation();
   const emailPrefill = emplacement.state?.emailPrefill || '';
@@ -117,19 +126,21 @@ function Login() {
           </button>
         </form>
 
-        <div className="login-demo">
-          <p className="login-demo-titre">Comptes démo (mot de passe : Demo123!) :</p>
-          <ul>
-            <li><code>prefet.boboto@eduram.cd</code> - Préfet / Directeur des études</li>
-            <li><code>directeur.boboto@eduram.cd</code> - Directeur</li>
-            <li><code>discipline.boboto@eduram.cd</code> - Directeur de discipline</li>
-            <li><code>prof1.boboto@eduram.cd</code> - Enseignant</li>
-            <li><code>parent.boboto@eduram.cd</code> - Parent</li>
-            <li><code>eleve.boboto@eduram.cd</code> - Élève</li>
-            <li><code>superadmin@eduram.cd</code> - Super admin</li>
-          </ul>
-          <p>École riche en données : Collège Boboto</p>
-        </div>
+        {AFFICHER_COMPTES_DEMO && (
+          <div className="login-demo">
+            <p className="login-demo-titre">Comptes démo (mot de passe : Demo123!) :</p>
+            <ul>
+              <li><code>prefet.boboto@eduram.cd</code> - Préfet / Directeur des études</li>
+              <li><code>directeur.boboto@eduram.cd</code> - Directeur</li>
+              <li><code>discipline.boboto@eduram.cd</code> - Directeur de discipline</li>
+              <li><code>prof1.boboto@eduram.cd</code> - Enseignant</li>
+              <li><code>parent.boboto@eduram.cd</code> - Parent</li>
+              <li><code>eleve.boboto@eduram.cd</code> - Élève</li>
+              <li><code>superadmin@eduram.cd</code> - Super admin</li>
+            </ul>
+            <p>École riche en données : Collège Boboto</p>
+          </div>
+        )}
 
         <p className="login-footer-text">
           Pas encore d&apos;identifiants ? Demandez-les à l&apos;administration de
