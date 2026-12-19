@@ -17,3 +17,19 @@ export function estTypeEvaluation(type) {
 export function libelleTypeEvaluation(type) {
   return TYPES_EVALUATION.find((t) => t.cle === type)?.libelle || type || '';
 }
+
+/** Types de travail donnés en devoir. */
+export const TYPES_DEVOIR = Object.freeze([
+  { cle: 'devoir', libelle: 'Devoir' },
+  { cle: 'exercices', libelle: 'Exercices' },
+  { cle: 'projet', libelle: 'Projet' },
+  { cle: 'lecture', libelle: 'Lecture' },
+]);
+
+export function estTypeDevoir(type) {
+  return TYPES_DEVOIR.some((t) => t.cle === type);
+}
+
+export function libelleTypeDevoir(type) {
+  return TYPES_DEVOIR.find((t) => t.cle === type)?.libelle || type || '';
+}

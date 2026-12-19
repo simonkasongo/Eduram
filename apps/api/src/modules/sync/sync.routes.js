@@ -3,6 +3,7 @@ import { query } from '../../db/pool.js';
 import { authentifier } from '../../middleware/auth.js';
 import { PERMISSIONS } from '@eduram/shared';
 import { insererNote, preparerNotes } from '../notes/saisieNotes.js';
+import { enregistrerAppel } from '../presences/saisiePresences.js';
 
 /**
  * Rejeu des saisies faites hors ligne.
@@ -22,35 +23,8 @@ const ETATS = Object.freeze({
   ECHEC: 'echec',
 });
 
-function jour(valeur) {
-  if (!valeur) return new Date().toISOString().slice(0, 10);
-  if (valeur instanceof Date) return valeur.toISOString().slice(0, 10);
-  return String(valeur).slice(0, 10);
-}
-
 function aPermission(utilisateur, permission) {
   return (utilisateur.permissions || []).includes(permission);
-}
-
-async function exigerClasseDeLEtablissement(classeId, etablissementId) {
-  const result = await query(
-    `SELECT TOP (1) Id FROM dbo.Classe WHERE Id = ? AND EtablissementId = ?`,
-    [Number(classeId), etablissementId]
-  );
-  if (!result.recordset[0]) {
-    throw new Error('Classe introuvable pour votre établissement.');
-  }
-}
-
-async function exigerEleveDeLEtablissement(eleveId, etablissementId) {
-  const result = await query(
-    `SELECT TOP (1) Id FROM dbo.Utilisateur
-     WHERE Id = ? AND EtablissementId = ? AND Role = N'eleve'`,
-    [Number(eleveId), etablissementId]
-  );
-  if (!result.recordset[0]) {
-    throw new Error('Élève introuvable pour votre établissement.');
-  }
 }
 
 async function appliquerPresence(utilisateur, charge) {
@@ -58,29 +32,14 @@ async function appliquerPresence(utilisateur, charge) {
     throw new Error('Votre rôle ne permet pas de saisir les présences.');
   }
 
-  const { eleveId, classeId, attributionCoursId, datePresence, statut, justificatif } =
-    charge || {};
-  if (!eleveId || !classeId) {
-    throw new Error('L’élève et la classe sont obligatoires pour une présence.');
-  }
-
-  await exigerClasseDeLEtablissement(classeId, utilisateur.etablissementId);
-  await exigerEleveDeLEtablissement(eleveId, utilisateur.etablissementId);
-
-  await query(
-    `INSERT INTO dbo.Presence
-       (EleveId, ClasseId, AttributionCoursId, DatePresence, Statut, Justificatif, SaisiParId)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [
-      Number(eleveId),
-      Number(classeId),
-      attributionCoursId ? Number(attributionCoursId) : null,
-      jour(datePresence),
-      statut || 'present',
-      justificatif || null,
-      utilisateur.id,
-    ]
-  );
+  // Mêmes règles que l'appel en ligne : classe autorisée, élève de la
+  // classe, pas de doublon pour la journée, justification conservée.
+  const { eleveId, classeId, datePresence, statut, justificatif } = charge || {};
+  await enregistrerAppel(utilisateur, {
+    classeId,
+    datePresence,
+    lignes: [{ eleveId, statut, justificatif }],
+  });
 }
 
 async function appliquerEvaluation(utilisateur, charge) {

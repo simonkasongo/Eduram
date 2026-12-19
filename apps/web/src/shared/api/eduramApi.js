@@ -103,12 +103,19 @@ export const eduramApi = {
 
   devoirs: {
     lister: () => apiFetch('/devoirs'),
+    /** Cours pour lesquels l'utilisateur peut donner un devoir. */
+    contexteSaisie: () => apiFetch('/devoirs/saisie'),
     creer: (payload) =>
       apiFetch('/devoirs', { method: 'POST', body: JSON.stringify(payload) }),
   },
 
   presences: {
     lister: () => apiFetch('/presences'),
+    /** Classes et élèves dont l'utilisateur peut faire l'appel. */
+    contexteSaisie: () => apiFetch('/presences/saisie'),
+    /** Appel déjà enregistré pour une classe et un jour. */
+    appelExistant: (classeId, date) =>
+      apiFetch(`/presences/saisie/${encodeURIComponent(classeId)}/${encodeURIComponent(date)}`),
     creer: async (payload) => {
       if (!estHorsLigne()) {
         try {
@@ -140,6 +147,8 @@ export const eduramApi = {
     annonces: () => apiFetch('/communication/annonces'),
     notifications: () => apiFetch('/communication/notifications'),
     messages: () => apiFetch('/communication/messages'),
+    /** Personnes auxquelles l'utilisateur peut écrire. */
+    destinataires: () => apiFetch('/communication/destinataires'),
     envoyerMessage: (payload) =>
       apiFetch('/communication/messages', {
         method: 'POST',
@@ -348,7 +357,7 @@ export function mapDevoir(row) {
     description: row.Description,
     type: row.Type,
     dateLimite: row.DateLimite,
-    noteSur: Number(row.NoteSur),
+    noteSur: row.NoteSur == null ? null : Number(row.NoteSur),
     coursNom: row.CoursNom,
     classeNom: row.ClasseNom,
   };
@@ -427,6 +436,9 @@ export function mapMessage(row) {
     objet: row.Objet,
     contenu: row.Contenu,
     dateEnvoi: row.DateEnvoi,
+    expediteurRole: row.ExpediteurRole || null,
+    destinataireRoleUtilisateur: row.DestinataireRoleUtilisateur || null,
+    lu: Boolean(row.Lu),
     expediteurNom: [row.ExpediteurPrenom, row.ExpediteurNom].filter(Boolean).join(' '),
     destinataireNom: [row.DestinatairePrenom, row.DestinataireNom].filter(Boolean).join(' '),
   };

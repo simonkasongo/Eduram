@@ -176,3 +176,93 @@ test('économe : encaissement d’une facture d’élève avec reçu', async () 
   assert.ok(paiement.body.paiement.RecuNumero);
   assert.equal(Number(paiement.body.facture.Solde), Number(facture.Solde) - 1);
 });
+
+function jourLocal(decalageJours = 0) {
+  const d = new Date(Date.now() + decalageJours * 86_400_000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+test('enseignant : un second appel du même jour corrige le premier sans doublon', async () => {
+  const { body } = await login(server, 'prof1.boboto@eduram.cd');
+  const contexte = await getAvecToken(server, '/api/presences/saisie', body.token);
+  assert.equal(contexte.status, 200);
+  const classe = contexte.body.classes[0];
+  const eleves = contexte.body.eleves.filter((e) => e.classeId === classe.id);
+  assert.ok(eleves.length > 0);
+
+  const appel = (statutPremier) =>
+    postAvecToken(server, '/api/presences', body.token, {
+      classeId: classe.id,
+      datePresence: jourLocal(-1),
+      lignes: eleves.map((e, i) => ({ eleveId: e.id, statut: i === 0 ? statutPremier : 'present' })),
+    });
+
+  assert.equal((await appel('absent')).status, 201);
+  const correction = await appel('retard');
+  assert.equal(correction.status, 201);
+  assert.equal(correction.body.crees, 0);
+
+  const relu = await getAvecToken(
+    server,
+    `/api/presences/saisie/${classe.id}/${jourLocal(-1)}`,
+    body.token
+  );
+  assert.equal(relu.body.length, eleves.length);
+  assert.equal(relu.body.find((p) => p.eleveId === eleves[0].id).statut, 'retard');
+
+  const futur = await postAvecToken(server, '/api/presences', body.token, {
+    classeId: classe.id,
+    datePresence: jourLocal(3),
+    lignes: [{ eleveId: eleves[0].id, statut: 'present' }],
+  });
+  assert.equal(futur.status, 400);
+});
+
+test('enseignant : devoir publié seulement pour ses cours', async () => {
+  const { body } = await login(server, 'prof1.boboto@eduram.cd');
+  const contexte = await getAvecToken(server, '/api/devoirs/saisie', body.token);
+  assert.equal(contexte.status, 200);
+  const cree = await postAvecToken(server, '/api/devoirs', body.token, {
+    attributionCoursId: contexte.body.attributions[0].id,
+    titre: 'Devoir de test',
+    type: 'exercices',
+    dateLimite: jourLocal(5),
+  });
+  assert.equal(cree.status, 201);
+
+  const refuse = await postAvecToken(server, '/api/devoirs', body.token, {
+    attributionCoursId: 999999,
+    titre: 'Devoir de test',
+    dateLimite: jourLocal(5),
+  });
+  assert.equal(refuse.status, 403);
+});
+
+test('parent : écrit aux enseignants de son enfant, pas aux autres parents', async () => {
+  const { body } = await login(server, 'parent.boboto@eduram.cd');
+  const annuaire = await getAvecToken(server, '/api/communication/destinataires', body.token);
+  assert.equal(annuaire.status, 200);
+  assert.ok(annuaire.body.every((p) => p.role !== ROLES.PARENT && p.role !== ROLES.ELEVE));
+
+  const enseignant = annuaire.body.find((p) => p.role === ROLES.ENSEIGNANT);
+  const envoye = await postAvecToken(server, '/api/communication/messages', body.token, {
+    destinataireId: enseignant.id,
+    objet: 'Question',
+    contenu: 'Bonjour.',
+  });
+  assert.equal(envoye.status, 201);
+
+  const directeur = await login(server, 'directeur.boboto@eduram.cd');
+  const tous = await getAvecToken(
+    server,
+    '/api/communication/destinataires',
+    directeur.body.token
+  );
+  const autreParent = tous.body.find((p) => p.role === ROLES.PARENT && p.id !== body.utilisateur.id);
+  const refuse = await postAvecToken(server, '/api/communication/messages', body.token, {
+    destinataireId: autreParent.id,
+    objet: 'Question',
+    contenu: 'Bonjour.',
+  });
+  assert.equal(refuse.status, 403);
+});

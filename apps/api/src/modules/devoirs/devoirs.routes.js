@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { query } from '../../db/pool.js';
-import { authentifier, exigerPermissions, exigerRoles } from '../../middleware/auth.js';
-import { PERMISSIONS, ROLES } from '@eduram/shared';
+import { authentifier, exigerPermissions } from '../../middleware/auth.js';
+import { PERMISSIONS, ROLES, estTypeDevoir } from '@eduram/shared';
+import { attributionsAutorisees } from '../notes/saisieNotes.js';
 
 const router = Router();
 router.use(authentifier);
@@ -67,34 +68,83 @@ router.get(
   }
 );
 
-router.post(
-  '/',
-  exigerRoles(ROLES.ENSEIGNANT, ROLES.PREFET_ETUDES),
-  exigerPermissions(PERMISSIONS.DEVOIRS_WRITE),
-  async (req, res, next) => {
-    try {
-      const { attributionCoursId, titre, description, type, dateLimite, noteSur } = req.body || {};
-      if (!attributionCoursId || !titre || !dateLimite) {
-        return res.status(400).json({ message: 'Champs obligatoires manquants.' });
-      }
-      const inserted = await query(
-        `INSERT INTO dbo.Devoir (AttributionCoursId, Titre, Description, Type, DatePublication, DateLimite, NoteSur)
-         OUTPUT INSERTED.*
-         VALUES (?, ?, ?, ?, CONVERT(date, GETDATE()), ?, ?)`,
-        [
-          attributionCoursId,
-          titre,
-          description || '',
-          type || 'devoir',
-          dateLimite,
-          noteSur || 20,
-        ]
-      );
-      return res.status(201).json(inserted.recordset[0]);
-    } catch (err) {
-      return next(err);
-    }
+/** Cours pour lesquels l'utilisateur peut donner un devoir. */
+router.get('/saisie', exigerPermissions(PERMISSIONS.DEVOIRS_WRITE), async (req, res, next) => {
+  try {
+    const attributions = await attributionsAutorisees(req.utilisateur);
+    return res.json({
+      attributions: attributions.map((a) => ({
+        id: a.Id,
+        classeId: a.ClasseId,
+        classeNom: a.ClasseNom,
+        coursNom: a.CoursNom,
+      })),
+    });
+  } catch (err) {
+    return next(err);
   }
-);
+});
+
+function jourValide(texte) {
+  const jour = String(texte || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(jour) && !Number.isNaN(new Date(`${jour}T00:00:00`).getTime())
+    ? jour
+    : null;
+}
+
+router.post('/', exigerPermissions(PERMISSIONS.DEVOIRS_WRITE), async (req, res, next) => {
+  try {
+    const { attributionCoursId, titre, description, type = 'devoir', dateLimite, noteSur } =
+      req.body || {};
+
+    const attribution = (await attributionsAutorisees(req.utilisateur)).find(
+      (a) => a.Id === Number(attributionCoursId)
+    );
+    if (!attribution) {
+      return res.status(403).json({ message: 'Ce cours ne vous est pas attribué cette année.' });
+    }
+
+    const intitule = String(titre || '').trim();
+    if (!intitule) return res.status(400).json({ message: 'Indiquez le titre du devoir.' });
+    if (intitule.length > 200) {
+      return res.status(400).json({ message: 'Titre trop long (200 caractères au plus).' });
+    }
+    const consignes = String(description || '').trim();
+    if (consignes.length > 5000) {
+      return res.status(400).json({ message: 'Consignes trop longues (5 000 caractères au plus).' });
+    }
+    if (!estTypeDevoir(type)) return res.status(400).json({ message: 'Type de devoir inconnu.' });
+
+    const limite = jourValide(dateLimite);
+    if (!limite) return res.status(400).json({ message: 'Date limite invalide.' });
+    const aujourdhui = new Date();
+    const jourCourant = `${aujourdhui.getFullYear()}-${String(aujourdhui.getMonth() + 1).padStart(2, '0')}-${String(aujourdhui.getDate()).padStart(2, '0')}`;
+    if (limite < jourCourant) {
+      return res.status(400).json({ message: 'La date limite est déjà passée.' });
+    }
+
+    let bareme = null;
+    if (noteSur !== undefined && noteSur !== null && noteSur !== '') {
+      bareme = Number(noteSur);
+      if (!Number.isFinite(bareme) || bareme <= 0 || bareme > 1000) {
+        return res.status(400).json({ message: 'Le barème doit être un nombre positif.' });
+      }
+    }
+
+    const inserted = await query(
+      `INSERT INTO dbo.Devoir (AttributionCoursId, Titre, Description, Type, DatePublication, DateLimite, NoteSur)
+       OUTPUT INSERTED.*
+       VALUES (?, ?, ?, ?, CONVERT(date, GETDATE()), ?, ?)`,
+      [attribution.Id, intitule, consignes, type, limite, bareme]
+    );
+    return res.status(201).json({
+      ...inserted.recordset[0],
+      CoursNom: attribution.CoursNom,
+      ClasseNom: attribution.ClasseNom,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 export default router;

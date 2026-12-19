@@ -6,11 +6,20 @@ import {
   mapMessage,
   mapNotification,
 } from '../../../shared/api/eduramApi';
+import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import { compterNonLues } from '../../../shared/utils/communication';
 import CarteAnnonce from '../components/CarteAnnonce';
 import CarteMessage from '../components/CarteMessage';
 import CarteNotification from '../components/CarteNotification';
-import { Alert, PageSkeleton } from '../../../shared/components/ui';
+import NouveauMessage from '../components/NouveauMessage';
+import {
+  Alert,
+  Button,
+  Modal,
+  PageHeader,
+  PageSkeleton,
+  useToast,
+} from '../../../shared/components/ui';
 import './Communication.css';
 
 function Communication() {
@@ -20,6 +29,11 @@ function Communication() {
   const [notifications, setNotifications] = useState([]);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
+  // null : fermé ; {} : nouveau message ; { destinataireId, objet… } : réponse.
+  const [redaction, setRedaction] = useState(null);
+  const [version, setVersion] = useState(0);
+  const toast = useToast();
+  const peutEcrire = roleAPermission(utilisateur.role, PERMISSIONS.COMMUNICATION_WRITE);
 
   useEffect(() => {
     let annule = false;
@@ -43,7 +57,13 @@ function Communication() {
     return () => {
       annule = true;
     };
-  }, []);
+  }, [version]);
+
+  const terminerEnvoi = ({ destinataire }) => {
+    setRedaction(null);
+    toast.success(destinataire ? `Message envoyé à ${destinataire}.` : 'Message envoyé.');
+    setVersion((v) => v + 1);
+  };
 
   if (chargement) return <PageSkeleton label="Chargement de la communication…" variant="list" />;
   if (erreur) {
@@ -56,16 +76,38 @@ function Communication() {
 
   return (
     <div className="communication-page app-page">
-      <header className="app-page-header">
-        <p className="app-page-eyebrow">Communication</p>
-        <h1 className="communication-titre">Annonces & messages</h1>
-        <p className="communication-sous-titre">
-          {compterNonLues(notifications)} notification(s) non lue(s) pour{' '}
-          {utilisateur.email}.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Communication"
+        title="Annonces & messages"
+        subtitle={(() => {
+          const n = compterNonLues(notifications);
+          return n === 0
+            ? 'Aucune notification non lue.'
+            : `${n} notification${n > 1 ? 's' : ''} non lue${n > 1 ? 's' : ''}.`;
+        })()}
+        actions={peutEcrire && <Button onClick={() => setRedaction({})}>Nouveau message</Button>}
+      />
 
-      <section className="app-section" style={{ marginTop: 32, paddingTop: 0, borderTop: 'none' }}>
+      {peutEcrire && (
+        <Modal
+          open={Boolean(redaction)}
+          onClose={() => setRedaction(null)}
+          title={redaction?.destinataireId ? 'Répondre' : 'Nouveau message'}
+          description={
+            redaction?.destinataireId ? `À ${redaction.destinataireNom}` : undefined
+          }
+        >
+          {redaction && (
+            <NouveauMessage
+              reponse={redaction.destinataireId ? redaction : null}
+              onAnnuler={() => setRedaction(null)}
+              onEnvoye={terminerEnvoi}
+            />
+          )}
+        </Modal>
+      )}
+
+      <section className="app-section">
         <h2 className="app-section-title">Annonces</h2>
         {annonces.length === 0 ? (
           <p className="app-empty">Aucune annonce.</p>
@@ -91,9 +133,31 @@ function Communication() {
               objet={message.objet}
               contenu={message.contenu}
               dateEnvoi={String(message.dateEnvoi || new Date().toISOString())}
-              libelleExpediteur={message.expediteurNom || 'Expéditeur'}
+              libelleExpediteur={
+                message.expediteurId === utilisateur.id ? 'Vous' : message.expediteurNom || 'Expéditeur'
+              }
               libelleDestinataire={
-                message.destinataireNom || message.destinataireRole || 'Destinataire'
+                message.destinataireId === utilisateur.id
+                  ? 'vous'
+                  : message.destinataireNom || message.destinataireRole || 'Destinataire'
+              }
+              action={
+                peutEcrire &&
+                message.expediteurId !== utilisateur.id && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      setRedaction({
+                        destinataireId: message.expediteurId,
+                        destinataireNom: message.expediteurNom,
+                        objet: message.objet,
+                      })
+                    }
+                  >
+                    Répondre
+                  </Button>
+                )
               }
             />
           ))

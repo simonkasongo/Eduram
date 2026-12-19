@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions } from '../../middleware/auth.js';
 import { PERMISSIONS } from '@eduram/shared';
+import { notifierDansApplication } from '../../services/notificationsSortantes.js';
+import { listerDestinataires, peutEcrireA } from './destinataires.js';
 
 const router = Router();
 router.use(authentifier);
@@ -41,16 +43,18 @@ router.get(
 
 router.get('/messages', exigerPermissions(PERMISSIONS.COMMUNICATION_READ), async (req, res, next) => {
   try {
+    // Messages adressés à un rôle : seulement ceux envoyés depuis la même école.
     const result = await query(
       `SELECT m.*,
-        exp.Nom AS ExpediteurNom, exp.Prenom AS ExpediteurPrenom,
-        dest.Nom AS DestinataireNom, dest.Prenom AS DestinatairePrenom
+        exp.Nom AS ExpediteurNom, exp.Prenom AS ExpediteurPrenom, exp.Role AS ExpediteurRole,
+        dest.Nom AS DestinataireNom, dest.Prenom AS DestinatairePrenom, dest.Role AS DestinataireRoleUtilisateur
        FROM dbo.Message m
        JOIN dbo.Utilisateur exp ON exp.Id = m.ExpediteurId
        LEFT JOIN dbo.Utilisateur dest ON dest.Id = m.DestinataireId
-       WHERE m.ExpediteurId = ? OR m.DestinataireId = ? OR m.DestinataireRole = ?
+       WHERE m.ExpediteurId = ? OR m.DestinataireId = ?
+          OR (m.DestinataireRole = ? AND exp.EtablissementId = ?)
        ORDER BY m.DateEnvoi DESC`,
-      [req.utilisateur.id, req.utilisateur.id, req.utilisateur.role]
+      [req.utilisateur.id, req.utilisateur.id, req.utilisateur.role, req.utilisateur.etablissementId]
     );
     return res.json(result.recordset);
   } catch (err) {
@@ -58,21 +62,61 @@ router.get('/messages', exigerPermissions(PERMISSIONS.COMMUNICATION_READ), async
   }
 });
 
+/** Personnes auxquelles l'utilisateur peut écrire. */
+router.get(
+  '/destinataires',
+  exigerPermissions(PERMISSIONS.COMMUNICATION_WRITE),
+  async (req, res, next) => {
+    try {
+      return res.json(await listerDestinataires(req.utilisateur));
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
 router.post(
   '/messages',
   exigerPermissions(PERMISSIONS.COMMUNICATION_WRITE),
   async (req, res, next) => {
     try {
-      const { destinataireId, destinataireRole, objet, contenu } = req.body || {};
-      if (!objet || !contenu) {
-        return res.status(400).json({ message: 'Objet et contenu requis.' });
+      const { destinataireId, objet, contenu } = req.body || {};
+      const titre = String(objet || '').trim();
+      const texte = String(contenu || '').trim();
+      if (!titre || !texte) {
+        return res.status(400).json({ message: 'L’objet et le message sont obligatoires.' });
       }
+      if (titre.length > 200) {
+        return res.status(400).json({ message: 'Objet trop long (200 caractères au plus).' });
+      }
+      if (texte.length > 5000) {
+        return res.status(400).json({ message: 'Message trop long (5 000 caractères au plus).' });
+      }
+
+      // Un message s'adresse à une personne précise ; les diffusions par rôle
+      // passent par les annonces.
+      const cible = Number(destinataireId);
+      if (!(await peutEcrireA(req.utilisateur, cible))) {
+        return res
+          .status(403)
+          .json({ message: 'Vous ne pouvez pas écrire à ce destinataire.' });
+      }
+
       const inserted = await query(
-        `INSERT INTO dbo.Message (ExpediteurId, DestinataireId, DestinataireRole, Objet, Contenu)
+        `INSERT INTO dbo.Message (ExpediteurId, DestinataireId, Objet, Contenu)
          OUTPUT INSERTED.*
-         VALUES (?, ?, ?, ?, ?)`,
-        [req.utilisateur.id, destinataireId || null, destinataireRole || null, objet, contenu]
+         VALUES (?, ?, ?, ?)`,
+        [req.utilisateur.id, cible, titre, texte]
       );
+
+      const expediteur = [req.utilisateur.prenom, req.utilisateur.nom].filter(Boolean).join(' ');
+      await notifierDansApplication({
+        utilisateurId: cible,
+        type: 'message',
+        contenu: `Nouveau message${expediteur ? ` de ${expediteur}` : ''} : ${titre}`,
+        lienAction: '/communication',
+      }).catch(() => null);
+
       return res.status(201).json(inserted.recordset[0]);
     } catch (err) {
       return next(err);

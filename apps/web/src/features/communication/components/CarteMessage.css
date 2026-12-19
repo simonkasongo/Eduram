@@ -31,3 +31,11 @@
   line-height: 1.55;
   max-width: 60ch;
 }
+
+.carte-message-contenu {
+  white-space: pre-line;
+}
+
+.carte-message-action {
+  margin-top: 10px;
+}

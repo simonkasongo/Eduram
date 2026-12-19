@@ -49,3 +49,17 @@ export function libelleStatutJustification(statut) {
 export function libelleStatutReinscription(statut) {
   return LIBELLES_STATUTS_REINSCRIPTION[statut] || statut;
 }
+
+/**
+ * Statuts proposés à l'appel. « Absence justifiée » n'y figure pas : elle
+ * résulte de la validation d'une justification par le secrétariat.
+ */
+export const STATUTS_PRESENCE_APPEL = Object.freeze([
+  { cle: 'present', libelle: 'Présent' },
+  { cle: 'retard', libelle: 'En retard' },
+  { cle: 'absent', libelle: 'Absent' },
+]);
+
+export function estStatutPresenceAppel(statut) {
+  return STATUTS_PRESENCE_APPEL.some((s) => s.cle === statut);
+}

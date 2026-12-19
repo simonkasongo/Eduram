@@ -33,10 +33,15 @@ function isoRelatif(decalageJours) {
   return `${d.getFullYear()}-${mois}-${jour}`;
 }
 
+/** Le `decalage`-ième jour ouvré avant aujourd'hui (0 : le plus récent), sans doublon. */
 function jourOuvre(decalage) {
   const d = new Date();
-  d.setDate(d.getDate() - decalage);
+  let restant = decalage;
   while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
+  while (restant > 0) {
+    d.setDate(d.getDate() - 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) restant -= 1;
+  }
   const mois = String(d.getMonth() + 1).padStart(2, '0');
   const jour = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${mois}-${jour}`;

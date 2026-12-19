@@ -1,0 +1,107 @@
+.feuille-appel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.feuille-appel-entete {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+}
+
+.feuille-appel-bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.feuille-appel-bandeau strong {
+  color: var(--color-text);
+}
+
+.feuille-appel-choix {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.feuille-appel-option {
+  position: relative;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.feuille-appel-option + .feuille-appel-option {
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.feuille-appel-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.feuille-appel-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.feuille-appel-option-present.feuille-appel-option-active {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.feuille-appel-option-retard.feuille-appel-option-active {
+  background: var(--color-warning);
+  color: #fff;
+}
+
+.feuille-appel-option-absent.feuille-appel-option-active {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.feuille-appel-vide {
+  color: var(--color-text-muted);
+}
+
+.feuille-appel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  position: sticky;
+  bottom: -1px;
+  padding: 0.75rem 0 0;
+  background: var(--color-surface);
+}
+
+@media (max-width: 640px) {
+  .feuille-appel-entete {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feuille-appel-choix {
+    display: flex;
+    width: 100%;
+  }
+
+  .feuille-appel-option {
+    flex: 1;
+    text-align: center;
+  }
+
+  .feuille-appel-actions .btn {
+    flex: 1;
+  }
+}

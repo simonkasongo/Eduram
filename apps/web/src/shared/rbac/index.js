@@ -102,5 +102,14 @@ export {
   libelleCategorieJustification,
   libelleStatutJustification,
   libelleStatutReinscription,
+  STATUTS_PRESENCE_APPEL,
+  estStatutPresenceAppel,
 } from './vieScolaire';
-export { TYPES_EVALUATION, estTypeEvaluation, libelleTypeEvaluation } from './evaluations';
+export {
+  TYPES_EVALUATION,
+  TYPES_DEVOIR,
+  estTypeEvaluation,
+  estTypeDevoir,
+  libelleTypeEvaluation,
+  libelleTypeDevoir,
+} from './evaluations';

@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { formaterDate } from '../../../shared/utils/dates';
 import './CarteAnnonce.css';
 
 function CarteAnnonce({ annonce, auteurNom }) {
@@ -9,7 +10,7 @@ function CarteAnnonce({ annonce, auteurNom }) {
         {annonce.epinglee && <span className="carte-annonce-badge">Épinglée</span>}
       </div>
       <p className="carte-annonce-contenu">{annonce.contenu}</p>
-      <p className="carte-annonce-pied">Publié le {annonce.datePublication} par {auteurNom}</p>
+      <p className="carte-annonce-pied">Publié le {formaterDate(annonce.datePublication, 'long')} par {auteurNom}</p>
     </div>
   );
 }

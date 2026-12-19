@@ -1,9 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi, mapDevoir } from '../../../shared/api/eduramApi';
-import { ROLES } from '../../../shared/rbac';
+import { PERMISSIONS, ROLES, roleAPermission } from '../../../shared/rbac';
 import DevoirCard from '../components/DevoirCard';
-import { Alert, PageSkeleton } from '../../../shared/components/ui';
+import FormulaireDevoir from '../components/FormulaireDevoir';
+import {
+  Alert,
+  Button,
+  EmptyState,
+  Modal,
+  PageHeader,
+  PageSkeleton,
+  useToast,
+} from '../../../shared/components/ui';
+import { IconCoursDevoirs } from '../../../shared/components/icons/Icons';
+import { formaterDate } from '../../../shared/utils/dates';
 import './Devoirs.css';
 
 function Devoirs() {
@@ -11,6 +22,10 @@ function Devoirs() {
   const [devoirs, setDevoirs] = useState([]);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false);
+  const [version, setVersion] = useState(0);
+  const toast = useToast();
+  const peutCreer = roleAPermission(utilisateur.role, PERMISSIONS.DEVOIRS_WRITE);
 
   useEffect(() => {
     let annule = false;
@@ -28,7 +43,16 @@ function Devoirs() {
     return () => {
       annule = true;
     };
-  }, []);
+  }, [version]);
+
+  const terminerCreation = (devoir) => {
+    setFormulaireOuvert(false);
+    toast.success(
+      `Devoir « ${devoir.Titre} » publié pour ${devoir.ClasseNom || 'la classe'}, ` +
+        `à rendre le ${formaterDate(devoir.DateLimite, 'long')}.`
+    );
+    setVersion((v) => v + 1);
+  };
 
   const titre =
     utilisateur.role === ROLES.ENSEIGNANT
@@ -50,13 +74,48 @@ function Devoirs() {
 
   return (
     <div className="devoirs-page app-page">
-      <header className="app-page-header">
-        <p className="app-page-eyebrow">Devoirs</p>
-        <h1 className="devoirs-titre">{titre}</h1>
-        <p className="devoirs-sous-titre">{devoirs.length} devoir(s) pour votre espace.</p>
-      </header>
+      <PageHeader
+        eyebrow="Pédagogie"
+        title={titre}
+        subtitle={
+          devoirs.length === 0
+            ? 'Aucun devoir pour le moment.'
+            : `${devoirs.length} devoir${devoirs.length > 1 ? 's' : ''}.`
+        }
+        actions={
+          peutCreer && <Button onClick={() => setFormulaireOuvert(true)}>Nouveau devoir</Button>
+        }
+      />
+
+      {peutCreer && (
+        <Modal
+          open={formulaireOuvert}
+          onClose={() => setFormulaireOuvert(false)}
+          title="Nouveau devoir"
+          description="Le devoir apparaît aussitôt chez les élèves de la classe et leurs parents."
+          size="lg"
+        >
+          <FormulaireDevoir onAnnuler={() => setFormulaireOuvert(false)} onCree={terminerCreation} />
+        </Modal>
+      )}
+
       {devoirs.length === 0 ? (
-        <p className="app-empty">Aucun devoir pour le moment.</p>
+        <EmptyState
+          icon={<IconCoursDevoirs size={24} />}
+          title="Aucun devoir"
+          description={
+            peutCreer
+              ? 'Publiez un premier devoir pour l’une de vos classes.'
+              : 'Les devoirs donnés par les enseignants apparaîtront ici.'
+          }
+          action={
+            peutCreer && (
+              <Button variant="secondary" onClick={() => setFormulaireOuvert(true)}>
+                Nouveau devoir
+              </Button>
+            )
+          }
+        />
       ) : (
         <div className="devoirs-liste">
           {devoirs.map((devoir) => (

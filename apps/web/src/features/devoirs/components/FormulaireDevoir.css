@@ -1,1 +1,39 @@
-/* Styles partagés : shared/styles/forms.css */
+.formulaire-devoir {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formulaire-devoir-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.formulaire-devoir-large {
+  grid-column: span 2;
+}
+
+.formulaire-devoir-plein {
+  grid-column: 1 / -1;
+}
+
+.formulaire-devoir-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .formulaire-devoir-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formulaire-devoir-large {
+    grid-column: auto;
+  }
+
+  .formulaire-devoir-actions .btn {
+    flex: 1;
+  }
+}

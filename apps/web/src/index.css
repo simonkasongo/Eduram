@@ -218,28 +218,6 @@ code {
   padding: var(--space-page) 24px 80px;
 }
 
-.devoirs-titre,
-.presences-titre,
-.communication-titre,
-.finances-titre {
-  font-family: var(--font-body);
-  font-size: clamp(1.7rem, 3vw, 2.15rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.devoirs-sous-titre,
-.presences-sous-titre,
-.communication-sous-titre,
-.finances-sous-titre {
-  margin-top: 10px;
-  margin-bottom: 32px;
-  color: var(--color-text-muted);
-  font-size: 1.02rem;
-  line-height: 1.6;
-  max-width: 52ch;
-}
-
 .devoirs-liste {
   display: flex;
   flex-direction: column;

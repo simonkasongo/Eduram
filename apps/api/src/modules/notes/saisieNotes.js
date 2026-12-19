@@ -34,7 +34,7 @@ function jourIso(valeur) {
  * Cours que l'utilisateur peut coter cette année : les siens pour un
  * enseignant, tous ceux de l'école pour le préfet des études.
  */
-async function attributionsAutorisees(utilisateur) {
+export async function attributionsAutorisees(utilisateur) {
   const params = [utilisateur.etablissementId];
   let filtreEnseignant = '';
   if (utilisateur.role === ROLES.ENSEIGNANT) {

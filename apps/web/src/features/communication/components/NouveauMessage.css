@@ -1,0 +1,23 @@
+.nouveau-message {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.nouveau-message-destinataire {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.nouveau-message-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .nouveau-message-actions .btn {
+    flex: 1;
+  }
+}
