@@ -216,6 +216,59 @@ export function IconCommunication({ size }) {
   );
 }
 
+export function IconTableauBord({ size }) {
+  return (
+    <SvgIcon size={size}>
+      <rect x="3" y="3" width="7" height="9" rx="1.5" {...stroke} />
+      <rect x="14" y="3" width="7" height="5" rx="1.5" {...stroke} />
+      <rect x="14" y="12" width="7" height="9" rx="1.5" {...stroke} />
+      <rect x="3" y="16" width="7" height="5" rx="1.5" {...stroke} />
+    </SvgIcon>
+  );
+}
+
+export function IconMenu({ size }) {
+  return (
+    <SvgIcon size={size}>
+      <path d="M4 6h16M4 12h16M4 18h16" {...stroke} />
+    </SvgIcon>
+  );
+}
+
+export function IconFermer({ size }) {
+  return (
+    <SvgIcon size={size}>
+      <path d="M6 6l12 12M18 6L6 18" {...stroke} />
+    </SvgIcon>
+  );
+}
+
+export function IconDeconnexion({ size }) {
+  return (
+    <SvgIcon size={size}>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" {...stroke} />
+      <path d="M16 17l5-5-5-5M21 12H9" {...stroke} />
+    </SvgIcon>
+  );
+}
+
+export function IconChevronBas({ size }) {
+  return (
+    <SvgIcon size={size}>
+      <path d="M6 9l6 6 6-6" {...stroke} />
+    </SvgIcon>
+  );
+}
+
+export function IconMaison({ size }) {
+  return (
+    <SvgIcon size={size}>
+      <path d="M3 10.5L12 3l9 7.5" {...stroke} />
+      <path d="M5 9.5V21h14V9.5" {...stroke} />
+    </SvgIcon>
+  );
+}
+
 export function IconLogo({ size = 28 }) {
   return (
     <SvgIcon size={size} label="Eduram">
@@ -249,6 +302,12 @@ export function IconLogo({ size = 28 }) {
   IconReinscription,
   IconModules,
   IconCommunication,
+  IconTableauBord,
+  IconMenu,
+  IconFermer,
+  IconDeconnexion,
+  IconChevronBas,
+  IconMaison,
 ].forEach((Icon) => {
   Icon.propTypes = { size: PropTypes.number };
 });

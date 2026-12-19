@@ -76,6 +76,9 @@
 }
 
 .navbar-link-login {
+  border: none;
+  background: transparent;
+  cursor: pointer;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-text);
@@ -103,33 +106,100 @@
   background: var(--color-primary-mid);
 }
 
-.navbar-user {
-  display: flex;
+.navbar-link:focus-visible,
+.navbar-link-login:focus-visible,
+.navbar-cta:focus-visible,
+.navbar-burger:focus-visible,
+.navbar-mobile-link:focus-visible,
+.navbar-brand:focus-visible {
+  outline: 2px solid var(--color-primary-mid);
+  outline-offset: 2px;
+}
+
+/* Bouton burger : visible uniquement sur petit écran */
+.navbar-burger {
+  display: none;
   align-items: center;
-  gap: 12px;
-}
-
-.navbar-user-name {
-  font-size: 0.86rem;
-  font-weight: 600;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   color: var(--color-text);
-  white-space: nowrap;
+  cursor: pointer;
 }
 
-.navbar-logout {
-  background: transparent;
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-border-strong);
-}
-
-.navbar-logout:hover {
-  color: var(--color-danger);
-  border-color: var(--color-danger);
-  background: rgba(180, 35, 24, 0.06);
+.navbar-mobile {
+  display: none;
 }
 
 @media (max-width: 960px) {
-  .navbar-links {
+  .navbar-links,
+  .navbar-actions {
     display: none;
+  }
+
+  .navbar-burger {
+    display: inline-flex;
+  }
+
+  .navbar-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px 24px 24px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+    animation: navbar-mobile-entree 160ms ease both;
+  }
+
+  .navbar-mobile nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .navbar-mobile-link {
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .navbar-mobile-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .navbar-mobile-actions .navbar-cta,
+  .navbar-mobile-actions .navbar-link-login {
+    display: flex;
+    justify-content: center;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+  }
+
+  .navbar-mobile-actions .navbar-link-login {
+    border: 1px solid var(--color-border-strong);
+  }
+}
+
+@keyframes navbar-mobile-entree {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-mobile {
+    animation: none;
   }
 }

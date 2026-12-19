@@ -1,0 +1,450 @@
+/* Espace connecté : barre latérale + barre supérieure */
+
+:root {
+  --sidebar-largeur: 256px;
+  --topbar-hauteur: 60px;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-layout-principal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fond sobre dans l'espace de travail : pas de grille décorative */
+.app-content-espace::before {
+  display: none;
+}
+
+.app-content-espace:focus {
+  outline: none;
+}
+
+.app-defilement-bloque {
+  overflow: hidden;
+}
+
+.app-lien-evitement {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 60;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  transition: top var(--transition);
+}
+
+.app-lien-evitement:focus {
+  top: 12px;
+}
+
+.app-icone-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.app-icone-bouton:hover {
+  background: rgba(18, 24, 38, 0.05);
+  color: var(--color-text);
+}
+
+.app-icone-bouton:focus-visible,
+.app-sidebar-lien:focus-visible,
+.app-utilisateur-bouton:focus-visible,
+.app-utilisateur-menu-item:focus-visible,
+.app-sidebar-marque:focus-visible {
+  outline: 2px solid var(--color-primary-mid);
+  outline-offset: 2px;
+}
+
+/* ---------- Barre latérale ---------- */
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  width: var(--sidebar-largeur);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  z-index: 40;
+}
+
+.app-sidebar-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-hauteur);
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.app-sidebar-marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+}
+
+.app-sidebar-logo {
+  display: flex;
+  color: var(--color-primary);
+}
+
+.app-sidebar-marque-accent {
+  color: var(--color-primary-mid);
+}
+
+.app-sidebar-fermer {
+  display: none;
+}
+
+.app-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 12px 16px;
+  overscroll-behavior: contain;
+}
+
+.app-sidebar-groupe + .app-sidebar-groupe {
+  margin-top: 18px;
+}
+
+.app-sidebar-groupe-titre {
+  margin: 0 0 6px;
+  padding: 0 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-text-muted);
+}
+
+.app-sidebar-groupe ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-sidebar-lien {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.app-sidebar-lien:hover {
+  background: rgba(18, 24, 38, 0.04);
+  color: var(--color-text);
+}
+
+.app-sidebar-lien-icone {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.app-sidebar-lien-actif,
+.app-sidebar-lien-actif:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.app-sidebar-lien-actif::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-primary);
+}
+
+.app-sidebar-pied {
+  padding: 12px;
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.app-sidebar-voile {
+  display: none;
+}
+
+/* ---------- Barre supérieure ---------- */
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--topbar-hauteur);
+  padding: 0 24px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px) saturate(1.15);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-topbar-burger {
+  display: none;
+  margin-left: -8px;
+}
+
+.app-topbar-titre {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Menu utilisateur ---------- */
+
+.app-utilisateur {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.app-utilisateur-bouton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition);
+}
+
+.app-utilisateur-bouton:hover,
+.app-utilisateur-bouton[aria-expanded='true'] {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.app-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.app-utilisateur-texte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.app-utilisateur-nom {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text);
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-utilisateur-role {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.app-utilisateur-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 240px;
+  padding: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  animation: app-menu-entree 140ms ease both;
+}
+
+.app-utilisateur-menu-entete {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.88rem;
+}
+
+.app-utilisateur-menu-entete span {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  word-break: break-all;
+}
+
+.app-utilisateur-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.app-utilisateur-menu-item:hover {
+  background: rgba(18, 24, 38, 0.05);
+}
+
+.app-utilisateur-menu-danger {
+  color: var(--color-danger);
+}
+
+.app-utilisateur-menu-danger:hover {
+  background: rgba(180, 35, 24, 0.07);
+}
+
+@keyframes app-menu-entree {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Tablette et mobile : tiroir ---------- */
+
+@media (max-width: 1023px) {
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    width: min(84vw, 300px);
+    transform: translateX(-100%);
+    visibility: hidden;
+    box-shadow: var(--shadow-md);
+    transition:
+      transform 220ms ease,
+      visibility 0s linear 220ms;
+  }
+
+  .app-sidebar-ouverte {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 220ms ease;
+  }
+
+  .app-sidebar-fermer,
+  .app-topbar-burger {
+    display: inline-flex;
+  }
+
+  .app-sidebar-voile {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgba(6, 40, 68, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+
+  .app-sidebar-voile-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .app-topbar {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-utilisateur-texte {
+    display: none;
+  }
+
+  .app-utilisateur-bouton {
+    padding: 3px;
+  }
+
+  .app-utilisateur-bouton > svg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .app-sidebar-ouverte,
+  .app-sidebar-voile,
+  .app-utilisateur-menu {
+    transition: none;
+    animation: none;
+  }
+}
