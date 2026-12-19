@@ -1,118 +1,70 @@
 .carte-facture {
-  padding: 28px;
-  background: rgba(255, 255, 255, 0.8);
+  padding: 1.25rem;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: background-color var(--transition);
-}
-
-.carte-facture:hover {
-  background: var(--color-surface);
 }
 
 .carte-facture-entete {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
   align-items: flex-start;
-  margin-bottom: 22px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-border);
+  gap: 0.75rem;
 }
 
 .carte-facture-libelle {
-  font-family: var(--font-body);
+  margin: 0;
+  font-size: 1.05rem;
   font-weight: 700;
-  font-size: 1.1rem;
-  letter-spacing: -0.01em;
 }
 
 .carte-facture-echeance {
-  margin-top: 6px;
+  margin: 0.25rem 0 0;
   font-size: 0.88rem;
   color: var(--color-text-muted);
 }
 
-.carte-facture-badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
+.carte-facture-montants {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.carte-facture-montants div {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.carte-facture-montants dt {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.carte-facture-montants dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.carte-facture-devise {
-  display: block;
-  margin-top: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-align: right;
-  color: var(--color-text-muted);
-}
-
-.carte-facture-badge-paye,
-.carte-facture-badge-solde {
-  background: rgba(15, 122, 76, 0.1);
-  color: var(--color-success);
-}
-
-.carte-facture-badge-partiel {
-  background: var(--color-accent-soft);
-  color: #8a6a00;
-}
-
-.carte-facture-badge-impaye {
-  background: rgba(180, 35, 24, 0.1);
+.carte-facture-reste dd {
   color: var(--color-danger);
 }
 
-.carte-facture-montants {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.carte-facture-montant {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.carte-facture-valeur {
-  font-family: var(--font-body);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--color-primary);
-  letter-spacing: -0.02em;
-}
-
-.carte-facture-label {
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
-}
-
 .carte-facture-paiements {
-  margin-top: 20px;
-}
-
-.carte-facture-paiements-titre {
-  margin-bottom: 10px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  margin-top: 1rem;
 }
 
 .carte-facture-pied {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: 1rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 560px) {
   .carte-facture-montants {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

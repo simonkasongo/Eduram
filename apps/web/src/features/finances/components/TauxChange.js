@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { DEVISES, formaterMontant } from '../../../shared/rbac';
-import { Alert, useToast } from '../../../shared/components/ui';
-import { formaterDate } from '../../../shared/utils/dates';
+import { Alert, Button, Field, Input } from '../../../shared/components/ui';
+import { dateDuJourIso, formaterDate } from '../../../shared/utils/dates';
 import './TauxChange.css';
 
 /**
@@ -11,16 +11,16 @@ import './TauxChange.css';
  */
 function TauxChange({ taux, onEnregistrer }) {
   const [valeur, setValeur] = useState(taux?.taux ? String(taux.taux) : '');
-  const [dateEffet, setDateEffet] = useState('');
+  const [dateEffet, setDateEffet] = useState(dateDuJourIso);
   const [erreur, setErreur] = useState('');
-  const toast = useToast();
   const [envoi, setEnvoi] = useState(false);
+  const tauxActuel = Number(taux?.taux || 0);
 
   const enregistrer = async (evenement) => {
     evenement.preventDefault();
     setErreur('');
 
-    const nombre = Number(valeur);
+    const nombre = Number(String(valeur).replace(',', '.'));
     if (!Number.isFinite(nombre) || nombre <= 0) {
       setErreur('Indiquez un taux positif, en francs congolais pour un dollar.');
       return;
@@ -28,15 +28,7 @@ function TauxChange({ taux, onEnregistrer }) {
 
     setEnvoi(true);
     try {
-      const enregistre = await onEnregistrer({
-        taux: nombre,
-        dateEffet: dateEffet || undefined,
-      });
-      toast.success(
-        `Taux enregistré : 1 ${DEVISES.USD} = ${Number(enregistre.taux).toLocaleString('fr-CD')} FC` +
-          (enregistre.dateEffet ? ` à partir du ${enregistre.dateEffet}.` : '.')
-      );
-      setDateEffet('');
+      await onEnregistrer({ taux: nombre, dateEffet: dateEffet || undefined });
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -45,60 +37,52 @@ function TauxChange({ taux, onEnregistrer }) {
   };
 
   return (
-    <section className="app-section taux-change">
-      <h2 className="app-section-title">Taux de change</h2>
-
+    <div className="taux-change">
       <div className="taux-change-courant">
         <p className="taux-change-valeur">
-          1 {DEVISES.USD} = {Number(taux?.taux || 0).toLocaleString('fr-CD')} FC
+          1 {DEVISES.USD} = {tauxActuel.toLocaleString('fr-FR')} FC
         </p>
         <p className="taux-change-detail">
           {taux?.valeurIndicative
-            ? 'Valeur indicative Eduram : aucun taux n’a encore été saisi par l’école. Les conversions des encaissements l’utiliseront tant qu’un taux officiel n’est pas enregistré.'
+            ? 'Valeur indicative Eduram : aucun taux n’a encore été saisi par l’école.'
             : `En vigueur depuis le ${formaterDate(taux?.dateEffet, 'long')}${
                 taux?.definiPar ? `, saisi par ${taux.definiPar}` : ''
-              }.`}
-        </p>
-        <p className="taux-change-exemple">
-          Exemple : {formaterMontant(100, DEVISES.USD)} de frais correspondent à{' '}
-          {formaterMontant(Number(taux?.taux || 0) * 100, DEVISES.CDF)}.
+              }.`}{' '}
+          Exemple : {formaterMontant(100, DEVISES.USD)} ={' '}
+          {formaterMontant(tauxActuel * 100, DEVISES.CDF)}.
         </p>
       </div>
 
       {taux?.valeurIndicative && (
-        <p className="taux-change-avertissement">
+        <Alert tone="warning">
           Enregistrez le taux pratiqué par l’école : un reçu opposable doit mentionner le taux
           réellement appliqué à l’encaissement.
-        </p>
+        </Alert>
       )}
 
-      <form className="taux-change-formulaire" onSubmit={enregistrer}>
-        <label className="taux-change-label">
-          Nouveau taux (FC pour 1 USD)
-          <input
-            type="number"
-            step="0.0001"
-            min="0"
+      <form className="taux-change-formulaire" onSubmit={enregistrer} noValidate>
+        <Field label="Taux (FC pour 1 USD)" required>
+          <Input
+            inputMode="decimal"
             value={valeur}
             onChange={(evenement) => setValeur(evenement.target.value)}
             placeholder="2800"
           />
-        </label>
-        <label className="taux-change-label">
-          Date d’effet
-          <input
+        </Field>
+        <Field label="Date d’effet">
+          <Input
             type="date"
             value={dateEffet}
             onChange={(evenement) => setDateEffet(evenement.target.value)}
           />
-        </label>
-        <button type="submit" className="btn btn-primary" disabled={envoi}>
-          {envoi ? 'Enregistrement…' : 'Enregistrer le taux'}
-        </button>
+        </Field>
+        <Button type="submit" loading={envoi}>
+          Enregistrer le taux
+        </Button>
       </form>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-    </section>
+    </div>
   );
 }
 

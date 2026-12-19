@@ -1,28 +1,17 @@
-/* Base partagée : index.css (.tableau-paiements) */
-
-.tableau-paiements-recu {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
+.tableau-paiements-montant {
   font-weight: 600;
-  color: var(--color-primary);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.tableau-paiements-recu:hover {
-  color: var(--color-accent);
-}
-
-.tableau-paiements-recu:disabled {
-  color: var(--color-text-muted);
-  cursor: progress;
+  white-space: nowrap;
 }
 
 .tableau-paiements-equivalent {
   display: block;
   font-size: 0.78rem;
-  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.tableau-paiements-vide {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
   color: var(--color-text-muted);
 }

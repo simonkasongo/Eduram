@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions, exigerRoles } from '../../middleware/auth.js';
 import { PERMISSIONS, ROLES, ROLES_SAISIE_NOTES } from '@eduram/shared';
+import { contexteSaisie, ErreurSaisie, insererNote, preparerNotes } from './saisieNotes.js';
 
 const router = Router();
 router.use(authentifier);
@@ -110,50 +111,56 @@ router.get(
   }
 );
 
+/** Cours, périodes et élèves que l'utilisateur peut coter. */
+router.get(
+  '/saisie',
+  exigerRoles(...ROLES_SAISIE_NOTES),
+  exigerPermissions(PERMISSIONS.NOTES_WRITE),
+  async (req, res, next) => {
+    try {
+      return res.json(await contexteSaisie(req.utilisateur));
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+function repondreErreurSaisie(err, res, next) {
+  if (err instanceof ErreurSaisie) return res.status(err.status).json({ message: err.message });
+  return next(err);
+}
+
 router.post(
   '/',
   exigerRoles(...ROLES_SAISIE_NOTES),
   exigerPermissions(PERMISSIONS.NOTES_WRITE),
   async (req, res, next) => {
     try {
-      const {
-        eleveId,
-        attributionCoursId,
-        periodeId,
-        type,
-        intitule,
-        pointsObtenus,
-        pointsMax,
-        dateEvaluation,
-        publie,
-      } = req.body || {};
-
-      if (!eleveId || !attributionCoursId || !periodeId || !intitule) {
-        return res.status(400).json({ message: 'Champs obligatoires manquants.' });
-      }
-
-      const inserted = await query(
-        `INSERT INTO dbo.Evaluation
-          (EleveId, AttributionCoursId, PeriodeId, Type, Intitule, PointsObtenus, PointsMax, DateEvaluation, Publie, SaisiParId)
-         OUTPUT INSERTED.*
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          eleveId,
-          attributionCoursId,
-          periodeId,
-          type || 'interrogation',
-          intitule,
-          pointsObtenus,
-          pointsMax,
-          dateEvaluation || new Date().toISOString().slice(0, 10),
-          publie === false || publie === 0 ? 0 : 1,
-          req.utilisateur.id,
-        ]
-      );
-
-      return res.status(201).json(inserted.recordset[0]);
+      const { eleveId, pointsObtenus, ...commun } = req.body || {};
+      const [ligne] = await preparerNotes(req.utilisateur, commun, [{ eleveId, pointsObtenus }]);
+      return res.status(201).json(await insererNote(req.utilisateur, ligne));
     } catch (err) {
-      return next(err);
+      return repondreErreurSaisie(err, res, next);
+    }
+  }
+);
+
+/** Une évaluation pour toute une classe : tout est vérifié avant d'écrire. */
+router.post(
+  '/lot',
+  exigerRoles(...ROLES_SAISIE_NOTES),
+  exigerPermissions(PERMISSIONS.NOTES_WRITE),
+  async (req, res, next) => {
+    try {
+      const { notes, ...commun } = req.body || {};
+      const lignes = await preparerNotes(req.utilisateur, commun, notes);
+      const creees = [];
+      for (const ligne of lignes) {
+        creees.push(await insererNote(req.utilisateur, ligne));
+      }
+      return res.status(201).json({ creees: creees.length, evaluations: creees });
+    } catch (err) {
+      return repondreErreurSaisie(err, res, next);
     }
   }
 );

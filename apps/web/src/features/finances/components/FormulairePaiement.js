@@ -9,60 +9,43 @@ import {
   METHODES_PAIEMENT,
   TAUX_USD_CDF_PAR_DEFAUT,
 } from '../../../shared/rbac';
-import { imprimerRecu } from '../imprimerRecu';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, Button, Field, Input, Select } from '../../../shared/components/ui';
 import { formaterDate } from '../../../shared/utils/dates';
 import './FormulairePaiement.css';
 
-const SAISIE_VIDE = {
+const saisieVide = (devise) => ({
   montant: '',
-  devise: DEVISES.USD,
-  methode: 'mobile_money',
+  devise,
+  methode: 'especes',
   operateur: '',
   numeroPayeur: '',
   reference: '',
-};
+});
 
 /**
- * Encaissement d'un frais : le tuteur paie souvent en francs congolais une
- * facture libellée en dollars, la contre-valeur imputée est donc affichée
- * avant validation.
+ * Encaissement d'une facture au guichet. Le tuteur paie souvent en francs
+ * congolais une facture libellée en dollars : la contre-valeur imputée est
+ * affichée avant validation.
  */
-function FormulairePaiement({
-  facture,
-  taux = null,
-  operateurs = [],
-  methodes = METHODES_PAIEMENT,
-  onPayer,
-}) {
-  const [saisie, setSaisie] = useState({ ...SAISIE_VIDE, devise: facture.devise });
+function FormulairePaiement({ facture, taux = null, operateurs = [], onPayer }) {
+  const [saisie, setSaisie] = useState(() => saisieVide(facture.devise));
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
-  const [paiement, setPaiement] = useState(null);
-  const [impression, setImpression] = useState(false);
 
   const tauxCourant = Number(taux?.taux) || TAUX_USD_CDF_PAR_DEFAUT;
   const conversion = saisie.devise !== facture.devise;
-
-  const definitionMethode = useMemo(
-    () => methodes.find((m) => m.cle === saisie.methode),
-    [methodes, saisie.methode]
-  );
+  const definitionMethode = METHODES_PAIEMENT.find((m) => m.cle === saisie.methode);
 
   const choixOperateurs = useMemo(() => {
     if (saisie.methode === 'mobile_money') {
       return operateurs
         .filter((o) => o.actif !== false)
-        .filter((o) => !o.devises?.length || o.devises.includes(saisie.devise))
-        .map((o) => ({ cle: o.cle, libelle: o.libelle }));
+        .filter((o) => !o.devises?.length || o.devises.includes(saisie.devise));
     }
-    if (definitionMethode?.exigeOperateur) {
-      return BANQUES_RDC.map((b) => ({ cle: b.cle, libelle: b.libelle }));
-    }
-    return [];
+    return definitionMethode?.exigeOperateur ? BANQUES_RDC : [];
   }, [operateurs, saisie.methode, saisie.devise, definitionMethode]);
 
-  const montantSaisi = Number(saisie.montant) || 0;
+  const montantSaisi = Number(String(saisie.montant).replace(',', '.')) || 0;
   const montantImpute = conversion
     ? convertir(montantSaisi, saisie.devise, facture.devise, tauxCourant)
     : montantSaisi;
@@ -70,43 +53,43 @@ function FormulairePaiement({
     ? convertir(facture.solde, facture.devise, saisie.devise, tauxCourant)
     : facture.solde;
 
-  const modifier = (champ, valeur) =>
+  const modifier = (champ) => (evenement) => {
+    const valeur = evenement.target.value;
     setSaisie((precedent) => ({
       ...precedent,
       [champ]: valeur,
-      ...(champ === 'methode' ? { operateur: '' } : null),
+      ...(champ === 'methode' || champ === 'devise' ? { operateur: '' } : null),
     }));
+  };
 
   const gererEnvoi = async (evenement) => {
     evenement.preventDefault();
     setErreur('');
 
-    if (montantSaisi <= 0) {
-      setErreur('Indiquez un montant strictement positif.');
-      return;
-    }
+    if (montantSaisi <= 0) return setErreur('Indiquez un montant strictement positif.');
     if (montantImpute > facture.solde) {
-      setErreur(
-        `Le montant dépasse le solde restant (${formaterMontant(facture.solde, facture.devise)}).`
+      return setErreur(
+        `Le montant dépasse le reste à payer (${formaterMontant(facture.solde, facture.devise)}).`
       );
-      return;
     }
     if (definitionMethode?.exigeOperateur && !saisie.operateur) {
-      setErreur('Choisissez un opérateur.');
-      return;
+      return setErreur(
+        saisie.methode === 'mobile_money' ? 'Choisissez l’opérateur.' : 'Choisissez la banque.'
+      );
     }
 
     setEnvoi(true);
     try {
-      const enregistre = await onPayer({
+      await onPayer({
+        factureId: facture.id,
         montant: montantSaisi,
         devise: saisie.devise,
         methode: saisie.methode,
         operateur: saisie.operateur || undefined,
-        numeroPayeur: saisie.numeroPayeur || undefined,
-        reference: saisie.reference || undefined,
+        numeroPayeur: saisie.numeroPayeur.trim() || undefined,
+        reference: saisie.reference.trim() || undefined,
       });
-      setPaiement(enregistre);
+      setSaisie(saisieVide(facture.devise));
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -114,161 +97,90 @@ function FormulairePaiement({
     }
   };
 
-  const lancerImpression = async () => {
-    setErreur('');
-    setImpression(true);
-    try {
-      await imprimerRecu(paiement.id);
-    } catch (err) {
-      setErreur(err.message);
-    } finally {
-      setImpression(false);
-    }
-  };
-
-  if (paiement) {
-    return (
-      <div className="formulaire-paiement formulaire-paiement-confirme">
-        <p className="formulaire-paiement-succes">
-          Paiement de {formaterMontant(paiement.montant, paiement.devise)} enregistré — reçu{' '}
-          <strong>{paiement.recuNumero}</strong>.
-        </p>
-        {erreur && <Alert tone="danger">{erreur}</Alert>}
-        <div className="formulaire-paiement-ligne">
-          <button
-            type="button"
-            className="btn btn-accent"
-            onClick={lancerImpression}
-            disabled={impression}
-          >
-            {impression ? 'Préparation…' : 'Imprimer le reçu'}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              setPaiement(null);
-              setSaisie({ ...SAISIE_VIDE, devise: facture.devise });
-            }}
-          >
-            Nouvel encaissement
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <form className="formulaire-paiement" onSubmit={gererEnvoi}>
-      <div className="formulaire-paiement-ligne">
-        <label className="formulaire-paiement-label">
-          Montant
-          <input
-            type="number"
-            step={saisie.devise === DEVISES.CDF ? '1' : '0.01'}
-            min="0"
+    <form className="formulaire-paiement" onSubmit={gererEnvoi} noValidate>
+      <p className="formulaire-paiement-titre">Nouvel encaissement</p>
+      <div className="formulaire-paiement-grille">
+        <Field label="Montant" required>
+          <Input
+            inputMode="decimal"
             value={saisie.montant}
-            onChange={(evenement) => modifier('montant', evenement.target.value)}
-            className="formulaire-paiement-champ formulaire-paiement-champ-court"
-            placeholder="0"
+            onChange={modifier('montant')}
           />
-        </label>
-
-        <label className="formulaire-paiement-label">
-          Devise
-          <select
-            value={saisie.devise}
-            onChange={(evenement) => modifier('devise', evenement.target.value)}
-            className="formulaire-paiement-champ"
-          >
+        </Field>
+        <Field label="Devise">
+          <Select value={saisie.devise} onChange={modifier('devise')}>
             {Object.values(DEVISES).map((devise) => (
               <option key={devise} value={devise}>
                 {devise} — {LIBELLES_DEVISES[devise]}
               </option>
             ))}
-          </select>
-        </label>
-
-        <label className="formulaire-paiement-label">
-          Méthode
-          <select
-            value={saisie.methode}
-            onChange={(evenement) => modifier('methode', evenement.target.value)}
-            className="formulaire-paiement-champ"
-          >
-            {methodes.map((methode) => (
+          </Select>
+        </Field>
+        <Field label="Méthode">
+          <Select value={saisie.methode} onChange={modifier('methode')}>
+            {METHODES_PAIEMENT.map((methode) => (
               <option key={methode.cle} value={methode.cle}>
                 {methode.libelle}
               </option>
             ))}
-          </select>
-        </label>
-
+          </Select>
+        </Field>
         {definitionMethode?.exigeOperateur && (
-          <label className="formulaire-paiement-label">
-            {saisie.methode === 'mobile_money' ? 'Opérateur' : 'Établissement bancaire'}
-            <select
-              value={saisie.operateur}
-              onChange={(evenement) => modifier('operateur', evenement.target.value)}
-              className="formulaire-paiement-champ"
-            >
+          <Field label={saisie.methode === 'mobile_money' ? 'Opérateur' : 'Banque'} required>
+            <Select value={saisie.operateur} onChange={modifier('operateur')}>
               <option value="">À choisir</option>
               {choixOperateurs.map((choix) => (
                 <option key={choix.cle} value={choix.cle}>
                   {choix.libelle}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
-      </div>
-
-      <div className="formulaire-paiement-ligne">
         {saisie.methode === 'mobile_money' && (
-          <label className="formulaire-paiement-label">
-            Numéro du payeur
-            <input
+          <Field label="Numéro du payeur" required>
+            <Input
               type="tel"
+              autoComplete="off"
               value={saisie.numeroPayeur}
-              onChange={(evenement) => modifier('numeroPayeur', evenement.target.value)}
-              className="formulaire-paiement-champ"
+              onChange={modifier('numeroPayeur')}
               placeholder="0810000000"
             />
-          </label>
+          </Field>
         )}
-
-        <label className="formulaire-paiement-label">
-          Référence de la transaction
-          <input
-            type="text"
-            value={saisie.reference}
-            onChange={(evenement) => modifier('reference', evenement.target.value)}
-            className="formulaire-paiement-champ"
-            placeholder="Facultatif"
-          />
-        </label>
-
-        <button type="submit" className="btn btn-primary" disabled={envoi}>
-          {envoi ? 'Enregistrement…' : 'Encaisser'}
-        </button>
+        <Field label="Référence" hint="Facultatif : numéro de transaction ou de bordereau.">
+          <Input value={saisie.reference} onChange={modifier('reference')} />
+        </Field>
       </div>
 
       <p className="formulaire-paiement-note">
-        Solde restant : {formaterMontant(facture.solde, facture.devise)}
+        Reste à payer : <strong>{formaterMontant(facture.solde, facture.devise)}</strong>
         {conversion && ` (soit ${formaterMontant(soldeDansDeviseSaisie, saisie.devise)})`}.
+        {conversion && montantSaisi > 0 && (
+          <>
+            {' '}
+            Imputé à la facture : <strong>{formaterMontant(montantImpute, facture.devise)}</strong>.
+          </>
+        )}
         {conversion && (
           <>
             {' '}
-            Imputé à la facture : <strong>{formaterMontant(montantImpute, facture.devise)}</strong>{' '}
-            au taux de 1 {DEVISES.USD} = {tauxCourant.toLocaleString('fr-CD')} FC
+            Taux appliqué : 1 {DEVISES.USD} = {tauxCourant.toLocaleString('fr-FR')} FC
             {taux?.valeurIndicative
-              ? ' (taux indicatif : l’école n’a pas encore saisi le sien).'
+              ? ' (valeur indicative : l’école n’a pas encore saisi son taux).'
               : `, en vigueur depuis le ${formaterDate(taux?.dateEffet, 'long')}.`}
           </>
         )}
       </p>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
+
+      <div className="formulaire-paiement-actions">
+        <Button type="submit" variant="accent" loading={envoi}>
+          Encaisser{montantSaisi > 0 ? ` ${formaterMontant(montantSaisi, saisie.devise)}` : ''}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -290,13 +202,6 @@ FormulairePaiement.propTypes = {
       libelle: PropTypes.string.isRequired,
       devises: PropTypes.arrayOf(PropTypes.string),
       actif: PropTypes.bool,
-    })
-  ),
-  methodes: PropTypes.arrayOf(
-    PropTypes.shape({
-      cle: PropTypes.string.isRequired,
-      libelle: PropTypes.string.isRequired,
-      exigeOperateur: PropTypes.bool,
     })
   ),
   onPayer: PropTypes.func.isRequired,

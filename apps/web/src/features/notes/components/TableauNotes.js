@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { DataTable, EmptyState } from '../../../shared/components/ui';
+import { libelleTypeEvaluation } from '../../../shared/rbac';
 import { IconNotes } from '../../../shared/components/icons/Icons';
 import { formaterDate } from '../../../shared/utils/dates';
 
@@ -15,7 +16,7 @@ function TableauNotes({ lignes, colonneEleve = false }) {
     },
     colonneEleve && { key: 'eleveNom', header: 'Élève' },
     { key: 'coursNom', header: 'Matière' },
-    { key: 'type', header: 'Type' },
+    { key: 'type', header: 'Type', render: (n) => libelleTypeEvaluation(n.type) },
     { key: 'intitule', header: 'Intitulé', primary: true },
     {
       key: 'points',

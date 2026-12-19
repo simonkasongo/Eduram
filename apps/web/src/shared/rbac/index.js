@@ -103,3 +103,4 @@ export {
   libelleStatutJustification,
   libelleStatutReinscription,
 } from './vieScolaire';
+export { TYPES_EVALUATION, estTypeEvaluation, libelleTypeEvaluation } from './evaluations';

@@ -1,10 +1,8 @@
 /* Formulaires métier - même langage que Login / landing */
 
-.formulaire-note,
 .formulaire-devoir,
 .formulaire-presence,
-.formulaire-message,
-.formulaire-paiement {
+.formulaire-message {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -15,27 +13,17 @@
   border-radius: var(--radius-md);
 }
 
-.formulaire-note {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  align-items: end;
-  gap: 12px;
-}
-
-.formulaire-devoir-ligne,
-.formulaire-paiement-ligne {
+.formulaire-devoir-ligne {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
 }
 
-.formulaire-note-champ,
 .formulaire-devoir-champ,
 .formulaire-presence-date,
 .formulaire-presence-select,
 .formulaire-message-champ,
-.formulaire-paiement-champ,
 .rejoindre-input,
 .login-input {
   border: 1px solid var(--color-border-strong);
@@ -51,26 +39,18 @@
     box-shadow var(--transition);
 }
 
-.formulaire-note-champ:focus,
 .formulaire-devoir-champ:focus,
 .formulaire-presence-date:focus,
 .formulaire-presence-select:focus,
 .formulaire-message-champ:focus,
-.formulaire-paiement-champ:focus,
 .rejoindre-input:focus {
   border-color: var(--color-primary-mid);
   box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
-.formulaire-note-champ-large,
 .formulaire-devoir-champ-large {
   grid-column: span 2;
   flex: 1 1 220px;
-}
-
-.formulaire-note-champ-court,
-.formulaire-paiement-champ-court {
-  max-width: 140px;
 }
 
 .formulaire-devoir-texte,
@@ -78,10 +58,6 @@
   width: 100%;
   resize: vertical;
   min-height: 80px;
-}
-
-.formulaire-note-bouton {
-  justify-self: start;
 }
 
 .formulaire-presence-entete {
@@ -120,15 +96,7 @@
   font-size: 0.94rem;
 }
 
-.formulaire-paiement-note {
-  margin: 0;
-  font-size: 0.84rem;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-}
-
 @media (max-width: 640px) {
-  .formulaire-note-champ-large,
   .formulaire-devoir-champ-large {
     grid-column: span 1;
   }

@@ -76,6 +76,29 @@ export const eduramApi = {
       envoyerOuEnfiler('evaluation', payload, () =>
         apiFetch('/notes', { method: 'POST', body: JSON.stringify(payload) })
       ),
+    /** Cours, périodes et élèves que l'utilisateur peut coter. */
+    contexteSaisie: () => apiFetch('/notes/saisie'),
+    /**
+     * Une évaluation pour toute une classe. Hors ligne, chaque cote part dans
+     * la file locale et sera envoyée à la reconnexion.
+     */
+    creerLot: async ({ notes, ...commun }) => {
+      const enFile = () => {
+        notes.forEach((n) => enfiler('evaluation', { ...commun, ...n }));
+        return { creees: 0, enAttente: notes.length };
+      };
+      if (estHorsLigne()) return enFile();
+      try {
+        const { creees } = await apiFetch('/notes/lot', {
+          method: 'POST',
+          body: JSON.stringify({ ...commun, notes }),
+        });
+        return { creees, enAttente: 0 };
+      } catch (err) {
+        if (estErreurReseau(err)) return enFile();
+        throw err;
+      }
+    },
   },
 
   devoirs: {
@@ -125,7 +148,8 @@ export const eduramApi = {
   },
 
   finances: {
-    factures: () => apiFetch('/finances/factures'),
+    /** `eleveId` facultatif : les factures d'un seul élève. */
+    factures: (params = {}) => apiFetch(`/finances/factures${chaineRequete(params)}`),
     etatComptes: (params = {}) => apiFetch(`/finances/etat-comptes${chaineRequete(params)}`),
     abonnement: () => apiFetch('/finances/abonnement'),
     payer: (payload) =>
@@ -342,17 +366,40 @@ export function mapPresence(row) {
   };
 }
 
+export function mapPaiement(row, deviseImputation) {
+  const nombreOuNul = (valeur) => (valeur == null ? null : Number(valeur));
+  return {
+    id: row.Id,
+    factureId: row.FactureId,
+    date: row.DatePaiement ? String(row.DatePaiement).slice(0, 10) : '',
+    methode: row.Methode,
+    operateur: row.Operateur || null,
+    numeroPayeur: row.NumeroPayeur || null,
+    reference: row.Reference || null,
+    recuNumero: row.RecuNumero || null,
+    statut: row.Statut,
+    montant: Number(row.Montant),
+    devise: row.Devise,
+    tauxApplique: nombreOuNul(row.TauxApplique),
+    montantEquivalent: nombreOuNul(row.MontantEquivalent),
+    deviseImputation: deviseImputation || null,
+  };
+}
+
 export function mapFacture(row) {
+  const devise = row.Devise || 'USD';
   return {
     id: row.Id,
     eleveId: row.EleveId,
     montantDu: Number(row.MontantDu),
     montantPaye: Number(row.MontantPaye),
     solde: Number(row.Solde),
+    devise,
     statut: row.Statut,
     dateEcheance: row.DateEcheance,
     fraisLibelle: row.FraisLibelle,
     eleveNom: [row.ElevePrenom, row.EleveNom].filter(Boolean).join(' '),
+    paiements: (row.Paiements || []).map((p) => mapPaiement(p, devise)),
   };
 }
 

@@ -60,7 +60,7 @@ const JOINTURES_BULLETIN = `
    JOIN dbo.AnneeScolaire a ON a.Id = b.AnneeScolaireId
    LEFT JOIN dbo.Periode p ON p.Id = b.PeriodeId`;
 
-function libellePeriode(type, numero) {
+export function libellePeriode(type, numero) {
   const modele = TYPES_PERIODE[String(type || '').toLowerCase()] || TYPES_PERIODE.periode;
   const rang = Number(numero || 0);
   if (!rang) return modele.nom.charAt(0).toUpperCase() + modele.nom.slice(1);

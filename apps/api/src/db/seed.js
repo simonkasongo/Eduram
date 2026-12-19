@@ -265,7 +265,7 @@ async function creerFacturesEleve({
   );
 
   let paiements = 0;
-  const methodes = ['mobile_money', 'cash', 'virement'];
+  const methodes = ['mobile_money', 'especes', 'virement'];
   const operateurs = ['Airtel Money', 'Orange Money', 'M-Pesa', null];
 
   if (inscPaye > 0) {

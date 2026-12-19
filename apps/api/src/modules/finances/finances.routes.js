@@ -79,6 +79,7 @@ async function lireTauxCourant(etablissementId) {
      FROM dbo.TauxChange t
      LEFT JOIN dbo.Utilisateur u ON u.Id = t.DefiniParId
      WHERE t.EtablissementId = ? AND t.DeviseSource = ? AND t.DeviseCible = ?
+       AND t.DateEffet <= CONVERT(date, GETDATE())
      ORDER BY t.DateEffet DESC, t.Id DESC`,
     [1, etablissementId, DEVISES.USD, DEVISES.CDF]
   );
@@ -152,6 +153,15 @@ router.get(
       }
 
       const portee = porteeFactures(req.utilisateur);
+      // Facultatif : les factures d'un seul élève, toujours dans la portée du rôle.
+      if (req.query.eleveId) {
+        const eleveId = Number(req.query.eleveId);
+        if (!Number.isInteger(eleveId) || eleveId <= 0) {
+          return res.status(400).json({ message: 'Identifiant d’élève invalide.' });
+        }
+        portee.clause += ' AND f.EleveId = ?';
+        portee.params.push(eleveId);
+      }
 
       const result = await query(
         `SELECT f.*, fs.Libelle AS FraisLibelle, fs.EtablissementId,

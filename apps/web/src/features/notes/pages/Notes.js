@@ -1,11 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi, mapEvaluation } from '../../../shared/api/eduramApi';
-import { ROLES } from '../../../shared/rbac';
+import { PERMISSIONS, ROLES, ROLES_SAISIE_NOTES, roleAPermission } from '../../../shared/rbac';
 import { calculerTotaux, calculerPourcentage } from '../../../shared/utils/notes';
 import TableauNotes from '../components/TableauNotes';
 import CarteBulletin from '../components/CarteBulletin';
-import { Alert, Field, PageHeader, PageSkeleton, Select } from '../../../shared/components/ui';
+import SaisieNotes from '../components/SaisieNotes';
+import {
+  Alert,
+  Button,
+  Field,
+  Modal,
+  PageHeader,
+  PageSkeleton,
+  Select,
+  useToast,
+} from '../../../shared/components/ui';
 import './Notes.css';
 
 function nomComplet(e) {
@@ -19,6 +29,13 @@ function Notes() {
   const [eleveId, setEleveId] = useState('');
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
+  const [saisieOuverte, setSaisieOuverte] = useState(false);
+  // Incrémenté après une saisie pour recharger les évaluations.
+  const [version, setVersion] = useState(0);
+  const toast = useToast();
+  const peutSaisir =
+    ROLES_SAISIE_NOTES.includes(utilisateur.role) &&
+    roleAPermission(utilisateur.role, PERMISSIONS.NOTES_WRITE);
 
   useEffect(() => {
     let annule = false;
@@ -30,7 +47,8 @@ function Notes() {
         if (utilisateur.role === ROLES.ELEVE) {
           setEleveId(String(utilisateur.id));
         } else if (elevesRows[0]) {
-          setEleveId(String(elevesRows[0].Id));
+          // Après une saisie, on reste sur l'élève consulté.
+          setEleveId((precedent) => precedent || String(elevesRows[0].Id));
         }
       })
       .catch((err) => {
@@ -42,7 +60,7 @@ function Notes() {
     return () => {
       annule = true;
     };
-  }, [utilisateur.id, utilisateur.role]);
+  }, [utilisateur.id, utilisateur.role, version]);
 
   const notesFiltrees = useMemo(() => {
     if (!eleveId) return evaluations;
@@ -58,6 +76,22 @@ function Notes() {
     () => calculerPourcentage(notesFiltrees),
     [notesFiltrees]
   );
+
+  const terminerSaisie = ({ creees, enAttente, intitule, cours, eleveIds }) => {
+    setSaisieOuverte(false);
+    // Afficher un élève qui vient d'être coté plutôt que l'élève consulté avant.
+    if (eleveIds?.length) setEleveId(String(eleveIds[0]));
+    if (enAttente > 0) {
+      toast.info(
+        `Hors ligne : ${enAttente} cote${enAttente > 1 ? 's' : ''} « ${intitule} » seront envoyées à la reconnexion.`
+      );
+      return;
+    }
+    toast.success(
+      `${creees} cote${creees > 1 ? 's' : ''} enregistrée${creees > 1 ? 's' : ''} : « ${intitule} », ${cours}.`
+    );
+    setVersion((v) => v + 1);
+  };
 
   if (chargement) return <PageSkeleton label="Chargement des notes…" variant="table" />;
   if (erreur) {
@@ -78,7 +112,22 @@ function Notes() {
             ? 'Vos évaluations et votre moyenne générale.'
             : 'Sélectionnez un élève pour afficher ses évaluations et sa moyenne.'
         }
+        actions={
+          peutSaisir && <Button onClick={() => setSaisieOuverte(true)}>Saisir des notes</Button>
+        }
       />
+
+      {peutSaisir && (
+        <Modal
+          open={saisieOuverte}
+          onClose={() => setSaisieOuverte(false)}
+          title="Saisir des notes"
+          description="Une évaluation pour toute la classe : chaque élève reçoit sa cote."
+          size="lg"
+        >
+          <SaisieNotes onAnnuler={() => setSaisieOuverte(false)} onEnregistre={terminerSaisie} />
+        </Modal>
+      )}
 
       {utilisateur.role !== ROLES.ELEVE && eleves.length > 0 && (
         <Field label="Élève" className="notes-select-eleve">

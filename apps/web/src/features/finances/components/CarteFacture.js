@@ -1,69 +1,60 @@
 import PropTypes from 'prop-types';
-import { DEVISES, formaterMontant, LIBELLES_DEVISES } from '../../../shared/rbac';
+import { DEVISES, formaterMontant } from '../../../shared/rbac';
+import { Badge } from '../../../shared/components/ui';
 import TableauPaiements from './TableauPaiements';
 import { formaterDate } from '../../../shared/utils/dates';
 import './CarteFacture.css';
 
-const LIBELLES_STATUT = {
-  paye: 'Soldée',
-  solde: 'Soldée',
-  partiel: 'Paiement partiel',
-  impaye: 'Impayée',
+const STATUTS = {
+  paye: { libelle: 'Soldée', ton: 'success' },
+  solde: { libelle: 'Soldée', ton: 'success' },
+  partiel: { libelle: 'Paiement partiel', ton: 'warning' },
+  impaye: { libelle: 'Impayée', ton: 'danger' },
 };
 
-// Composant réutilisable : affiche une facture dans sa devise et laisse un
-// emplacement libre (children) pour une action (formulaire de paiement).
-function CarteFacture({ facture, libelleFrais, children }) {
-  const libelle = libelleFrais || facture.fraisLibelle || 'Frais scolaire';
+/**
+ * Une facture dans sa devise, ses encaissements, et un emplacement libre
+ * (children) pour une action comme le formulaire d'encaissement.
+ */
+function CarteFacture({ facture, children }) {
   const devise = facture.devise || DEVISES.USD;
-  const paiements = facture.paiements || [];
+  const statut = STATUTS[facture.statut] || { libelle: facture.statut, ton: 'neutral' };
 
   return (
-    <div className="carte-facture">
-      <div className="carte-facture-entete">
+    <article className="carte-facture">
+      <header className="carte-facture-entete">
         <div>
-          <span className="carte-facture-libelle">{libelle}</span>
+          <h3 className="carte-facture-libelle">{facture.fraisLibelle || 'Frais scolaire'}</h3>
           <p className="carte-facture-echeance">
-            {facture.eleveNom ? `${facture.eleveNom} · ` : ''}
-            Échéance : {formaterDate(facture.dateEcheance, 'long')}
+            Échéance : {formaterDate(facture.dateEcheance, 'long')} · facturé en {devise}
           </p>
         </div>
+        <Badge tone={statut.ton}>{statut.libelle}</Badge>
+      </header>
+
+      <dl className="carte-facture-montants">
         <div>
-          <span className={`carte-facture-badge carte-facture-badge-${facture.statut}`}>
-            {LIBELLES_STATUT[facture.statut] || facture.statut}
-          </span>
-          <span className="carte-facture-devise">
-            Facturé en {devise} — {LIBELLES_DEVISES[devise] || devise}
-          </span>
+          <dt>Montant dû</dt>
+          <dd>{formaterMontant(facture.montantDu, devise)}</dd>
         </div>
-      </div>
+        <div>
+          <dt>Déjà payé</dt>
+          <dd>{formaterMontant(facture.montantPaye, devise)}</dd>
+        </div>
+        <div className={facture.solde > 0 ? 'carte-facture-reste' : undefined}>
+          <dt>Reste à payer</dt>
+          <dd>{formaterMontant(facture.solde, devise)}</dd>
+        </div>
+      </dl>
 
-      <div className="carte-facture-montants">
-        <div className="carte-facture-montant">
-          <span className="carte-facture-valeur">{formaterMontant(facture.montantDu, devise)}</span>
-          <span className="carte-facture-label">Montant dû</span>
-        </div>
-        <div className="carte-facture-montant">
-          <span className="carte-facture-valeur">
-            {formaterMontant(facture.montantPaye, devise)}
-          </span>
-          <span className="carte-facture-label">Déjà payé</span>
-        </div>
-        <div className="carte-facture-montant">
-          <span className="carte-facture-valeur">{formaterMontant(facture.solde, devise)}</span>
-          <span className="carte-facture-label">Solde restant</span>
-        </div>
-      </div>
-
-      {paiements.length > 0 && (
+      {facture.paiements?.length > 0 && (
         <div className="carte-facture-paiements">
-          <p className="carte-facture-paiements-titre">Encaissements</p>
-          <TableauPaiements lignes={paiements} />
+          <TableauPaiements lignes={facture.paiements} />
         </div>
       )}
 
       {children && <div className="carte-facture-pied">{children}</div>}
-    </div>
+    </article>
   );
 }
 
@@ -72,14 +63,12 @@ CarteFacture.propTypes = {
     dateEcheance: PropTypes.string,
     statut: PropTypes.string.isRequired,
     devise: PropTypes.string,
-    eleveNom: PropTypes.string,
     fraisLibelle: PropTypes.string,
     montantDu: PropTypes.number.isRequired,
     montantPaye: PropTypes.number.isRequired,
     solde: PropTypes.number.isRequired,
     paiements: PropTypes.array,
   }).isRequired,
-  libelleFrais: PropTypes.string,
   children: PropTypes.node,
 };
 

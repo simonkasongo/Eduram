@@ -1,0 +1,9 @@
+.detail-compte {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detail-compte-erreur {
+  color: var(--color-danger);
+}

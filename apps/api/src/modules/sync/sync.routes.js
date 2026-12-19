@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { authentifier } from '../../middleware/auth.js';
 import { PERMISSIONS } from '@eduram/shared';
+import { insererNote, preparerNotes } from '../notes/saisieNotes.js';
 
 /**
  * Rejeu des saisies faites hors ligne.
@@ -87,56 +88,11 @@ async function appliquerEvaluation(utilisateur, charge) {
     throw new Error('Votre rôle ne permet pas de saisir les cotes.');
   }
 
-  const {
-    eleveId,
-    attributionCoursId,
-    periodeId,
-    type,
-    intitule,
-    pointsObtenus,
-    pointsMax,
-    dateEvaluation,
-  } = charge || {};
-
-  if (!eleveId || !attributionCoursId || !periodeId || !intitule) {
-    throw new Error(
-      'L’élève, l’attribution de cours, la période et l’intitulé sont obligatoires pour une cote.'
-    );
-  }
-  if (pointsObtenus == null || pointsMax == null) {
-    throw new Error('Les points obtenus et le maximum sont obligatoires pour une cote.');
-  }
-
-  await exigerEleveDeLEtablissement(eleveId, utilisateur.etablissementId);
-
-  const attribution = await query(
-    `SELECT TOP (1) a.Id
-     FROM dbo.AttributionCours a
-     JOIN dbo.Classe c ON c.Id = a.ClasseId
-     WHERE a.Id = ? AND c.EtablissementId = ?`,
-    [Number(attributionCoursId), utilisateur.etablissementId]
-  );
-  if (!attribution.recordset[0]) {
-    throw new Error('Attribution de cours introuvable pour votre établissement.');
-  }
-
-  await query(
-    `INSERT INTO dbo.Evaluation
-       (EleveId, AttributionCoursId, PeriodeId, Type, Intitule, PointsObtenus, PointsMax,
-        DateEvaluation, Publie, SaisiParId)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-    [
-      Number(eleveId),
-      Number(attributionCoursId),
-      Number(periodeId),
-      type || 'interrogation',
-      intitule,
-      Number(pointsObtenus),
-      Number(pointsMax),
-      jour(dateEvaluation),
-      utilisateur.id,
-    ]
-  );
+  // Mêmes contrôles que la saisie en ligne : cours attribué, période ouverte,
+  // élève de la classe, cote dans le barème.
+  const { eleveId, pointsObtenus, ...commun } = charge || {};
+  const [ligne] = await preparerNotes(utilisateur, commun, [{ eleveId, pointsObtenus }]);
+  await insererNote(utilisateur, ligne);
 }
 
 const APPLICATEURS = Object.freeze({

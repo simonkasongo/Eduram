@@ -6,85 +6,80 @@ import {
   libelleOperateur,
 } from '../../../shared/rbac';
 import { imprimerRecu } from '../imprimerRecu';
-import { Alert } from '../../../shared/components/ui';
+import { Button, DataTable, useToast } from '../../../shared/components/ui';
+import { formaterDate } from '../../../shared/utils/dates';
 import './TableauPaiements.css';
 
-function TableauPaiements({ lignes, colonneEleve = false }) {
-  const [erreur, setErreur] = useState('');
+/** Encaissements d'une facture, avec réimpression du reçu. */
+function TableauPaiements({ lignes }) {
   const [enCours, setEnCours] = useState(null);
-
-  if (lignes.length === 0) {
-    return <p className="tableau-paiements-vide">Aucun paiement enregistré pour l’instant.</p>;
-  }
+  const toast = useToast();
 
   const imprimer = async (paiementId) => {
-    setErreur('');
     setEnCours(paiementId);
     try {
       await imprimerRecu(paiementId);
     } catch (err) {
-      setErreur(err.message);
+      toast.error(err.message, { title: 'Impression du reçu' });
     } finally {
       setEnCours(null);
     }
   };
 
+  const colonnes = [
+    { key: 'date', header: 'Date', render: (l) => formaterDate(l.date), nowrap: true },
+    {
+      key: 'methode',
+      header: 'Méthode',
+      render: (l) =>
+        `${libelleMethodePaiement(l.methode)}${l.operateur ? ` (${libelleOperateur(l.operateur)})` : ''}`,
+    },
+    {
+      key: 'montant',
+      header: 'Montant',
+      align: 'right',
+      render: (l) => (
+        <>
+          <span className="tableau-paiements-montant">{formaterMontant(l.montant, l.devise)}</span>
+          {l.tauxApplique != null && l.montantEquivalent != null && (
+            <span className="tableau-paiements-equivalent">
+              soit {formaterMontant(l.montantEquivalent, l.deviseImputation)} au taux de{' '}
+              {Number(l.tauxApplique).toLocaleString('fr-FR')}
+            </span>
+          )}
+        </>
+      ),
+    },
+    {
+      key: 'recu',
+      header: 'Reçu',
+      align: 'right',
+      render: (l) =>
+        l.recuNumero ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => imprimer(l.id)}
+            loading={enCours === l.id}
+            aria-label={`Imprimer le reçu ${l.recuNumero}`}
+          >
+            {l.recuNumero}
+          </Button>
+        ) : (
+          '—'
+        ),
+    },
+  ];
+
   return (
-    <>
-      {erreur && <Alert tone="danger">{erreur}</Alert>}
-      <table className="tableau-paiements">
-        <thead>
-          <tr>
-            <th>Date</th>
-            {colonneEleve && <th>Élève</th>}
-            <th>Méthode</th>
-            <th>Référence</th>
-            <th>Reçu</th>
-            <th>Montant</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lignes.map((ligne) => {
-            const conversion =
-              ligne.tauxApplique != null && ligne.montantEquivalent != null;
-            return (
-              <tr key={ligne.id}>
-                <td>{ligne.date}</td>
-                {colonneEleve && <td>{ligne.eleveNom}</td>}
-                <td>
-                  {libelleMethodePaiement(ligne.methode)}
-                  {ligne.operateur ? ` (${libelleOperateur(ligne.operateur)})` : ''}
-                </td>
-                <td>{ligne.reference}</td>
-                <td>
-                  {ligne.recuNumero ? (
-                    <button
-                      type="button"
-                      className="tableau-paiements-recu"
-                      onClick={() => imprimer(ligne.id)}
-                      disabled={enCours === ligne.id}
-                    >
-                      {ligne.recuNumero}
-                    </button>
-                  ) : (
-                    '—'
-                  )}
-                </td>
-                <td>
-                  {formaterMontant(ligne.montant, ligne.devise)}
-                  {conversion && (
-                    <span className="tableau-paiements-equivalent">
-                      ≈ {formaterMontant(ligne.montantEquivalent, ligne.deviseImputation)} au taux
-                      de {Number(ligne.tauxApplique).toLocaleString('fr-CD')}
-                    </span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </>
+    <DataTable
+      columns={colonnes}
+      rows={lignes}
+      rowKey="id"
+      dense
+      caption="Encaissements"
+      empty={<p className="tableau-paiements-vide">Aucun encaissement pour l’instant.</p>}
+    />
   );
 }
 
@@ -92,11 +87,9 @@ TableauPaiements.propTypes = {
   lignes: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-      date: PropTypes.string.isRequired,
-      eleveNom: PropTypes.string,
+      date: PropTypes.string,
       methode: PropTypes.string.isRequired,
       operateur: PropTypes.string,
-      reference: PropTypes.string,
       recuNumero: PropTypes.string,
       montant: PropTypes.number.isRequired,
       devise: PropTypes.string.isRequired,
@@ -105,7 +98,6 @@ TableauPaiements.propTypes = {
       deviseImputation: PropTypes.string,
     })
   ).isRequired,
-  colonneEleve: PropTypes.bool,
 };
 
 export default TableauPaiements;
