@@ -2,6 +2,7 @@ import { query } from '../db/pool.js';
 import {
   CANAUX,
   composerMessage,
+  GABARITS,
   normaliserTelephoneRdc,
   ROLES,
 } from '@eduram/shared';
@@ -208,3 +209,77 @@ export const ROLES_ENCADREMENT = Object.freeze([
   ROLES.PREFET_ETUDES,
   ROLES.DIRECTEUR_DISCIPLINE,
 ]);
+
+/** « mercredi 24 décembre », lisible dans une notification. */
+function jourLisible(jourIso) {
+  const date = new Date(`${String(jourIso).slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return String(jourIso || '');
+  return date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** « Paul », « Paul et Grâce », « Paul, Grâce et Marie ». */
+function enumerer(noms) {
+  if (noms.length <= 1) return noms[0] || '';
+  return `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`;
+}
+
+/**
+ * Prévient, dans l'application, les élèves d'une classe et leurs parents
+ * qu'un devoir vient d'être publié. Pas de SMS : un devoir par cours et par
+ * semaine coûterait vite cher aux écoles et lasserait les familles.
+ * Un parent ayant plusieurs enfants dans la classe reçoit une seule notification.
+ */
+export async function notifierDevoirPublie({ etablissementId, classeId, cours, dateLimite }) {
+  const [eleves, etablissement] = await Promise.all([
+    query(
+      `SELECT u.Id, u.Prenom
+       FROM dbo.Utilisateur u
+       JOIN dbo.ProfilEleve pe ON pe.UtilisateurId = u.Id
+       WHERE u.EtablissementId = ? AND u.Role = N'eleve' AND u.StatutCompte = N'actif'
+         AND pe.ClasseActuelleId = ?`,
+      [etablissementId, classeId]
+    ),
+    query(`SELECT Nom FROM dbo.Etablissement WHERE Id = ?`, [etablissementId]),
+  ]);
+
+  const contexte = {
+    cours,
+    dateLimite: jourLisible(dateLimite),
+    ecole: etablissement.recordset[0]?.Nom || 'Eduram',
+  };
+  const notifier = (utilisateurId, eleve) =>
+    notifierDansApplication({
+      utilisateurId,
+      type: GABARITS.DEVOIR_PUBLIE,
+      contenu: composerMessage(GABARITS.DEVOIR_PUBLIE, { ...contexte, eleve }, CANAUX.WHATSAPP),
+      lienAction: '/devoirs',
+    });
+
+  const idsEleves = eleves.recordset.map((e) => e.Id);
+  const enfantsParParent = new Map();
+  if (idsEleves.length) {
+    const liens = await query(
+      `SELECT lien.ParentId, eleve.Prenom
+       FROM dbo.ParentEleve lien
+       JOIN dbo.Utilisateur parent ON parent.Id = lien.ParentId
+       JOIN dbo.Utilisateur eleve ON eleve.Id = lien.EleveId
+       WHERE parent.StatutCompte = N'actif'
+         AND lien.EleveId IN (${idsEleves.map(() => '?').join(',')})
+       ORDER BY eleve.Prenom`,
+      idsEleves
+    );
+    for (const lien of liens.recordset) {
+      enfantsParParent.set(lien.ParentId, [
+        ...(enfantsParParent.get(lien.ParentId) || []),
+        lien.Prenom,
+      ]);
+    }
+  }
+
+  await Promise.all([
+    ...idsEleves.map((id) => notifier(id)),
+    ...[...enfantsParParent].map(([parentId, prenoms]) => notifier(parentId, enumerer(prenoms))),
+  ]);
+
+  return { eleves: idsEleves.length, parents: enfantsParParent.size };
+}

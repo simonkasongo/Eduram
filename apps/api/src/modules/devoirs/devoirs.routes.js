@@ -3,6 +3,7 @@ import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions } from '../../middleware/auth.js';
 import { PERMISSIONS, ROLES, estTypeDevoir } from '@eduram/shared';
 import { attributionsAutorisees } from '../notes/saisieNotes.js';
+import { notifierDevoirPublie } from '../../services/notificationsSortantes.js';
 
 const router = Router();
 router.use(authentifier);
@@ -137,10 +138,22 @@ router.post('/', exigerPermissions(PERMISSIONS.DEVOIRS_WRITE), async (req, res, 
        VALUES (?, ?, ?, ?, CONVERT(date, GETDATE()), ?, ?)`,
       [attribution.Id, intitule, consignes, type, limite, bareme]
     );
+    // Le devoir est publié même si les notifications échouent.
+    const notifies = await notifierDevoirPublie({
+      etablissementId: req.utilisateur.etablissementId,
+      classeId: attribution.ClasseId,
+      cours: attribution.CoursNom,
+      dateLimite: limite,
+    }).catch((err) => {
+      console.error('Notification du devoir publié impossible :', err.message);
+      return null;
+    });
+
     return res.status(201).json({
       ...inserted.recordset[0],
       CoursNom: attribution.CoursNom,
       ClasseNom: attribution.ClasseNom,
+      Notifies: notifies,
     });
   } catch (err) {
     return next(err);

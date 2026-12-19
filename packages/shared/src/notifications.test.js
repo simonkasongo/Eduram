@@ -54,3 +54,22 @@ test('le décompte des segments SMS suit la facturation par 153 caractères', ()
 test('les accents composés sont bien retirés', () => {
   assert.equal(retirerAccents('Réinscription à l’école'), 'Reinscription a l’ecole');
 });
+
+test('le devoir publié nomme les enfants concernés pour les parents', () => {
+  const pourEleve = composerMessage(
+    GABARITS.DEVOIR_PUBLIE,
+    { cours: 'Mathématiques', dateLimite: 'mercredi 24 décembre', ecole: 'Collège Boboto' },
+    CANAUX.WHATSAPP
+  );
+  assert.equal(
+    pourEleve,
+    'Collège Boboto: nouveau devoir de Mathématiques a remettre le mercredi 24 décembre.'
+  );
+
+  const pourParent = composerMessage(
+    GABARITS.DEVOIR_PUBLIE,
+    { cours: 'Mathématiques', dateLimite: 'mercredi 24 décembre', eleve: 'Grâce et Paul', ecole: 'Collège Boboto' },
+    CANAUX.WHATSAPP
+  );
+  assert.match(pourParent, /pour Grâce et Paul a remettre/);
+});

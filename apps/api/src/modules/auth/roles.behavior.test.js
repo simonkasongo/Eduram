@@ -266,3 +266,35 @@ test('parent : écrit aux enseignants de son enfant, pas aux autres parents', as
   });
   assert.equal(refuse.status, 403);
 });
+
+test('devoir publié : élèves et parents de la classe sont notifiés', async () => {
+  const parent = await login(server, 'parent.boboto@eduram.cd');
+  const enfants = await getAvecToken(server, '/api/parents/mes-enfants', parent.body.token);
+  const prof = await login(server, 'prof1.boboto@eduram.cd');
+  const contexte = await getAvecToken(server, '/api/devoirs/saisie', prof.body.token);
+  const attribution = contexte.body.attributions.find((a) =>
+    enfants.body.some((e) => e.ClasseNom === a.classeNom)
+  );
+  assert.ok(attribution, 'prof1 enseigne dans la classe d’un enfant du parent de démo');
+
+  const titre = `Devoir notifié ${Date.now()}`;
+  const cree = await postAvecToken(server, '/api/devoirs', prof.body.token, {
+    attributionCoursId: attribution.id,
+    titre,
+    dateLimite: jourLocal(4),
+  });
+  assert.equal(cree.status, 201);
+  assert.ok(cree.body.Notifies.eleves > 0);
+  assert.ok(cree.body.Notifies.parents > 0);
+
+  const notifsParent = await getAvecToken(
+    server,
+    '/api/communication/notifications',
+    parent.body.token
+  );
+  const recue = notifsParent.body.find(
+    (n) => n.Type === 'devoir_publie' && n.Contenu.includes(attribution.coursNom)
+  );
+  assert.ok(recue);
+  assert.equal(recue.LienAction, '/devoirs');
+});

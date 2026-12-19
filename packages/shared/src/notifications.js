@@ -54,8 +54,8 @@ const MODELES = Object.freeze({
   [GABARITS.BULLETIN_DISPONIBLE]: ({ eleve, periode, ecole }) =>
     `${ecole}: le bulletin de ${eleve} (${periode}) est disponible sur Eduram.`,
 
-  [GABARITS.DEVOIR_PUBLIE]: ({ cours, dateLimite, ecole }) =>
-    `${ecole}: nouveau devoir de ${cours} a remettre le ${dateLimite}.`,
+  [GABARITS.DEVOIR_PUBLIE]: ({ cours, dateLimite, eleve, ecole }) =>
+    `${ecole}: nouveau devoir de ${cours}${eleve ? ` pour ${eleve}` : ''} a remettre le ${dateLimite}.`,
 
   [GABARITS.OBSERVATION_PARTAGEE]: ({ eleve, categorie, ecole }) =>
     `${ecole}: une observation (${categorie}) a ete enregistree pour ${eleve}. Details sur Eduram.`,

@@ -47,9 +47,14 @@ function Devoirs() {
 
   const terminerCreation = (devoir) => {
     setFormulaireOuvert(false);
+    const { eleves = 0, parents = 0 } = devoir.Notifies || {};
+    const prevenus =
+      eleves + parents > 0
+        ? ` ${eleves} élève${eleves > 1 ? 's' : ''} et ${parents} parent${parents > 1 ? 's' : ''} prévenu${eleves + parents > 1 ? 's' : ''}.`
+        : '';
     toast.success(
       `Devoir « ${devoir.Titre} » publié pour ${devoir.ClasseNom || 'la classe'}, ` +
-        `à rendre le ${formaterDate(devoir.DateLimite, 'long')}.`
+        `à rendre le ${formaterDate(devoir.DateLimite, 'long')}.${prevenus}`
     );
     setVersion((v) => v + 1);
   };
@@ -92,7 +97,7 @@ function Devoirs() {
           open={formulaireOuvert}
           onClose={() => setFormulaireOuvert(false)}
           title="Nouveau devoir"
-          description="Le devoir apparaît aussitôt chez les élèves de la classe et leurs parents."
+          description="Les élèves de la classe et leurs parents sont prévenus dans l’application."
           size="lg"
         >
           <FormulaireDevoir onAnnuler={() => setFormulaireOuvert(false)} onCree={terminerCreation} />
