@@ -9,6 +9,16 @@ import {
   PERMISSIONS,
 } from '../../../shared/rbac';
 import './Comptes.css';
+import {
+  Alert,
+  Button,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  Tabs,
+  tabPanelProps,
+} from '../../../shared/components/ui';
+import { IconEleves } from '../../../shared/components/icons/Icons';
 
 const ONGLETS = [
   { id: 'liste', label: 'Comptes' },
@@ -88,18 +98,14 @@ function Comptes() {
 
   return (
     <div className="comptes app-page">
-      <header className="app-page-header">
-        <p className="app-page-eyebrow">Administration</p>
-        <h1 className="app-page-title">Comptes & identifiants</h1>
-        <p className="app-page-subtitle">
-          Créez les accès. Les parents se créent à partir des coordonnées du tuteur
-          déjà saisies à l&apos;inscription de l&apos;élève.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Administration"
+        title="Comptes & identifiants"
+        subtitle="Créez les accès. Les parents se créent à partir des coordonnées du tuteur déjà saisies à l’inscription de l’élève."
+      />
 
       {succes && (
-        <div className="comptes-credentials">
-          <strong>Identifiants à remettre</strong>
+        <Alert tone="success" title="Identifiants à remettre" onClose={() => setSucces(null)}>
           <p>{succes.message}</p>
           <p>
             E-mail : <code>{succes.email}</code>
@@ -109,75 +115,83 @@ function Comptes() {
               Mot de passe temporaire : <code>{succes.motDePasse}</code>
             </p>
           )}
-          <button type="button" className="btn btn-secondary" onClick={() => setSucces(null)}>
-            Fermer
-          </button>
-        </div>
+        </Alert>
       )}
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
 
-      <div className="comptes-onglets">
-        {ongletsVisibles.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            className={onglet === o.id ? 'comptes-onglet comptes-onglet-actif' : 'comptes-onglet'}
-            onClick={() => {
-              setErreur('');
-              setOnglet(o.id);
-            }}
-          >
-            {o.label}
-          </button>
-        ))}
+      <Tabs
+        label="Gestion des comptes"
+        idPrefix="comptes"
+        tabs={ongletsVisibles.map((o) => ({
+          id: o.id,
+          label: o.label,
+          count: o.id === 'liste' && !chargement ? comptes.length : undefined,
+        }))}
+        value={onglet}
+        onChange={(id) => {
+          setErreur('');
+          setOnglet(id);
+        }}
+      />
+
+      <div {...tabPanelProps('comptes', onglet)}>
+        {onglet === 'liste' && (
+          <section>
+            {chargement ? (
+              <p className="app-etat">Chargement…</p>
+            ) : (
+              <DataTable
+                caption="Comptes de l’établissement"
+                rowKey="Id"
+                rows={comptes}
+                columns={[
+                  { key: 'role', header: 'Rôle', render: (u) => LIBELLES_ROLES[u.Role] || u.Role },
+                  {
+                    key: 'nom',
+                    header: 'Nom',
+                    render: (u) => [u.Prenom, u.Postnom, u.Nom].filter(Boolean).join(' '),
+                  },
+                  { key: 'Email', header: 'E-mail' },
+                  {
+                    key: 'detail',
+                    header: 'Détail',
+                    render: (u) =>
+                      u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '—',
+                  },
+                ]}
+                empty={
+                  <EmptyState
+                    icon={<IconEleves size={26} />}
+                    title="Aucun compte pour le moment"
+                    description="Commencez par inscrire un élève ou un enseignant."
+                    action={
+                      ongletsVisibles.some((o) => o.id === 'eleve') && (
+                        <Button onClick={() => setOnglet('eleve')}>Inscrire un élève</Button>
+                      )
+                    }
+                  />
+                }
+              />
+            )}
+          </section>
+        )}
+
+        {onglet === 'eleve' && (
+          <FormEleve classes={classes} onSucces={apresCreation} onErreur={gererErreur} />
+        )}
+        {onglet === 'enseignant' && (
+          <FormEnseignant cours={cours} onSucces={apresCreation} onErreur={gererErreur} />
+        )}
+        {onglet === 'parent' && (
+          <FormParent
+            eleves={elevesSansParent}
+            onSucces={apresCreation}
+            onErreur={gererErreur}
+          />
+        )}
+        {onglet === 'staff' && <FormStaff onSucces={apresCreation} onErreur={gererErreur} />}
       </div>
-
-      {onglet === 'liste' && (
-        <section>
-          {chargement ? (
-            <p className="app-etat">Chargement…</p>
-          ) : (
-            <table className="tableau-notes">
-              <thead>
-                <tr>
-                  <th>Rôle</th>
-                  <th>Nom</th>
-                  <th>E-mail</th>
-                  <th>Détail</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comptes.map((u) => (
-                  <tr key={u.Id}>
-                    <td>{LIBELLES_ROLES[u.Role] || u.Role}</td>
-                    <td>{[u.Prenom, u.Postnom, u.Nom].filter(Boolean).join(' ')}</td>
-                    <td>{u.Email}</td>
-                    <td>
-                      {u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '-'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
-      )}
-
-      {onglet === 'eleve' && (
-        <FormEleve classes={classes} onSucces={apresCreation} onErreur={gererErreur} />
-      )}
-      {onglet === 'enseignant' && (
-        <FormEnseignant cours={cours} onSucces={apresCreation} onErreur={gererErreur} />
-      )}
-      {onglet === 'parent' && (
-        <FormParent
-          eleves={elevesSansParent}
-          onSucces={apresCreation}
-          onErreur={gererErreur}
-        />
-      )}
-      {onglet === 'staff' && <FormStaff onSucces={apresCreation} onErreur={gererErreur} />}
     </div>
   );
 }

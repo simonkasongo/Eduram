@@ -4,6 +4,7 @@ import { eduramApi, mapDevoir } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import DevoirCard from '../components/DevoirCard';
 import './Devoirs.css';
+import { Alert } from '../../../shared/components/ui';
 
 function Devoirs() {
   const { utilisateur } = useAuth();
@@ -39,7 +40,13 @@ function Devoirs() {
           : 'Devoirs de l’établissement';
 
   if (chargement) return <p className="app-etat">Chargement des devoirs…</p>;
-  if (erreur) return <p className="app-etat app-page-alert">{erreur}</p>;
+  if (erreur) {
+    return (
+      <div className="app-page">
+        <Alert tone="danger">{erreur}</Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="devoirs-page app-page">

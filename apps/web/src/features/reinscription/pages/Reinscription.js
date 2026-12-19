@@ -6,6 +6,7 @@ import CarteDemande from '../components/CarteDemande';
 import FormulaireConfirmation from '../components/FormulaireConfirmation';
 import GestionCampagnes from '../components/GestionCampagnes';
 import './Reinscription.css';
+import { Alert } from '../../../shared/components/ui';
 
 const FILTRES = [
   { valeur: '', libelle: 'Toutes' },
@@ -137,8 +138,8 @@ function Reinscription() {
         </p>
       </header>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
-      {succes && <p className="reinscription-succes">{succes}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
+      {succes && <Alert tone="success">{succes}</Alert>}
 
       {peutGerer && (
         <GestionCampagnes

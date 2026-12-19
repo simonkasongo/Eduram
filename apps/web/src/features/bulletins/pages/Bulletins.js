@@ -5,6 +5,7 @@ import { ROLES } from '../../../shared/rbac';
 import TableauBulletin from '../components/TableauBulletin';
 import LigneBulletinClasse from '../components/LigneBulletinClasse';
 import './Bulletins.css';
+import { Alert } from '../../../shared/components/ui';
 
 function nomComplet(eleve) {
   return [eleve.Prenom, eleve.Postnom, eleve.Nom].filter(Boolean).join(' ');
@@ -241,7 +242,7 @@ function Bulletins() {
         )}
       </div>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
       {message && <p className="bulletin-message">{message}</p>}
 
       {chargement ? (

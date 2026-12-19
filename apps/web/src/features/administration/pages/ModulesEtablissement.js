@@ -5,6 +5,7 @@ import { useModules } from '../../../app/providers/ModulesProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import './ModulesEtablissement.css';
+import { Alert } from '../../../shared/components/ui';
 
 /** Regroupements au-dessus de l'école, tels qu'on les rencontre en RDC. */
 const TYPES_RESEAU = [
@@ -123,8 +124,8 @@ function ModulesEtablissement() {
         </p>
       </header>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
-      {succes && <p className="modules-succes">{succes}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
+      {succes && <Alert tone="success">{succes}</Alert>}
 
       {chargement ? (
         <p className="app-etat">Chargement de la configuration…</p>

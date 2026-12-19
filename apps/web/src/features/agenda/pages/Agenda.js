@@ -9,6 +9,7 @@ import {
 import { ROLES } from '../../../shared/rbac';
 import GrilleSemaine from '../components/GrilleSemaine';
 import './Agenda.css';
+import { Alert } from '../../../shared/components/ui';
 
 const MS_PAR_JOUR = 86_400_000;
 
@@ -189,7 +190,7 @@ function Agenda() {
         </p>
       )}
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
 
       {chargement && <p className="app-etat">Chargement de l’agenda…</p>}
 

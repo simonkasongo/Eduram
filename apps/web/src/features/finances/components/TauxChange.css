@@ -61,10 +61,3 @@
   outline: none;
   border-color: var(--color-primary);
 }
-
-.taux-change-succes {
-  margin-top: 12px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-success);
-}

@@ -5,6 +5,7 @@ import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import CarteRessource from '../components/CarteRessource';
 import FormulaireRessource from '../components/FormulaireRessource';
 import './Ressources.css';
+import { Alert } from '../../../shared/components/ui';
 
 const SANS_COURS = 'Ressources générales';
 
@@ -116,7 +117,7 @@ function Ressources() {
         </p>
       </header>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
 
       {peutEcrire && (
         <section className="app-section">

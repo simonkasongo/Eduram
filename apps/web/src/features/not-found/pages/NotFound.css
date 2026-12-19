@@ -28,3 +28,9 @@
   max-width: 42ch;
   font-size: 1.02rem;
 }
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

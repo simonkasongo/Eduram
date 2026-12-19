@@ -6,6 +6,7 @@ import { calculerTotaux, calculerPourcentage } from '../../../shared/utils/notes
 import TableauNotes from '../components/TableauNotes';
 import CarteBulletin from '../components/CarteBulletin';
 import './Notes.css';
+import { Alert, Field, PageHeader, Select } from '../../../shared/components/ui';
 
 function nomComplet(e) {
   return [e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' ');
@@ -59,22 +60,29 @@ function Notes() {
   );
 
   if (chargement) return <p className="app-etat">Chargement des notes…</p>;
-  if (erreur) return <p className="app-etat app-page-alert">{erreur}</p>;
+  if (erreur) {
+    return (
+      <div className="app-page">
+        <Alert tone="danger">{erreur}</Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="notes-page app-page">
-      <header className="app-page-header">
-        <p className="app-page-eyebrow">Notes & bulletins</p>
-        <h1 className="notes-titre">Bulletins des élèves</h1>
-        <p className="notes-sous-titre">
-          Sélectionnez un élève pour afficher ses notes et son bulletin.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Pédagogie"
+        title="Notes"
+        subtitle={
+          utilisateur.role === ROLES.ELEVE
+            ? 'Vos évaluations et votre moyenne générale.'
+            : 'Sélectionnez un élève pour afficher ses évaluations et sa moyenne.'
+        }
+      />
 
-      {utilisateur.role !== ROLES.ELEVE && (
-        <label className="notes-select-eleve">
-          Élève
-          <select value={eleveId} onChange={(e) => setEleveId(e.target.value)}>
+      {utilisateur.role !== ROLES.ELEVE && eleves.length > 0 && (
+        <Field label="Élève" className="notes-select-eleve">
+          <Select value={eleveId} onChange={(e) => setEleveId(e.target.value)}>
             {eleves.map((e) => (
               <option key={e.Id} value={e.Id}>
                 {nomComplet(e)}
@@ -82,8 +90,8 @@ function Notes() {
                 {e.OptionScolaire ? ` (${e.OptionScolaire})` : ''}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
       )}
 
       {eleveCourant && (

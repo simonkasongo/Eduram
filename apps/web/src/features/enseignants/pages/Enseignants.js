@@ -3,6 +3,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { roleAPermission, PERMISSIONS } from '../../../shared/rbac';
 import './Enseignants.css';
+import { Alert } from '../../../shared/components/ui';
 
 function Enseignants() {
   const { utilisateur } = useAuth();
@@ -105,7 +106,7 @@ function Enseignants() {
         </p>
       </header>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
       {message && <p className="enseignants-ok">{message}</p>}
 
       <div className="enseignants-layout">

@@ -11,6 +11,7 @@ import {
 } from '../../../shared/rbac';
 import { imprimerRecu } from '../imprimerRecu';
 import './FormulairePaiement.css';
+import { Alert } from '../../../shared/components/ui';
 
 const SAISIE_VIDE = {
   montant: '',
@@ -131,7 +132,7 @@ function FormulairePaiement({
           Paiement de {formaterMontant(paiement.montant, paiement.devise)} enregistré — reçu{' '}
           <strong>{paiement.recuNumero}</strong>.
         </p>
-        {erreur && <p className="formulaire-paiement-erreur">{erreur}</p>}
+        {erreur && <Alert tone="danger">{erreur}</Alert>}
         <div className="formulaire-paiement-ligne">
           <button
             type="button"
@@ -266,7 +267,7 @@ function FormulairePaiement({
         )}
       </p>
 
-      {erreur && <p className="formulaire-paiement-erreur">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
     </form>
   );
 }

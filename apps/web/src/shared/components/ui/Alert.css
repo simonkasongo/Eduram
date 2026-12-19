@@ -1,0 +1,110 @@
+.ui-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ui-alert-symbole {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--alert-couleur);
+}
+
+.ui-alert-corps {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.ui-alert-titre {
+  font-weight: 700;
+}
+
+.ui-alert-titre + .ui-alert-texte {
+  margin-top: 2px;
+}
+
+.ui-alert-texte {
+  color: var(--color-text);
+}
+
+.ui-alert-texte p + p {
+  margin-top: 4px;
+}
+
+.ui-alert code {
+  padding: 1px 7px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--color-primary);
+  user-select: all;
+}
+
+.ui-alert-action {
+  margin-top: 10px;
+}
+
+.ui-alert-fermer {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.ui-alert-fermer:hover {
+  opacity: 1;
+  background: rgba(18, 24, 38, 0.06);
+}
+
+.ui-alert-fermer:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ui-alert-info {
+  --alert-couleur: var(--color-info);
+  background: var(--color-info-soft);
+  border-color: rgba(21, 101, 168, 0.18);
+  color: var(--color-info);
+}
+
+.ui-alert-success {
+  --alert-couleur: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: rgba(15, 122, 76, 0.2);
+  color: var(--color-success);
+}
+
+.ui-alert-warning {
+  --alert-couleur: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-color: rgba(212, 160, 23, 0.35);
+  color: var(--color-warning);
+}
+
+.ui-alert-danger {
+  --alert-couleur: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: rgba(180, 35, 24, 0.2);
+  color: var(--color-danger);
+}

@@ -22,13 +22,3 @@
   line-height: 1.5;
   color: var(--color-success);
 }
-
-.formulaire-paiement-erreur {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: rgba(180, 35, 24, 0.08);
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--color-danger);
-}

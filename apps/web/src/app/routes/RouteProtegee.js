@@ -3,6 +3,8 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../providers/AuthProvider';
 import { useModules } from '../providers/ModulesProvider';
 import { ACCES_ROUTES, roleAAuMoinsUne } from '../../shared/rbac';
+import { Button, EmptyState } from '../../shared/components/ui';
+import { IconModules } from '../../shared/components/icons/Icons';
 
 /**
  * Protège une route : authentification, permissions du rôle, puis activation du
@@ -37,9 +39,14 @@ function RouteProtegee({ children, rolesAutorises = null, permissionsRequises = 
 
   if (!routeActive(emplacement.pathname)) {
     return (
-      <p className="app-etat app-page-alert">
-        Ce module n’est pas activé pour votre établissement.
-      </p>
+      <div className="app-page">
+        <EmptyState
+          icon={<IconModules size={28} />}
+          title="Ce module n’est pas activé pour votre établissement"
+          description="La direction de votre école choisit les fonctions ouvertes. Si vous en avez besoin, adressez-vous à l’administration."
+          action={<Button to="/tableau-de-bord">Retour au tableau de bord</Button>}
+        />
+      </div>
     );
   }
 

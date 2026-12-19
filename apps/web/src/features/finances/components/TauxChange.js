@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { DEVISES, formaterMontant } from '../../../shared/rbac';
 import './TauxChange.css';
+import { Alert } from '../../../shared/components/ui';
 
 /**
  * Taux USD → CDF de l'école. Tant qu'aucun taux n'est saisi, Eduram applique
@@ -96,8 +97,8 @@ function TauxChange({ taux, onEnregistrer }) {
         </button>
       </form>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
-      {succes && <p className="taux-change-succes">{succes}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
+      {succes && <Alert tone="success">{succes}</Alert>}
     </section>
   );
 }

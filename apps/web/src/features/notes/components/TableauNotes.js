@@ -1,40 +1,51 @@
 import PropTypes from 'prop-types';
-import './TableauNotes.css';
+import { DataTable, EmptyState } from '../../../shared/components/ui';
+import { IconNotes } from '../../../shared/components/icons/Icons';
 
 // Composant purement présentationnel : reçoit ses lignes toutes prêtes via
 // props et se contente de les afficher (cf. cours 4 - Propriétés).
 function TableauNotes({ lignes, colonneEleve = false }) {
-  if (lignes.length === 0) {
-    return <p className="tableau-notes-vide">Aucune note enregistrée pour l’instant.</p>;
-  }
+  const colonnes = [
+    {
+      key: 'date',
+      header: 'Date',
+      nowrap: true,
+      render: (l) => String(l.dateEvaluation || l.date || '').slice(0, 10),
+    },
+    colonneEleve && { key: 'eleveNom', header: 'Élève' },
+    { key: 'coursNom', header: 'Matière' },
+    { key: 'type', header: 'Type' },
+    { key: 'intitule', header: 'Intitulé' },
+    {
+      key: 'points',
+      header: 'Points',
+      align: 'right',
+      nowrap: true,
+      render: (l) => `${l.pointsObtenus} / ${l.pointsMax}`,
+    },
+    {
+      key: 'pourcentage',
+      header: '%',
+      align: 'right',
+      render: (l) => `${Math.round((l.pointsObtenus / l.pointsMax) * 100)} %`,
+    },
+  ].filter(Boolean);
 
   return (
-    <table className="tableau-notes">
-      <thead>
-        <tr>
-          <th>Date</th>
-          {colonneEleve && <th>Élève</th>}
-          <th>Matière</th>
-          <th>Type</th>
-          <th>Intitulé</th>
-          <th>Points</th>
-          <th>%</th>
-        </tr>
-      </thead>
-      <tbody>
-        {lignes.map((ligne) => (
-          <tr key={ligne.id}>
-            <td>{String(ligne.dateEvaluation || ligne.date || '').slice(0, 10)}</td>
-            {colonneEleve && <td>{ligne.eleveNom}</td>}
-            <td>{ligne.coursNom}</td>
-            <td>{ligne.type}</td>
-            <td>{ligne.intitule}</td>
-            <td>{ligne.pointsObtenus} / {ligne.pointsMax}</td>
-            <td>{Math.round((ligne.pointsObtenus / ligne.pointsMax) * 100)}%</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <DataTable
+      columns={colonnes}
+      rows={lignes}
+      rowKey="id"
+      caption="Évaluations"
+      empty={
+        <EmptyState
+          compact
+          icon={<IconNotes size={24} />}
+          title="Aucune note enregistrée pour l’instant"
+          description="Les évaluations apparaîtront ici dès qu’un enseignant les aura saisies."
+        />
+      }
+    />
   );
 }
 

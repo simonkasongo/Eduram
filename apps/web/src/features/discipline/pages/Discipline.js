@@ -18,6 +18,7 @@ import GestionProtocoles from '../components/GestionProtocoles';
 import ListeAlertes from '../components/ListeAlertes';
 import PortraitDiscipline from '../components/PortraitDiscipline';
 import './Discipline.css';
+import { Alert } from '../../../shared/components/ui';
 
 const PORTRAIT_VIDE = {
   parCategorie: [],
@@ -213,8 +214,8 @@ function Discipline() {
         </p>
       </header>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
-      {succes && <p className="discipline-succes">{succes}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
+      {succes && <Alert tone="success">{succes}</Alert>}
 
       {alerteProtocoles?.length > 0 && (
         <div className="discipline-alerte-protocole">

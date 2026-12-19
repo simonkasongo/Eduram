@@ -7,7 +7,15 @@
   --color-accent: #d4a017;
   --color-accent-soft: rgba(212, 160, 23, 0.14);
   --color-danger: #b42318;
+  --color-danger-soft: rgba(180, 35, 24, 0.08);
   --color-success: #0f7a4c;
+  --color-success-soft: rgba(15, 122, 76, 0.1);
+  --color-warning: #8a5a00;
+  --color-warning-soft: rgba(212, 160, 23, 0.16);
+  --color-info: #1565a8;
+  --color-info-soft: rgba(21, 101, 168, 0.09);
+  --color-neutral-soft: rgba(18, 24, 38, 0.06);
+  --focus-ring: 0 0 0 3px rgba(21, 101, 168, 0.25);
   --color-bg: #f3f6f9;
   --color-surface: #ffffff;
   --color-text: #121826;
@@ -68,6 +76,11 @@ h4 {
 
 p {
   margin: 0;
+}
+
+/* Posée sur <body> quand un tiroir ou une modale est ouvert */
+.app-defilement-bloque {
+  overflow: hidden;
 }
 
 a {
@@ -187,15 +200,6 @@ code {
   max-width: 52ch;
 }
 
-.app-page-alert {
-  margin-top: 20px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background: rgba(180, 35, 24, 0.08);
-  color: var(--color-danger);
-  font-size: 0.9rem;
-}
-
 /* Tableaux métier */
 .tableau-notes,
 .tableau-presences,
@@ -244,7 +248,6 @@ code {
   background: var(--color-primary-soft);
 }
 
-.tableau-notes-vide,
 .tableau-presences-vide {
   color: var(--color-text-muted);
   padding: 20px 0;
@@ -268,7 +271,6 @@ code {
   padding: var(--space-page) 24px 80px;
 }
 
-.notes-titre,
 .devoirs-titre,
 .presences-titre,
 .communication-titre,
@@ -279,7 +281,6 @@ code {
   letter-spacing: -0.02em;
 }
 
-.notes-sous-titre,
 .devoirs-sous-titre,
 .presences-sous-titre,
 .communication-sous-titre,

@@ -11,6 +11,7 @@ import CarteAnnonce from '../components/CarteAnnonce';
 import CarteMessage from '../components/CarteMessage';
 import CarteNotification from '../components/CarteNotification';
 import './Communication.css';
+import { Alert } from '../../../shared/components/ui';
 
 function Communication() {
   const { utilisateur } = useAuth();
@@ -45,7 +46,13 @@ function Communication() {
   }, []);
 
   if (chargement) return <p className="app-etat">Chargement de la communication…</p>;
-  if (erreur) return <p className="app-etat app-page-alert">{erreur}</p>;
+  if (erreur) {
+    return (
+      <div className="app-page">
+        <Alert tone="danger">{erreur}</Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="communication-page app-page">

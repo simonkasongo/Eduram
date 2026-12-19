@@ -10,6 +10,7 @@ import { PERMISSIONS, STATUTS_JUSTIFICATION } from '../../../shared/rbac';
 import CarteJustification from '../components/CarteJustification';
 import FormulaireJustification from '../components/FormulaireJustification';
 import './Absences.css';
+import { Alert } from '../../../shared/components/ui';
 
 const FILTRES_STATUT = [
   { valeur: STATUTS_JUSTIFICATION.EN_ATTENTE, libelle: 'En attente' },
@@ -132,7 +133,7 @@ function Absences() {
         </p>
       </header>
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
       {succes && <p className="absences-succes">{succes}</p>}
 
       {chargement ? (

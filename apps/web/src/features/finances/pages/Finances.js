@@ -3,6 +3,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import './Finances.css';
+import { Alert } from '../../../shared/components/ui';
 
 const FILTRES_VIDES = {
   nom: '',
@@ -134,7 +135,7 @@ function Finances() {
         </form>
       )}
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
       {chargement ? (
         <p className="app-etat">Chargement…</p>
       ) : etats.length === 0 ? (

@@ -27,6 +27,7 @@ import {
   IconParent,
 } from '../../../shared/components/icons/Icons';
 import './Dashboard.css';
+import { Alert, PageHeader } from '../../../shared/components/ui';
 
 /** Illustration de chaque tuile ; le libellé et la description viennent du catalogue. */
 const ICONES_MODULES = {
@@ -109,22 +110,18 @@ function Dashboard() {
 
   return (
     <div className="dashboard app-page">
-      <header className="app-page-header">
-        <p className="app-page-eyebrow">
-          {utilisateur.libelleRole || LIBELLES_ROLES[utilisateur.role]}
-        </p>
-        <h1 className="app-page-title">
-          Bienvenue, {utilisateur.prenom || utilisateur.nom}
-        </h1>
-        {etablissement && (
-          <p className="app-page-subtitle">
-            {etablissement.Nom} · {etablissement.Ville}
-            {anneeScolaire ? ` · Année scolaire ${anneeScolaire.Libelle}` : ''}
-          </p>
-        )}
-      </header>
+      <PageHeader
+        eyebrow={utilisateur.libelleRole || LIBELLES_ROLES[utilisateur.role]}
+        title={`Bienvenue, ${utilisateur.prenom || utilisateur.nom}`}
+        subtitle={
+          etablissement &&
+          `${etablissement.Nom} · ${etablissement.Ville}${
+            anneeScolaire ? ` · Année scolaire ${anneeScolaire.Libelle}` : ''
+          }`
+        }
+      />
 
-      {erreur && <p className="app-page-alert">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
 
       <div className="dashboard-stats">
         <div className="dashboard-stat">

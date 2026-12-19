@@ -7,6 +7,7 @@ import {
 } from '../../../shared/rbac';
 import { imprimerRecu } from '../imprimerRecu';
 import './TableauPaiements.css';
+import { Alert } from '../../../shared/components/ui';
 
 function TableauPaiements({ lignes, colonneEleve = false }) {
   const [erreur, setErreur] = useState('');
@@ -30,7 +31,7 @@ function TableauPaiements({ lignes, colonneEleve = false }) {
 
   return (
     <>
-      {erreur && <p className="tableau-paiements-erreur">{erreur}</p>}
+      {erreur && <Alert tone="danger">{erreur}</Alert>}
       <table className="tableau-paiements">
         <thead>
           <tr>

@@ -13,6 +13,7 @@ import {
   NB_ECOLES_CATALOGUE,
 } from '../../../shared/data/ecolesMinistere';
 import './InscriptionEcole.css';
+import { Alert } from '../../../shared/components/ui';
 
 const ETAT_INITIAL = {
   nom: '',
@@ -269,7 +270,7 @@ function InscriptionEcole() {
             </div>
           </section>
 
-          {erreur && <p className="app-page-alert">{erreur}</p>}
+          {erreur && <Alert tone="danger">{erreur}</Alert>}
 
           <button type="submit" className="btn btn-primary">
             Continuer vers l&apos;établissement →
@@ -436,7 +437,7 @@ function InscriptionEcole() {
             </div>
           </section>
 
-          {erreur && <p className="app-page-alert">{erreur}</p>}
+          {erreur && <Alert tone="danger">{erreur}</Alert>}
 
           <div className="inscription-actions">
             <button
