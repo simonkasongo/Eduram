@@ -1,7 +1,11 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { eduramApi } from '../../shared/api/eduramApi';
-import { enregistrerToken, obtenirToken } from '../../shared/api/client';
+import {
+  EVENEMENT_SESSION_EXPIREE,
+  enregistrerToken,
+  obtenirToken,
+} from '../../shared/api/client';
 import { permissionsDuRole } from '../../shared/rbac';
 
 const CLE_UTILISATEUR = 'eduram_utilisateur';
@@ -27,6 +31,31 @@ export function AuthProvider({ children }) {
     }
   });
   const [chargement, setChargement] = useState(Boolean(obtenirToken()));
+  // Raison de la dernière fin de session imposée ('expiree'), affichée à la connexion.
+  const [motifFinSession, setMotifFinSession] = useState(null);
+
+  const terminerSession = useCallback((motif = null) => {
+    enregistrerToken(null);
+    setUtilisateur(null);
+    setMotifFinSession(motif);
+  }, []);
+
+  // Le client API signale un jeton refusé (401) : on ferme la session ; la
+  // route protégée renvoie alors vers /connexion en mémorisant la page.
+  useEffect(() => {
+    const surExpiration = () => terminerSession('expiree');
+    window.addEventListener(EVENEMENT_SESSION_EXPIREE, surExpiration);
+    return () => window.removeEventListener(EVENEMENT_SESSION_EXPIREE, surExpiration);
+  }, [terminerSession]);
+
+  // Déconnexion ou reconnexion faite dans un autre onglet.
+  useEffect(() => {
+    const surStockage = (event) => {
+      if (event.key === 'eduram_token' && !event.newValue) setUtilisateur(null);
+    };
+    window.addEventListener('storage', surStockage);
+    return () => window.removeEventListener('storage', surStockage);
+  }, []);
 
   useEffect(() => {
     if (utilisateur) {
@@ -47,9 +76,11 @@ export function AuthProvider({ children }) {
       try {
         const profil = await eduramApi.moi();
         if (!annule) setUtilisateur(enrichirUtilisateur(profil));
-      } catch {
-        enregistrerToken(null);
-        if (!annule) setUtilisateur(null);
+      } catch (err) {
+        // Seul un refus explicite du jeton ferme la session. Hors ligne ou
+        // serveur injoignable, on garde le profil en cache pour continuer à
+        // travailler (saisies conservées puis synchronisées).
+        if (err?.status === 401 && !annule) terminerSession('expiree');
       } finally {
         if (!annule) setChargement(false);
       }
@@ -58,13 +89,14 @@ export function AuthProvider({ children }) {
     return () => {
       annule = true;
     };
-  }, []);
+  }, [terminerSession]);
 
   const connexion = async (email, motDePasse) => {
     try {
       const { token, utilisateur: profil } = await eduramApi.login(email, motDePasse);
       enregistrerToken(token);
       setUtilisateur(enrichirUtilisateur(profil));
+      setMotifFinSession(null);
       return { succes: true };
     } catch (err) {
       return { succes: false, erreur: err.message || 'Connexion impossible.' };
@@ -74,12 +106,10 @@ export function AuthProvider({ children }) {
   const etablirSession = (token, profil) => {
     enregistrerToken(token);
     setUtilisateur(enrichirUtilisateur(profil));
+    setMotifFinSession(null);
   };
 
-  const deconnexion = () => {
-    enregistrerToken(null);
-    setUtilisateur(null);
-  };
+  const deconnexion = () => terminerSession(null);
 
   return (
     <AuthContext.Provider
@@ -87,6 +117,7 @@ export function AuthProvider({ children }) {
         utilisateur,
         estConnecte: Boolean(utilisateur),
         chargement,
+        motifFinSession,
         connexion,
         etablirSession,
         deconnexion,

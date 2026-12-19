@@ -12,7 +12,7 @@ function Login() {
   });
   const [erreur, setErreur] = useState('');
   const [enCours, setEnCours] = useState(false);
-  const { connexion, estConnecte } = useAuth();
+  const { connexion, estConnecte, motifFinSession } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -47,7 +47,10 @@ function Login() {
       return;
     }
 
-    const destination = emplacement.state?.depuis?.pathname || '/tableau-de-bord';
+    const depuis = emplacement.state?.depuis;
+    const destination = depuis?.pathname
+      ? `${depuis.pathname}${depuis.search || ''}`
+      : '/tableau-de-bord';
     navigate(destination, { replace: true });
   };
 
@@ -60,6 +63,18 @@ function Login() {
           Élèves, parents, professeurs et personnel : utilisez les identifiants
           remis par votre école. Les établissements s&apos;inscrivent séparément.
         </p>
+
+        {motifFinSession === 'expiree' && !erreur && (
+          <p className="login-message login-message-info" role="status">
+            Votre session a expiré. Reconnectez-vous pour reprendre là où vous en étiez.
+          </p>
+        )}
+
+        {erreur && (
+          <p className="login-message login-message-erreur" role="alert">
+            {erreur}
+          </p>
+        )}
 
         <form className="login-form" onSubmit={gererEnvoi} noValidate>
           <label className="login-label" htmlFor="identifiant">
@@ -89,6 +104,7 @@ function Login() {
             id="motDePasse"
             name="motDePasse"
             type="password"
+            autoComplete="current-password"
             className="login-input"
             placeholder="••••••••"
             value={identifiants.motDePasse}
@@ -100,8 +116,6 @@ function Login() {
             {enCours ? 'Connexion…' : 'Se connecter'}
           </button>
         </form>
-
-        {erreur && <p className="login-message login-message-erreur">{erreur}</p>}
 
         <div className="login-demo">
           <p className="login-demo-titre">Comptes démo (mot de passe : Demo123!) :</p>

@@ -31,8 +31,11 @@ function BandeauHorsLigne() {
         if (resultat.ignore) return;
         const ok = (resultat.resultats || []).filter((r) => r.etat === 'traitee').length;
         if (ok > 0) setMessage(`${ok} saisie(s) synchronisée(s).`);
-      } catch {
-        setMessage('Synchronisation reportée : le serveur est encore injoignable.');
+      } catch (err) {
+        // Session expirée : la file attend la reconnexion, rien à signaler ici.
+        if (err?.status !== 401) {
+          setMessage('Synchronisation reportée : le serveur est encore injoignable.');
+        }
       } finally {
         verrou.current = false;
         setSyncEnCours(false);
