@@ -37,6 +37,7 @@ export const eduramApi = {
     }),
 
   etablissementCourant: () => apiFetch('/etablissements/courant'),
+  tableauDeBord: () => apiFetch('/etablissements/tableau-de-bord'),
 
   classes: () => apiFetch('/etablissements/classes'),
 

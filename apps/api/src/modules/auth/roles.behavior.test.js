@@ -377,3 +377,19 @@ test('l’état de compte donne une ligne par élève et par devise', async () =
   assert.ok(etats.body.every((e) => ['USD', 'CDF'].includes(e.Devise)));
   assert.ok(etats.body.every((e) => !('NombreDevises' in e)));
 });
+
+test('le tableau de bord donne à chaque rôle ses propres indicateurs', async () => {
+  const cles = async (email) => {
+    const { body } = await login(server, email);
+    const r = await getAvecToken(server, '/api/etablissements/tableau-de-bord', body.token);
+    assert.equal(r.status, 200, email);
+    return r.body.indicateurs.map((i) => i.cle);
+  };
+  assert.deepEqual(await cles('prof1.boboto@eduram.cd'), ['classes', 'appel', 'devoirs']);
+  assert.deepEqual(await cles('parent.boboto@eduram.cd'), ['devoirs', 'absences', 'solde']);
+  assert.deepEqual(await cles('econome.boboto@eduram.cd'), ['impayes', 'encaisse']);
+  const direction = await cles('directeur.boboto@eduram.cd');
+  for (const cle of ['impayes', 'justifications', 'reinscriptions', 'alertes']) {
+    assert.ok(direction.includes(cle), cle);
+  }
+});

@@ -7,6 +7,8 @@ import {
   LIBELLES_ROLES,
   ACCES_ROUTES,
   MODULES,
+  ROLES,
+  formaterMontant,
   roleAAuMoinsUne,
 } from '../../../shared/rbac';
 import {
@@ -69,6 +71,7 @@ function Dashboard() {
   const { configuration } = useModules();
   const [infos, setInfos] = useState(null);
   const [erreur, setErreur] = useState('');
+  const [indicateurs, setIndicateurs] = useState(null);
 
   useEffect(() => {
     let annule = false;
@@ -80,10 +83,22 @@ function Dashboard() {
       .catch((err) => {
         if (!annule) setErreur(err.message);
       });
+    // Les indicateurs sont un plus : leur échec ne doit pas masquer la page.
+    eduramApi
+      .tableauDeBord()
+      .then((data) => {
+        if (!annule) setIndicateurs(data.indicateurs || []);
+      })
+      .catch(() => {
+        if (!annule) setIndicateurs([]);
+      });
     return () => {
       annule = true;
     };
   }, []);
+
+  // Les effectifs de l'école n'intéressent que l'équipe de direction et l'administration.
+  const voitEffectifs = ![ROLES.ENSEIGNANT, ROLES.PARENT, ROLES.ELEVE].includes(utilisateur.role);
 
   const etablissement = infos?.etablissement;
   const anneeScolaire = infos?.anneeScolaire;
@@ -123,7 +138,46 @@ function Dashboard() {
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
 
-      {!infos && !erreur ? (
+      {indicateurs === null ? (
+        <div className="dashboard-stats-chargement">
+          <LoadingState label="Chargement de vos indicateurs…" variant="stats" />
+        </div>
+      ) : (
+        indicateurs.length > 0 && (
+          <section className="dashboard-indicateurs-section" aria-labelledby="dashboard-a-faire">
+            <h2 id="dashboard-a-faire" className="dashboard-section-title">
+              En ce moment
+            </h2>
+            <div className="dashboard-indicateurs">
+              {indicateurs
+                .filter((ind) => autorise(ind.route))
+                .map((ind) => (
+                  <Link
+                    key={ind.cle}
+                    to={ind.route}
+                    className={`dashboard-indicateur dashboard-indicateur-${ind.ton || 'neutral'}`}
+                  >
+                    <span className="dashboard-indicateur-libelle">{ind.libelle}</span>
+                    <span className="dashboard-indicateur-valeur">
+                      {Array.isArray(ind.valeur)
+                        ? ind.valeur.length
+                          ? ind.valeur.map((m) => (
+                              <span key={m.devise}>{formaterMontant(m.montant, m.devise)}</span>
+                            ))
+                          : '0'
+                        : ind.valeur}
+                    </span>
+                    {ind.detail && (
+                      <span className="dashboard-indicateur-detail">{ind.detail}</span>
+                    )}
+                  </Link>
+                ))}
+            </div>
+          </section>
+        )
+      )}
+
+      {!voitEffectifs ? null : !infos && !erreur ? (
         <div className="dashboard-stats-chargement">
           <LoadingState label="Chargement des chiffres de l’établissement…" variant="stats" />
         </div>

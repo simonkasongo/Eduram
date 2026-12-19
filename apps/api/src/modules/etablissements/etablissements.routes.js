@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions } from '../../middleware/auth.js';
 import { PERMISSIONS, ROLES } from '@eduram/shared';
+import { indicateursTableauDeBord } from './tableauDeBord.js';
 
 const router = Router();
 router.use(authentifier);
@@ -41,6 +42,20 @@ router.get('/courant', exigerPermissions(PERMISSIONS.DASHBOARD_VIEW), async (req
     return next(err);
   }
 });
+
+/** Indicateurs « à faire » du tableau de bord, selon le rôle. */
+router.get(
+  '/tableau-de-bord',
+  exigerPermissions(PERMISSIONS.DASHBOARD_VIEW),
+  async (req, res, next) => {
+    try {
+      if (req.utilisateur.role === ROLES.SUPER_ADMIN) return res.json({ indicateurs: [] });
+      return res.json({ indicateurs: await indicateursTableauDeBord(req.utilisateur) });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
 
 router.get(
   '/classes',
