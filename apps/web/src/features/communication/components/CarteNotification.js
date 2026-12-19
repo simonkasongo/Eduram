@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { formaterDateRelative } from '../../../shared/utils/dates';
 import './CarteNotification.css';
 
 function CarteNotification({ notification, onMarquerLu }) {
@@ -6,7 +7,7 @@ function CarteNotification({ notification, onMarquerLu }) {
     <div className={`carte-notification${notification.lu ? '' : ' carte-notification-non-lue'}`}>
       <p className="carte-notification-contenu">{notification.contenu}</p>
       <div className="carte-notification-pied">
-        <span className="carte-notification-date">{notification.dateCreation.slice(0, 10)}</span>
+        <span className="carte-notification-date">{formaterDateRelative(notification.dateCreation)}</span>
         {!notification.lu && (
           <button
             type="button"

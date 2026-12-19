@@ -26,8 +26,8 @@ import {
   IconCommunication,
   IconParent,
 } from '../../../shared/components/icons/Icons';
-import './Dashboard.css';
 import { Alert, LoadingState, PageHeader } from '../../../shared/components/ui';
+import './Dashboard.css';
 
 /** Illustration de chaque tuile ; le libellé et la description viennent du catalogue. */
 const ICONES_MODULES = {

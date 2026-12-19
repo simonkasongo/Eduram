@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { libelleStatutReinscription, STATUTS_REINSCRIPTION } from '../../../shared/rbac';
+import { formaterDate } from '../../../shared/utils/dates';
 
 function CarteDemande({ demande, action = null }) {
   return (
@@ -20,7 +21,7 @@ function CarteDemande({ demande, action = null }) {
       <p className="reinscription-carte-meta">
         {demande.campagneLibelle}
         {demande.dateFermeture
-          ? ` · à confirmer avant le ${String(demande.dateFermeture).slice(0, 10)}`
+          ? ` · à confirmer avant le ${formaterDate(demande.dateFermeture, 'long')}`
           : ''}
       </p>
 

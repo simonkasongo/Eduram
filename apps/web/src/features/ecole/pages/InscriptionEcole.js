@@ -12,8 +12,8 @@ import {
   rechercherEcoles,
   NB_ECOLES_CATALOGUE,
 } from '../../../shared/data/ecolesMinistere';
-import './InscriptionEcole.css';
 import { Alert } from '../../../shared/components/ui';
+import './InscriptionEcole.css';
 
 const ETAT_INITIAL = {
   nom: '',

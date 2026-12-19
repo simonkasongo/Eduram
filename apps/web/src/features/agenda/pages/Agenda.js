@@ -8,38 +8,20 @@ import {
 } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import GrilleSemaine from '../components/GrilleSemaine';
-import './Agenda.css';
+import { dateDuJourIso, formaterDate } from '../../../shared/utils/dates';
 import { Alert, LoadingState } from '../../../shared/components/ui';
+import './Agenda.css';
 
 const MS_PAR_JOUR = 86_400_000;
 
-const formatLong = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-
-function aujourdhuiIso() {
-  const maintenant = new Date();
-  const local = new Date(
-    maintenant.getFullYear(),
-    maintenant.getMonth(),
-    maintenant.getDate()
-  );
-  return `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(
-    local.getDate()
-  ).padStart(2, '0')}`;
-}
+const aujourdhuiIso = () => dateDuJourIso();
 
 function decaler(iso, nombreDeJours) {
   const base = Date.parse(`${iso}T00:00:00Z`);
   return new Date(base + nombreDeJours * MS_PAR_JOUR).toISOString().slice(0, 10);
 }
 
-function dateLongue(iso) {
-  const date = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? iso : formatLong.format(date);
-}
+const dateLongue = (iso) => formaterDate(iso, 'long', iso);
 
 function nomEleve(ligne) {
   return [ligne.Prenom, ligne.Postnom, ligne.Nom].filter(Boolean).join(' ');

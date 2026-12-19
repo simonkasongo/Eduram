@@ -5,8 +5,9 @@ import {
   libelleStatutJustification,
   STATUTS_JUSTIFICATION,
 } from '../../../shared/rbac';
+import { formaterDate } from '../../../shared/utils/dates';
 
-const jour = (valeur) => (valeur ? String(valeur).slice(0, 10) : '—');
+const jour = (valeur) => formaterDate(valeur);
 
 function CarteJustification({ justification, onTraiter = null, enCours = false }) {
   const [commentaire, setCommentaire] = useState('');

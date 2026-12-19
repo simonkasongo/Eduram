@@ -10,8 +10,9 @@ import {
   TAUX_USD_CDF_PAR_DEFAUT,
 } from '../../../shared/rbac';
 import { imprimerRecu } from '../imprimerRecu';
-import './FormulairePaiement.css';
 import { Alert } from '../../../shared/components/ui';
+import { formaterDate } from '../../../shared/utils/dates';
+import './FormulairePaiement.css';
 
 const SAISIE_VIDE = {
   montant: '',
@@ -262,7 +263,7 @@ function FormulairePaiement({
             au taux de 1 {DEVISES.USD} = {tauxCourant.toLocaleString('fr-CD')} FC
             {taux?.valeurIndicative
               ? ' (taux indicatif : l’école n’a pas encore saisi le sien).'
-              : `, en vigueur depuis le ${String(taux?.dateEffet || '').slice(0, 10)}.`}
+              : `, en vigueur depuis le ${formaterDate(taux?.dateEffet, 'long')}.`}
           </>
         )}
       </p>

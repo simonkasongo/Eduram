@@ -4,8 +4,8 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { useModules } from '../../../app/providers/ModulesProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
-import './ModulesEtablissement.css';
 import { Alert, LoadingState, useToast } from '../../../shared/components/ui';
+import './ModulesEtablissement.css';
 
 /** Regroupements au-dessus de l'école, tels qu'on les rencontre en RDC. */
 const TYPES_RESEAU = [

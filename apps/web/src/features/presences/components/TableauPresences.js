@@ -1,37 +1,46 @@
 import PropTypes from 'prop-types';
-import { libellesStatutPresence } from '../../../shared/utils/presences';
-import './TableauPresences.css';
+import { Badge, DataTable, EmptyState } from '../../../shared/components/ui';
+import { IconPresence } from '../../../shared/components/icons/Icons';
+import { formaterDate } from '../../../shared/utils/dates';
+import { libellesStatutPresence, tonsStatutPresence } from '../../../shared/utils/presences';
 
 function TableauPresences({ lignes, colonneEleve = true }) {
-  if (lignes.length === 0) {
-    return <p className="tableau-presences-vide">Aucune présence enregistrée pour l’instant.</p>;
-  }
+  const colonnes = [
+    {
+      key: 'date',
+      header: 'Date',
+      nowrap: true,
+      primary: !colonneEleve,
+      render: (l) => formaterDate(l.datePresence || l.date),
+    },
+    colonneEleve && { key: 'eleveNom', header: 'Élève', primary: true },
+    {
+      key: 'statut',
+      header: 'Statut',
+      render: (l) => (
+        <Badge tone={tonsStatutPresence[l.statut] || 'neutral'}>
+          {libellesStatutPresence[l.statut] || l.statut}
+        </Badge>
+      ),
+    },
+    { key: 'justificatif', header: 'Justificatif', render: (l) => l.justificatif || '—' },
+  ].filter(Boolean);
 
   return (
-    <table className="tableau-presences">
-      <thead>
-        <tr>
-          <th>Date</th>
-          {colonneEleve && <th>Élève</th>}
-          <th>Statut</th>
-          <th>Justificatif</th>
-        </tr>
-      </thead>
-      <tbody>
-        {lignes.map((ligne) => (
-          <tr key={ligne.id}>
-            <td>{String(ligne.datePresence || ligne.date).slice(0, 10)}</td>
-            {colonneEleve && <td>{ligne.eleveNom}</td>}
-            <td>
-              <span className={`badge-presence badge-presence-${ligne.statut}`}>
-                {libellesStatutPresence[ligne.statut] || ligne.statut}
-              </span>
-            </td>
-            <td>{ligne.justificatif || '-'}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <DataTable
+      columns={colonnes}
+      rows={lignes}
+      rowKey="id"
+      caption="Présences"
+      empty={
+        <EmptyState
+          compact
+          icon={<IconPresence size={24} />}
+          title="Aucune présence enregistrée pour l’instant"
+          description="Les appels saisis par les enseignants apparaîtront ici."
+        />
+      }
+    />
   );
 }
 

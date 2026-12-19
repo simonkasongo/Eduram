@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { DataTable, EmptyState } from '../../../shared/components/ui';
 import { IconNotes } from '../../../shared/components/icons/Icons';
+import { formaterDate } from '../../../shared/utils/dates';
 
 // Composant purement présentationnel : reçoit ses lignes toutes prêtes via
 // props et se contente de les afficher (cf. cours 4 - Propriétés).
@@ -10,12 +11,12 @@ function TableauNotes({ lignes, colonneEleve = false }) {
       key: 'date',
       header: 'Date',
       nowrap: true,
-      render: (l) => String(l.dateEvaluation || l.date || '').slice(0, 10),
+      render: (l) => formaterDate(l.dateEvaluation || l.date),
     },
     colonneEleve && { key: 'eleveNom', header: 'Élève' },
     { key: 'coursNom', header: 'Matière' },
     { key: 'type', header: 'Type' },
-    { key: 'intitule', header: 'Intitulé' },
+    { key: 'intitule', header: 'Intitulé', primary: true },
     {
       key: 'points',
       header: 'Points',

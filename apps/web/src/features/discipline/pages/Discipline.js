@@ -17,8 +17,9 @@ import FormulaireIntervention from '../components/FormulaireIntervention';
 import GestionProtocoles from '../components/GestionProtocoles';
 import ListeAlertes from '../components/ListeAlertes';
 import PortraitDiscipline from '../components/PortraitDiscipline';
-import './Discipline.css';
 import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
+import { formaterDate } from '../../../shared/utils/dates';
+import './Discipline.css';
 
 const PORTRAIT_VIDE = {
   parCategorie: [],
@@ -308,7 +309,7 @@ function Discipline() {
                         <h3 className="soi-carte-titre">{intervention.libelle}</h3>
                       </div>
                       <span className="soi-carte-date">
-                        {String(intervention.dateIntervention).slice(0, 10)}
+                        {formaterDate(intervention.dateIntervention)}
                       </span>
                     </div>
                     <p className="soi-carte-meta">
@@ -370,7 +371,7 @@ function Discipline() {
                   <article key={intervention.id} className="soi-carte">
                     <h3 className="soi-carte-titre">{intervention.libelle}</h3>
                     <p className="soi-carte-meta">
-                      {intervention.eleveNom} · {String(intervention.dateIntervention).slice(0, 10)}
+                      {intervention.eleveNom} · {formaterDate(intervention.dateIntervention)}
                     </p>
                     {intervention.description && (
                       <p className="soi-carte-commentaire">{intervention.description}</p>

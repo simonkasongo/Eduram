@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { CATEGORIES_SOI, libelleCategorieSoi } from '../../../shared/rbac';
+import { dateDuJourIso } from '../../../shared/utils/dates';
 
 const ORDRE_CATEGORIES = [
   CATEGORIES_SOI.POSITIF,
@@ -12,7 +13,7 @@ const ORDRE_CATEGORIES = [
 const VALEURS_INITIALES = {
   eleveId: '',
   descripteurId: '',
-  dateObservation: new Date().toISOString().slice(0, 10),
+  dateObservation: dateDuJourIso(),
   lieu: '',
   commentaire: '',
   partageParent: false,

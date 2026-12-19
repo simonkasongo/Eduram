@@ -3,8 +3,8 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi, mapDevoir } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import DevoirCard from '../components/DevoirCard';
-import './Devoirs.css';
 import { Alert, PageSkeleton } from '../../../shared/components/ui';
+import './Devoirs.css';
 
 function Devoirs() {
   const { utilisateur } = useAuth();

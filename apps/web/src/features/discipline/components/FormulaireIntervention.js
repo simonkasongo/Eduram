@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { RESULTATS_INTERVENTION, TYPES_INTERVENTION } from '../../../shared/rbac';
+import { dateDuJourIso, formaterDate } from '../../../shared/utils/dates';
 
 const VALEURS_INITIALES = {
   eleveId: '',
@@ -8,7 +9,7 @@ const VALEURS_INITIALES = {
   type: TYPES_INTERVENTION[0].cle,
   libelle: '',
   description: '',
-  dateIntervention: new Date().toISOString().slice(0, 10),
+  dateIntervention: dateDuJourIso(),
   resultat: 'en_cours',
   partageParent: false,
 };
@@ -103,7 +104,7 @@ function FormulaireIntervention({ eleves, observations, onEnregistrer }) {
             <option value="">Aucune (intervention autonome)</option>
             {observationsRattachables.map((observation) => (
               <option key={observation.id} value={observation.id}>
-                {String(observation.dateObservation).slice(0, 10)} — {observation.descripteur}
+                {formaterDate(observation.dateObservation)} — {observation.descripteur}
               </option>
             ))}
           </select>

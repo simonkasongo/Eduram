@@ -5,8 +5,8 @@ import { ROLES } from '../../../shared/rbac';
 import { calculerTotaux, calculerPourcentage } from '../../../shared/utils/notes';
 import TableauNotes from '../components/TableauNotes';
 import CarteBulletin from '../components/CarteBulletin';
-import './Notes.css';
 import { Alert, Field, PageHeader, PageSkeleton, Select } from '../../../shared/components/ui';
+import './Notes.css';
 
 function nomComplet(e) {
   return [e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' ');

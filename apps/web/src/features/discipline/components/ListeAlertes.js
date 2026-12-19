@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import { formaterDate } from '../../../shared/utils/dates';
 
 function ListeAlertes({ declenchements, peutTraiter, onTraiter }) {
   const [commentaires, setCommentaires] = useState({});
@@ -35,7 +36,7 @@ function ListeAlertes({ declenchements, peutTraiter, onTraiter }) {
 
           <p className="soi-carte-meta">
             {alerte.classeNom ? `${alerte.classeNom} · ` : ''}
-            Déclenchée le {String(alerte.dateDeclenchement).slice(0, 10)}
+            Déclenchée le {formaterDate(alerte.dateDeclenchement, 'long')}
           </p>
 
           {alerte.traite ? (

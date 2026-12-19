@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { eduramApi, mapEnfant } from '../../../shared/api/eduramApi';
-import './MesEnfants.css';
 import {
   Alert,
   Button,
@@ -14,6 +13,7 @@ import {
   useToast,
 } from '../../../shared/components/ui';
 import { IconParent } from '../../../shared/components/icons/Icons';
+import './MesEnfants.css';
 
 const FORMULAIRE_VIDE = { matricule: '', dateNaissance: '' };
 

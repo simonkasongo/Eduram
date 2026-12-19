@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { SEUIL_REUSSITE } from '../../../shared/rbac';
+import { formaterDate } from '../../../shared/utils/dates';
 
 function cote(valeur, decimales = 2) {
   if (valeur == null || valeur === '') return '';
@@ -11,15 +12,6 @@ function libelleSexe(sexe) {
   if (valeur === 'M') return 'Masculin';
   if (valeur === 'F') return 'Féminin';
   return '—';
-}
-
-function formaterDate(valeur) {
-  if (!valeur) return '—';
-  const date = new Date(valeur);
-  if (Number.isNaN(date.getTime())) return String(valeur).slice(0, 10);
-  const jour = String(date.getDate()).padStart(2, '0');
-  const mois = String(date.getMonth() + 1).padStart(2, '0');
-  return `${jour}/${mois}/${date.getFullYear()}`;
 }
 
 function TableauBulletin({
@@ -64,7 +56,7 @@ function TableauBulletin({
         <p><span>Post-nom</span> {eleve?.postnom || '—'}</p>
         <p><span>Prénom</span> {eleve?.prenom || '—'}</p>
         <p><span>Sexe</span> {libelleSexe(eleve?.sexe)}</p>
-        <p><span>Né(e) le</span> {formaterDate(eleve?.dateNaissance)}</p>
+        <p><span>Né(e) le</span> {formaterDate(eleve?.dateNaissance, 'numerique')}</p>
         <p><span>Lieu</span> {eleve?.lieuNaissance || '—'}</p>
         <p><span>Classe</span> {classe?.nom || '—'}</p>
         <p><span>Niveau</span> {classe?.niveau || '—'}</p>

@@ -10,8 +10,8 @@ import { compterNonLues } from '../../../shared/utils/communication';
 import CarteAnnonce from '../components/CarteAnnonce';
 import CarteMessage from '../components/CarteMessage';
 import CarteNotification from '../components/CarteNotification';
-import './Communication.css';
 import { Alert, PageSkeleton } from '../../../shared/components/ui';
+import './Communication.css';
 
 function Communication() {
   const { utilisateur } = useAuth();

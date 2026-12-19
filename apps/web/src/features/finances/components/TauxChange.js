@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { DEVISES, formaterMontant } from '../../../shared/rbac';
-import './TauxChange.css';
 import { Alert, useToast } from '../../../shared/components/ui';
+import { formaterDate } from '../../../shared/utils/dates';
+import './TauxChange.css';
 
 /**
  * Taux USD → CDF de l'école. Tant qu'aucun taux n'est saisi, Eduram applique
@@ -54,7 +55,7 @@ function TauxChange({ taux, onEnregistrer }) {
         <p className="taux-change-detail">
           {taux?.valeurIndicative
             ? 'Valeur indicative Eduram : aucun taux n’a encore été saisi par l’école. Les conversions des encaissements l’utiliseront tant qu’un taux officiel n’est pas enregistré.'
-            : `En vigueur depuis le ${String(taux?.dateEffet || '').slice(0, 10)}${
+            : `En vigueur depuis le ${formaterDate(taux?.dateEffet, 'long')}${
                 taux?.definiPar ? `, saisi par ${taux.definiPar}` : ''
               }.`}
         </p>

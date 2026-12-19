@@ -77,3 +77,103 @@
 .ui-table-nowrap {
   white-space: nowrap;
 }
+
+/* ---------- Mobile : lignes en cartes ---------- */
+
+@media (max-width: 640px) {
+  .ui-table-mobile-cards {
+    overflow: visible;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .ui-table-mobile-cards .ui-table,
+  .ui-table-mobile-cards tbody,
+  .ui-table-mobile-cards tr,
+  .ui-table-mobile-cards td {
+    display: block;
+    width: 100%;
+  }
+
+  .ui-table-mobile-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .ui-table-mobile-cards .ui-table-legende {
+    display: block;
+    padding: 0 0 10px;
+  }
+
+  .ui-table-mobile-cards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ui-table-mobile-cards tbody tr {
+    padding: 14px 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .ui-table-mobile-cards tbody tr:hover {
+    background: var(--color-surface);
+  }
+
+  .ui-table-mobile-cards td,
+  .ui-table-mobile-cards.ui-table-conteneur td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--color-border);
+    text-align: right;
+    white-space: normal;
+  }
+
+  .ui-table-mobile-cards tbody tr td:last-child {
+    border-bottom: none;
+  }
+
+  .ui-table-mobile-cards td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 50%;
+    text-align: left;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .ui-table-mobile-cards .ui-table-cellule-sans-libelle::before {
+    display: none;
+  }
+
+  .ui-table-mobile-cards .ui-table-cellule-sans-libelle {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .ui-table-mobile-cards .ui-table-cellule-principale {
+    order: -1;
+    padding: 0 0 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .ui-table-mobile-cards tbody tr {
+    display: flex;
+    flex-direction: column;
+  }
+}

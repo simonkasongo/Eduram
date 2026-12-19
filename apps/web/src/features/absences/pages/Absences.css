@@ -3,11 +3,6 @@
   padding-top: 8px;
 }
 
-.absences-bouton-ligne {
-  padding: 6px 14px;
-  font-size: 0.82rem;
-}
-
 .absences-annonce {
   display: flex;
   align-items: center;

@@ -1,9 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
-import { ROLES } from '../../../shared/rbac';
+import { ROLES, formaterMontant } from '../../../shared/rbac';
+import {
+  Alert,
+  Badge,
+  Button,
+  DataTable,
+  EmptyState,
+  Field,
+  Input,
+  LoadingState,
+  PageHeader,
+  Select,
+} from '../../../shared/components/ui';
+import { IconPaiement } from '../../../shared/components/icons/Icons';
 import './Finances.css';
-import { Alert, LoadingState } from '../../../shared/components/ui';
+
+const STATUTS_COMPTE = {
+  solde: { libelle: 'Soldé', ton: 'success' },
+  partiel: { libelle: 'Partiel', ton: 'warning' },
+  impaye: { libelle: 'Impayé', ton: 'danger' },
+};
 
 const FILTRES_VIDES = {
   nom: '',
@@ -22,6 +40,11 @@ function Finances() {
   const [filtres, setFiltres] = useState(FILTRES_VIDES);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
+  // Filtres dépliés sur grand écran, repliés sur téléphone pour montrer les résultats.
+  const [filtresOuverts, setFiltresOuverts] = useState(
+    () => typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 641px)').matches
+  );
+  const nombreFiltresActifs = Object.values(filtres).filter(Boolean).length;
 
   const charger = async (params = filtres) => {
     setChargement(true);
@@ -45,16 +68,29 @@ function Finances() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Totaux par devise : additionner des USD et des CDF n'aurait pas de sens.
   const totaux = useMemo(() => {
-    return etats.reduce(
-      (acc, e) => ({
-        du: acc.du + Number(e.MontantDu || 0),
-        paye: acc.paye + Number(e.MontantPaye || 0),
-        solde: acc.solde + Number(e.Solde || 0),
-      }),
-      { du: 0, paye: 0, solde: 0 }
-    );
+    const parDevise = new Map();
+    etats.forEach((e) => {
+      const devise = e.Devise || 'USD';
+      const acc = parDevise.get(devise) || { du: 0, paye: 0, solde: 0 };
+      acc.du += Number(e.MontantDu || 0);
+      acc.paye += Number(e.MontantPaye || 0);
+      acc.solde += Number(e.Solde || 0);
+      parDevise.set(devise, acc);
+    });
+    return [...parDevise.entries()];
   }, [etats]);
+
+  const resumeTotaux = totaux
+    .map(
+      ([devise, t]) =>
+        `solde ${formaterMontant(t.solde, devise)} (payé ${formaterMontant(
+          t.paye,
+          devise
+        )} sur ${formaterMontant(t.du, devise)})`
+    )
+    .join(' · ');
 
   const appliquer = (e) => {
     e.preventDefault();
@@ -70,109 +106,163 @@ function Finances() {
 
   return (
     <div className="finances-page app-page">
-      <header className="app-page-header">
-        <p className="app-page-eyebrow">Finances</p>
-        <h1 className="finances-titre">État de compte</h1>
-        <p className="finances-sous-titre">
-          {etats.length} élève(s) — Solde global {totaux.solde.toFixed(2)} USD (payé{' '}
-          {totaux.paye.toFixed(2)} / dû {totaux.du.toFixed(2)}).
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Finances"
+        title="État de compte"
+        subtitle={
+          chargement
+            ? 'Situation des frais scolaires par élève.'
+            : [`${etats.length} élève${etats.length > 1 ? 's' : ''}`, resumeTotaux]
+                .filter(Boolean)
+                .join(' · ')
+        }
+      />
 
       {estAdmin && (
-        <form className="etat-filtres" onSubmit={appliquer}>
-          <input
-            placeholder="Nom"
-            value={filtres.nom}
-            onChange={(e) => setFiltres({ ...filtres, nom: e.target.value })}
-          />
-          <input
-            placeholder="Post-nom"
-            value={filtres.postnom}
-            onChange={(e) => setFiltres({ ...filtres, postnom: e.target.value })}
-          />
-          <input
-            placeholder="Prénom"
-            value={filtres.prenom}
-            onChange={(e) => setFiltres({ ...filtres, prenom: e.target.value })}
-          />
-          <input
-            placeholder="Matricule"
-            value={filtres.matricule}
-            onChange={(e) => setFiltres({ ...filtres, matricule: e.target.value })}
-          />
-          <select
-            value={filtres.classeId}
-            onChange={(e) => setFiltres({ ...filtres, classeId: e.target.value })}
-          >
-            <option value="">Toutes les classes</option>
-            {classes.map((c) => (
-              <option key={c.Id} value={c.Id}>
-                {c.Nom}
-              </option>
-            ))}
-          </select>
-          <input
-            placeholder="Option"
-            value={filtres.option}
-            onChange={(e) => setFiltres({ ...filtres, option: e.target.value })}
-          />
-          <select
-            value={filtres.statut}
-            onChange={(e) => setFiltres({ ...filtres, statut: e.target.value })}
-          >
-            <option value="">Tous les statuts</option>
-            <option value="solde">Soldé</option>
-            <option value="partiel">Partiel</option>
-            <option value="impaye">Impayé</option>
-          </select>
-          <button type="submit" className="btn btn-primary">
-            Filtrer
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={reset}>
-            Réinitialiser
-          </button>
-        </form>
+        <details
+          className="etat-filtres-panneau"
+          open={filtresOuverts}
+          onToggle={(e) => setFiltresOuverts(e.currentTarget.open)}
+        >
+          <summary>
+            Filtres
+            {nombreFiltresActifs > 0 && (
+              <span className="etat-filtres-compteur">{nombreFiltresActifs}</span>
+            )}
+          </summary>
+          <form className="etat-filtres" onSubmit={appliquer} aria-label="Filtrer les états de compte">
+            <Field label="Nom">
+              <Input
+                value={filtres.nom}
+                onChange={(e) => setFiltres({ ...filtres, nom: e.target.value })}
+              />
+            </Field>
+            <Field label="Post-nom">
+              <Input
+                value={filtres.postnom}
+                onChange={(e) => setFiltres({ ...filtres, postnom: e.target.value })}
+              />
+            </Field>
+            <Field label="Prénom">
+              <Input
+                value={filtres.prenom}
+                onChange={(e) => setFiltres({ ...filtres, prenom: e.target.value })}
+              />
+            </Field>
+            <Field label="Matricule">
+              <Input
+                value={filtres.matricule}
+                onChange={(e) => setFiltres({ ...filtres, matricule: e.target.value })}
+              />
+            </Field>
+            <Field label="Classe">
+              <Select
+                value={filtres.classeId}
+                onChange={(e) => setFiltres({ ...filtres, classeId: e.target.value })}
+              >
+                <option value="">Toutes les classes</option>
+                {classes.map((c) => (
+                  <option key={c.Id} value={c.Id}>
+                    {c.Nom}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Option">
+              <Input
+                value={filtres.option}
+                onChange={(e) => setFiltres({ ...filtres, option: e.target.value })}
+              />
+            </Field>
+            <Field label="Statut">
+              <Select
+                value={filtres.statut}
+                onChange={(e) => setFiltres({ ...filtres, statut: e.target.value })}
+              >
+                <option value="">Tous les statuts</option>
+                {Object.entries(STATUTS_COMPTE).map(([valeur, { libelle }]) => (
+                  <option key={valeur} value={valeur}>
+                    {libelle}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <div className="etat-filtres-actions">
+              <Button type="submit">Filtrer</Button>
+              <Button variant="secondary" onClick={reset}>
+                Réinitialiser
+              </Button>
+            </div>
+          </form>
+        </details>
       )}
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
       {chargement ? (
         <LoadingState label="Chargement de l’état de compte…" variant="table" />
-      ) : etats.length === 0 ? (
-        <p className="app-empty">Aucun état de compte pour ces critères.</p>
       ) : (
-        <table className="tableau-notes etat-table">
-          <thead>
-            <tr>
-              <th>Matricule</th>
-              <th>Élève</th>
-              <th>Classe</th>
-              <th>Option</th>
-              <th>Dû</th>
-              <th>Payé</th>
-              <th>Solde</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
-          <tbody>
-            {etats.map((e) => (
-              <tr key={e.EleveId}>
-                <td>{e.Matricule}</td>
-                <td>{[e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' ')}</td>
-                <td>{e.ClasseNom || '—'}</td>
-                <td>{e.OptionScolaire || '—'}</td>
-                <td>{Number(e.MontantDu || 0).toFixed(2)}</td>
-                <td>{Number(e.MontantPaye || 0).toFixed(2)}</td>
-                <td>{Number(e.Solde || 0).toFixed(2)}</td>
-                <td>
-                  <span className={`etat-badge etat-badge-${e.StatutCompte}`}>
-                    {e.StatutCompte}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <DataTable
+          caption="États de compte"
+          rowKey="EleveId"
+          rows={etats}
+          columns={[
+            {
+              key: 'eleve',
+              header: 'Élève',
+              primary: true,
+              render: (e) => [e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' '),
+            },
+            { key: 'Matricule', header: 'Matricule', nowrap: true },
+            { key: 'classe', header: 'Classe', render: (e) => e.ClasseNom || '—' },
+            { key: 'option', header: 'Option', render: (e) => e.OptionScolaire || '—' },
+            {
+              key: 'du',
+              header: 'Dû',
+              align: 'right',
+              nowrap: true,
+              render: (e) => formaterMontant(e.MontantDu, e.Devise),
+            },
+            {
+              key: 'paye',
+              header: 'Payé',
+              align: 'right',
+              nowrap: true,
+              render: (e) => formaterMontant(e.MontantPaye, e.Devise),
+            },
+            {
+              key: 'solde',
+              header: 'Solde',
+              align: 'right',
+              nowrap: true,
+              render: (e) => <strong>{formaterMontant(e.Solde, e.Devise)}</strong>,
+            },
+            {
+              key: 'statut',
+              header: 'Statut',
+              render: (e) => {
+                const statut = STATUTS_COMPTE[e.StatutCompte];
+                return (
+                  <Badge tone={statut?.ton || 'neutral'}>{statut?.libelle || e.StatutCompte}</Badge>
+                );
+              },
+            },
+          ]}
+          empty={
+            <EmptyState
+              compact
+              icon={<IconPaiement size={24} />}
+              title="Aucun état de compte pour ces critères"
+              description={estAdmin ? 'Modifiez ou réinitialisez les filtres.' : undefined}
+              action={
+                estAdmin && (
+                  <Button variant="secondary" onClick={reset}>
+                    Réinitialiser les filtres
+                  </Button>
+                )
+              }
+            />
+          }
+        />
       )}
     </div>
   );

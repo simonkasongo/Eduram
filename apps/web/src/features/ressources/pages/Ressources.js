@@ -4,8 +4,8 @@ import { eduramApi, mapRessource } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import CarteRessource from '../components/CarteRessource';
 import FormulaireRessource from '../components/FormulaireRessource';
-import './Ressources.css';
 import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
+import './Ressources.css';
 
 const SANS_COURS = 'Ressources générales';
 

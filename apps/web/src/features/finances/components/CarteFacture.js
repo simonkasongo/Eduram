@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { DEVISES, formaterMontant, LIBELLES_DEVISES } from '../../../shared/rbac';
 import TableauPaiements from './TableauPaiements';
+import { formaterDate } from '../../../shared/utils/dates';
 import './CarteFacture.css';
 
 const LIBELLES_STATUT = {
@@ -24,7 +25,7 @@ function CarteFacture({ facture, libelleFrais, children }) {
           <span className="carte-facture-libelle">{libelle}</span>
           <p className="carte-facture-echeance">
             {facture.eleveNom ? `${facture.eleveNom} · ` : ''}
-            Échéance : {String(facture.dateEcheance || '').slice(0, 10) || '—'}
+            Échéance : {formaterDate(facture.dateEcheance, 'long')}
           </p>
         </div>
         <div>

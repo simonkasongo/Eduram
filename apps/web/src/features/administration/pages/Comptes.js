@@ -8,7 +8,6 @@ import {
   roleAPermission,
   PERMISSIONS,
 } from '../../../shared/rbac';
-import './Comptes.css';
 import {
   Alert,
   Button,
@@ -20,6 +19,7 @@ import {
   tabPanelProps,
 } from '../../../shared/components/ui';
 import { IconEleves } from '../../../shared/components/icons/Icons';
+import './Comptes.css';
 
 const ONGLETS = [
   { id: 'liste', label: 'Comptes' },
@@ -151,6 +151,7 @@ function Comptes() {
                   {
                     key: 'nom',
                     header: 'Nom',
+                    primary: true,
                     render: (u) => [u.Prenom, u.Postnom, u.Nom].filter(Boolean).join(' '),
                   },
                   { key: 'Email', header: 'E-mail' },

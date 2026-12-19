@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { libellesStatutSoumission } from '../../../shared/utils/devoirs';
+import { formaterDate } from '../../../shared/utils/dates';
 import './DevoirCard.css';
 
 // Composant réutilisable : affiche un devoir, un statut optionnel (pour la
@@ -23,7 +24,7 @@ function DevoirCard({ devoir, coursNom, statut, children }) {
       <p className="devoir-card-description">{devoir.description}</p>
       <p className="devoir-card-dates">
         {devoir.classeNom ? `${devoir.classeNom} · ` : ''}
-        À rendre pour le <strong>{String(devoir.dateLimite).slice(0, 10)}</strong>
+        À rendre pour le <strong>{formaterDate(devoir.dateLimite, 'complet')}</strong>
         {devoir.noteSur != null ? ` · Sur ${devoir.noteSur} points` : ''}
       </p>
       {children && <div className="devoir-card-pied">{children}</div>}

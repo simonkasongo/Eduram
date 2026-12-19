@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { roleAPermission, PERMISSIONS } from '../../../shared/rbac';
+import { Alert, Button, DataTable, EmptyState, useToast } from '../../../shared/components/ui';
+import { versValeurChampDate } from '../../../shared/utils/dates';
 import './Enseignants.css';
-import { Alert, useToast } from '../../../shared/components/ui';
 
 function Enseignants() {
   const { utilisateur } = useAuth();
@@ -51,7 +52,7 @@ function Enseignants() {
         diplome: selection.Diplome || '',
         specialite: selection.Specialite || '',
         dateEmbauche: selection.DateEmbauche
-          ? String(selection.DateEmbauche).slice(0, 10)
+          ? versValeurChampDate(selection.DateEmbauche)
           : '',
         statutEmploi: selection.StatutEmploi || 'actif',
         statutCompte: selection.StatutCompte || 'actif',
@@ -241,41 +242,49 @@ function Enseignants() {
               )}
             </form>
 
-            <h3 className="app-section-title" style={{ marginTop: 32 }}>
+            <h3 className="app-section-title enseignants-titre-affectations">
               Affectations cours / classes
             </h3>
-            <table className="tableau-notes">
-              <thead>
-                <tr>
-                  <th>Cours</th>
-                  <th>Classe</th>
-                  <th>H/sem</th>
-                  {peutEcrire && <th />}
-                </tr>
-              </thead>
-              <tbody>
-                {(selection.attributions || []).map((a) => (
-                  <tr key={a.Id}>
-                    <td>{a.CoursNom}</td>
-                    <td>
-                      {a.ClasseNom} ({a.Niveau})
-                    </td>
-                    <td>{a.VolumeHoraireHebdo}</td>
-                    {peutEcrire && (
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={() => retirer(a.Id)}
-                        >
-                          Retirer
-                        </button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              caption="Affectations"
+              rowKey="Id"
+              rows={selection.attributions || []}
+              columns={[
+                { key: 'CoursNom', header: 'Cours', primary: true },
+                {
+                  key: 'classe',
+                  header: 'Classe',
+                  render: (a) => `${a.ClasseNom}${a.Niveau ? ` (${a.Niveau})` : ''}`,
+                },
+                {
+                  key: 'VolumeHoraireHebdo',
+                  header: 'Heures / semaine',
+                  align: 'right',
+                  render: (a) => a.VolumeHoraireHebdo ?? '—',
+                },
+                peutEcrire && {
+                  key: 'actions',
+                  header: <span className="ui-visuellement-cache">Actions</span>,
+                  align: 'right',
+                  render: (a) => (
+                    <Button variant="ghost" size="sm" onClick={() => retirer(a.Id)}>
+                      Retirer
+                    </Button>
+                  ),
+                },
+              ].filter(Boolean)}
+              empty={
+                <EmptyState
+                  compact
+                  title="Aucun cours attribué"
+                  description={
+                    peutEcrire
+                      ? 'Attribuez un cours à cet enseignant avec le formulaire ci-dessous.'
+                      : 'Cet enseignant n’a pas encore de cours attribué.'
+                  }
+                />
+              }
+            />
 
             {peutEcrire && (
               <form className="enseignants-attrib" onSubmit={ajouterAttribution}>

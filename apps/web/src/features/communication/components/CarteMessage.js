@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { formaterDateRelative } from '../../../shared/utils/dates';
 import './CarteMessage.css';
 
 function CarteMessage({ objet, contenu, dateEnvoi, libelleExpediteur, libelleDestinataire }) {
@@ -6,7 +7,7 @@ function CarteMessage({ objet, contenu, dateEnvoi, libelleExpediteur, libelleDes
     <div className="carte-message">
       <div className="carte-message-entete">
         <span className="carte-message-trajet">{libelleExpediteur} → {libelleDestinataire}</span>
-        <span className="carte-message-date">{dateEnvoi.slice(0, 10)}</span>
+        <span className="carte-message-date">{formaterDateRelative(dateEnvoi)}</span>
       </div>
       <p className="carte-message-objet">{objet}</p>
       <p className="carte-message-contenu">{contenu}</p>

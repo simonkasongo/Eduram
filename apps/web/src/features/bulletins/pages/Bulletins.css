@@ -79,9 +79,7 @@
 }
 
 .bulletin-branches td:not(:first-child),
-.bulletin-branches th:not(:first-child),
-.bulletin-tableau-classe td:not(:first-child),
-.bulletin-tableau-classe th:not(:first-child) {
+.bulletin-branches th:not(:first-child) {
   text-align: right;
 }
 
@@ -134,33 +132,11 @@
 }
 
 /* Tableau de la classe */
-.bulletin-tableau-classe .bulletin-actions-cellule {
-  display: flex;
+.bulletin-actions-cellule {
+  display: inline-flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-}
-
-.bulletin-bouton-ligne {
-  padding: 6px 12px;
-  font-size: 0.8rem;
-}
-
-.bulletin-badge {
-  display: inline-flex;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.bulletin-badge-publie {
-  background: rgba(15, 122, 76, 0.1);
-  color: var(--color-success);
-}
-
-.bulletin-badge-brouillon {
-  background: var(--color-accent-soft);
-  color: #8a6a00;
 }
 
 .bulletin-officiel {

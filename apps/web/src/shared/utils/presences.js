@@ -7,6 +7,14 @@ export const libellesStatutPresence = {
   absent_justifie: 'Absence justifiée',
 };
 
+// Couleur du badge (composant Badge) associée à chaque statut.
+export const tonsStatutPresence = {
+  present: 'success',
+  absent: 'danger',
+  retard: 'warning',
+  absent_justifie: 'info',
+};
+
 // reduce() : nombre d'occurrences de chaque statut sur une liste de
 // présences (utile pour un futur tableau de bord de direction).
 export function compterParStatut(presences) {

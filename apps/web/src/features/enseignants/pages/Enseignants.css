@@ -74,3 +74,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.enseignants-titre-affectations {
+  margin-top: 32px;
+}

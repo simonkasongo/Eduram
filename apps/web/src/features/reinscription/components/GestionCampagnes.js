@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import { formaterDate } from '../../../shared/utils/dates';
 
 function GestionCampagnes({ campagnes, annees, onCreer, onLancer }) {
   const [libelle, setLibelle] = useState('');
@@ -55,8 +56,8 @@ function GestionCampagnes({ campagnes, annees, onCreer, onLancer }) {
                 <p className="reinscription-carte-meta">
                   {campagne.AnneeSourceLibelle} → {campagne.AnneeCibleLibelle}
                   {' · '}
-                  {String(campagne.DateOuverture).slice(0, 10)} au{' '}
-                  {String(campagne.DateFermeture).slice(0, 10)}
+                  {formaterDate(campagne.DateOuverture)} au{' '}
+                  {formaterDate(campagne.DateFermeture)}
                 </p>
                 <p className="reinscription-carte-meta">
                   {campagne.NbDemandes || 0} demande(s) · {campagne.NbEnAttente || 0} à confirmer

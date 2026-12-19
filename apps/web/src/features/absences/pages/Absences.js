@@ -9,8 +9,16 @@ import {
 import { PERMISSIONS, STATUTS_JUSTIFICATION } from '../../../shared/rbac';
 import CarteJustification from '../components/CarteJustification';
 import FormulaireJustification from '../components/FormulaireJustification';
+import {
+  Alert,
+  Badge,
+  Button,
+  DataTable,
+  LoadingState,
+  useToast,
+} from '../../../shared/components/ui';
+import { formaterDate } from '../../../shared/utils/dates';
 import './Absences.css';
-import { Alert, LoadingState, useToast } from '../../../shared/components/ui';
 
 const FILTRES_STATUT = [
   { valeur: STATUTS_JUSTIFICATION.EN_ATTENTE, libelle: 'En attente' },
@@ -146,40 +154,40 @@ function Absences() {
                     Aucune absence en attente de justification sur les 60 derniers jours.
                   </p>
                 ) : (
-                  <table className="tableau-presences">
-                    <thead>
-                      <tr>
-                        <th>Date</th>
-                        <th>Élève</th>
-                        <th>Classe</th>
-                        <th>Situation</th>
-                        <th aria-label="Action" />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {aJustifier.map((ligne) => (
-                        <tr key={ligne.presenceId}>
-                          <td>{String(ligne.datePresence).slice(0, 10)}</td>
-                          <td>{ligne.eleveNom}</td>
-                          <td>{ligne.classeNom || '—'}</td>
-                          <td>
-                            <span className={`badge-presence badge-presence-${ligne.statut}`}>
-                              {libelleStatutPresence(ligne.statut)}
-                            </span>
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="btn btn-accent absences-bouton-ligne"
-                              onClick={() => ouvrirFormulaire(ligne)}
-                            >
-                              Justifier
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <DataTable
+                    caption="Absences à justifier"
+                    rowKey="presenceId"
+                    rows={aJustifier}
+                    columns={[
+                      { key: 'eleveNom', header: 'Élève', primary: true },
+                      {
+                        key: 'date',
+                        header: 'Date',
+                        nowrap: true,
+                        render: (l) => formaterDate(l.datePresence),
+                      },
+                      { key: 'classe', header: 'Classe', render: (l) => l.classeNom || '—' },
+                      {
+                        key: 'statut',
+                        header: 'Situation',
+                        render: (l) => (
+                          <Badge tone={l.statut === 'retard' ? 'warning' : 'danger'}>
+                            {libelleStatutPresence(l.statut)}
+                          </Badge>
+                        ),
+                      },
+                      {
+                        key: 'action',
+                        header: <span className="ui-visuellement-cache">Action</span>,
+                        align: 'right',
+                        render: (l) => (
+                          <Button variant="accent" size="sm" onClick={() => ouvrirFormulaire(l)}>
+                            Justifier
+                          </Button>
+                        ),
+                      },
+                    ]}
+                  />
                 )}
 
                 <div className="absences-annonce">

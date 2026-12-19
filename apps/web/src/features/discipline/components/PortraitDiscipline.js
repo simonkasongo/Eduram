@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { libelleCategorieSoi } from '../../../shared/rbac';
+import { DataTable } from '../../../shared/components/ui';
 
 function PortraitDiscipline({ portrait, classes, classeId, depuis, onFiltrer, onVoirAlertes }) {
   const total = portrait.parCategorie.reduce((somme, ligne) => somme + ligne.nombre, 0);
@@ -59,32 +60,44 @@ function PortraitDiscipline({ portrait, classes, classeId, depuis, onFiltrer, on
             Aucune observation sur la période retenue ({total} au total).
           </p>
         ) : (
-          <table className="tableau-presences">
-            <thead>
-              <tr>
-                <th>Classe</th>
-                <th>Positifs</th>
-                <th>À surveiller</th>
-                <th>À modifier</th>
-                <th>Graves</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {portrait.parClasse.map((ligne) => (
-                <tr key={ligne.classeId}>
-                  <td>{ligne.classeNom}</td>
-                  <td className="soi-cellule-positif">{ligne.positifs}</td>
-                  <td className="soi-cellule-a_surveiller">{ligne.aSurveiller}</td>
-                  <td className="soi-cellule-a_modifier">{ligne.aModifier}</td>
-                  <td className="soi-cellule-grave">{ligne.graves}</td>
-                  <td>
-                    <strong>{ligne.total}</strong>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            caption="Observations par classe"
+            rowKey="classeId"
+            rows={portrait.parClasse}
+            columns={[
+              { key: 'classeNom', header: 'Classe', primary: true },
+              {
+                key: 'positif',
+                header: 'Positifs',
+                align: 'right',
+                render: (l) => <span className="soi-cellule-positif">{l.positifs}</span>,
+              },
+              {
+                key: 'a_surveiller',
+                header: 'À surveiller',
+                align: 'right',
+                render: (l) => <span className="soi-cellule-a_surveiller">{l.aSurveiller}</span>,
+              },
+              {
+                key: 'a_modifier',
+                header: 'À modifier',
+                align: 'right',
+                render: (l) => <span className="soi-cellule-a_modifier">{l.aModifier}</span>,
+              },
+              {
+                key: 'grave',
+                header: 'Graves',
+                align: 'right',
+                render: (l) => <span className="soi-cellule-grave">{l.graves}</span>,
+              },
+              {
+                key: 'total',
+                header: 'Total',
+                align: 'right',
+                render: (l) => <strong>{l.total}</strong>,
+              },
+            ]}
+          />
         )}
       </div>
 
@@ -95,32 +108,39 @@ function PortraitDiscipline({ portrait, classes, classeId, depuis, onFiltrer, on
             Aucun élève ne cumule de faits à modifier ou graves sur la période.
           </p>
         ) : (
-          <table className="tableau-presences">
-            <thead>
-              <tr>
-                <th>Élève</th>
-                <th>Classe</th>
-                <th>À modifier</th>
-                <th>Graves</th>
-                <th>Positifs</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {portrait.elevesAsuivre.map((ligne) => (
-                <tr key={ligne.eleveId}>
-                  <td>{ligne.eleveNom}</td>
-                  <td>{ligne.classeNom || '—'}</td>
-                  <td className="soi-cellule-a_modifier">{ligne.aModifier}</td>
-                  <td className="soi-cellule-grave">{ligne.graves}</td>
-                  <td className="soi-cellule-positif">{ligne.positifs}</td>
-                  <td>
-                    <strong>{ligne.total}</strong>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            caption="Élèves à suivre"
+            rowKey="eleveId"
+            rows={portrait.elevesAsuivre}
+            columns={[
+              { key: 'eleveNom', header: 'Élève', primary: true },
+              { key: 'classe', header: 'Classe', render: (l) => l.classeNom || '—' },
+              {
+                key: 'a_modifier',
+                header: 'À modifier',
+                align: 'right',
+                render: (l) => <span className="soi-cellule-a_modifier">{l.aModifier}</span>,
+              },
+              {
+                key: 'grave',
+                header: 'Graves',
+                align: 'right',
+                render: (l) => <span className="soi-cellule-grave">{l.graves}</span>,
+              },
+              {
+                key: 'positif',
+                header: 'Positifs',
+                align: 'right',
+                render: (l) => <span className="soi-cellule-positif">{l.positifs}</span>,
+              },
+              {
+                key: 'total',
+                header: 'Total',
+                align: 'right',
+                render: (l) => <strong>{l.total}</strong>,
+              },
+            ]}
+          />
         )}
       </div>
     </section>

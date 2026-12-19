@@ -3,8 +3,8 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi, mapPresence } from '../../../shared/api/eduramApi';
 import { calculerTauxPresence, compterParStatut } from '../../../shared/utils/presences';
 import TableauPresences from '../components/TableauPresences';
-import './Presences.css';
 import { Alert, PageSkeleton } from '../../../shared/components/ui';
+import './Presences.css';
 
 function Presences() {
   const { utilisateur } = useAuth();

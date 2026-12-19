@@ -6,8 +6,8 @@ import {
   libelleOperateur,
 } from '../../../shared/rbac';
 import { imprimerRecu } from '../imprimerRecu';
-import './TableauPaiements.css';
 import { Alert } from '../../../shared/components/ui';
+import './TableauPaiements.css';
 
 function TableauPaiements({ lignes, colonneEleve = false }) {
   const [erreur, setErreur] = useState('');

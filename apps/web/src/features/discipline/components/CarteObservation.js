@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { libelleCategorieSoi } from '../../../shared/rbac';
+import { formaterDate } from '../../../shared/utils/dates';
 
 function CarteObservation({ observation, avecEleve = true, action = null }) {
   return (
@@ -11,7 +12,7 @@ function CarteObservation({ observation, avecEleve = true, action = null }) {
           </span>
           <h3 className="soi-carte-titre">{observation.descripteur}</h3>
         </div>
-        <span className="soi-carte-date">{String(observation.dateObservation).slice(0, 10)}</span>
+        <span className="soi-carte-date">{formaterDate(observation.dateObservation, 'long')}</span>
       </div>
 
       <p className="soi-carte-meta">

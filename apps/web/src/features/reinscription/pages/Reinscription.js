@@ -5,8 +5,8 @@ import { PERMISSIONS, STATUTS_REINSCRIPTION } from '../../../shared/rbac';
 import CarteDemande from '../components/CarteDemande';
 import FormulaireConfirmation from '../components/FormulaireConfirmation';
 import GestionCampagnes from '../components/GestionCampagnes';
-import './Reinscription.css';
 import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
+import './Reinscription.css';
 
 const FILTRES = [
   { valeur: '', libelle: 'Toutes' },

@@ -149,6 +149,18 @@ describe('DataTable', () => {
     expect(screen.getByRole('cell', { name: '14 / 20' })).toHaveClass('ui-table-align-right');
   });
 
+  test('prépare l’affichage en cartes sur mobile (intitulés et titre)', () => {
+    render(
+      <DataTable
+        columns={[{ key: 'nom', header: 'Nom', primary: true }, ...colonnes.slice(1)]}
+        rows={[{ id: 1, nom: 'Amani', points: 14 }]}
+        rowKey="id"
+      />
+    );
+    expect(screen.getByRole('cell', { name: 'Amani' })).toHaveClass('ui-table-cellule-principale');
+    expect(screen.getByRole('cell', { name: '14 / 20' })).toHaveAttribute('data-label', 'Points');
+  });
+
   test('affiche l’état vide quand il n’y a aucune ligne', () => {
     render(
       <DataTable

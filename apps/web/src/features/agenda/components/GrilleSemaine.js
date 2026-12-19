@@ -1,11 +1,7 @@
 import PropTypes from 'prop-types';
+import { formaterDate } from '../../../shared/utils/dates';
 
-const formatJour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
-
-function dateLisible(iso) {
-  const date = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? iso : formatJour.format(date);
-}
+const dateLisible = (iso) => formaterDate(iso, 'jourMois', iso);
 
 function capitaliser(texte) {
   return texte ? texte.charAt(0).toUpperCase() + texte.slice(1) : '';

@@ -3,9 +3,16 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi, mapBulletin } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import TableauBulletin from '../components/TableauBulletin';
-import LigneBulletinClasse from '../components/LigneBulletinClasse';
+import {
+  Alert,
+  Badge,
+  Button,
+  DataTable,
+  LoadingState,
+  useToast,
+} from '../../../shared/components/ui';
+import { formaterNombre } from '../../../shared/utils/dates';
 import './Bulletins.css';
-import { Alert, LoadingState, useToast } from '../../../shared/components/ui';
 
 function nomComplet(eleve) {
   return [eleve.Prenom, eleve.Postnom, eleve.Nom].filter(Boolean).join(' ');
@@ -252,31 +259,75 @@ function Bulletins() {
               Aucun bulletin archivé pour cette classe et cette période. Lancez la génération.
             </p>
           ) : (
-            <table className="tableau-notes bulletin-tableau-classe">
-              <thead>
-                <tr>
-                  <th>Élève</th>
-                  <th>Matricule</th>
-                  <th>Total</th>
-                  <th>%</th>
-                  <th>Place</th>
-                  <th>Mention</th>
-                  <th>Publication</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bulletins.map((bulletin) => (
-                  <LigneBulletinClasse
-                    key={bulletin.id}
-                    bulletin={bulletin}
-                    onBasculerPublication={basculerPublication}
-                    onTelecharger={telechargerAnnuel}
-                    occupe={occupe}
-                  />
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              caption="Bulletins de la classe"
+              rowKey="id"
+              rows={bulletins}
+              columns={[
+                { key: 'eleveNom', header: 'Élève', primary: true },
+                { key: 'matricule', header: 'Matricule', render: (b) => b.matricule || '—' },
+                {
+                  key: 'total',
+                  header: 'Total',
+                  align: 'right',
+                  nowrap: true,
+                  render: (b) =>
+                    b.total == null
+                      ? '—'
+                      : `${formaterNombre(b.total)} / ${formaterNombre(b.maxima, 0)}`,
+                },
+                {
+                  key: 'pourcentage',
+                  header: '%',
+                  align: 'right',
+                  nowrap: true,
+                  render: (b) =>
+                    b.pourcentage == null ? '—' : `${formaterNombre(b.pourcentage, 1)} %`,
+                },
+                {
+                  key: 'place',
+                  header: 'Place',
+                  align: 'right',
+                  nowrap: true,
+                  render: (b) => (b.place ? `${b.place} / ${b.effectif}` : '—'),
+                },
+                { key: 'mention', header: 'Mention', render: (b) => b.mention || '—' },
+                {
+                  key: 'publication',
+                  header: 'Publication',
+                  render: (b) => (
+                    <Badge tone={b.publie ? 'success' : 'warning'}>
+                      {b.publie ? 'Publié' : 'Non publié'}
+                    </Badge>
+                  ),
+                },
+                {
+                  key: 'actions',
+                  header: <span className="ui-visuellement-cache">Actions</span>,
+                  align: 'right',
+                  render: (b) => (
+                    <span className="bulletin-actions-cellule">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => basculerPublication(b)}
+                        disabled={occupe}
+                      >
+                        {b.publie ? 'Retirer' : 'Publier'}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => telechargerAnnuel(b.eleveId)}
+                        disabled={occupe}
+                      >
+                        Imprimer
+                      </Button>
+                    </span>
+                  ),
+                },
+              ]}
+            />
           )}
         </section>
       ) : detail ? (

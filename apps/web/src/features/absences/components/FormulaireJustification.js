@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { CATEGORIES_JUSTIFICATION } from '../../../shared/rbac';
+import { dateDuJourIso, versValeurChampDate } from '../../../shared/utils/dates';
 
-const aujourdhui = () => new Date().toISOString().slice(0, 10);
 
 // Deux usages : justifier une absence déjà constatée (`absence` fournie, l'élève
 // et la date sont alors imposés) ou annoncer une absence à venir.
@@ -13,7 +13,7 @@ function FormulaireJustification({
   onAnnuler,
   enCours = false,
 }) {
-  const dateAbsence = absence ? String(absence.datePresence).slice(0, 10) : aujourdhui();
+  const dateAbsence = absence ? versValeurChampDate(absence.datePresence) : dateDuJourIso();
 
   const [eleveId, setEleveId] = useState(
     absence ? String(absence.eleveId) : String(enfants[0]?.id || '')

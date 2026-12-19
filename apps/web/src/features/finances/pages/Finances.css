@@ -1,51 +1,76 @@
-.finances-page .carte-facture + .carte-facture {
-  margin-top: 12px;
-}
-
-.etat-filtres {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 20px 0 28px;
-  padding: 16px;
+.etat-filtres-panneau {
+  margin: 0 0 24px;
   background: rgba(255, 255, 255, 0.75);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
 
-.etat-filtres input,
-.etat-filtres select {
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  font-family: var(--font-body);
-  min-width: 120px;
+.etat-filtres-panneau summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
 }
 
-.etat-table {
-  width: 100%;
+.etat-filtres-panneau summary::-webkit-details-marker {
+  display: none;
 }
 
-.etat-badge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: capitalize;
+.etat-filtres-panneau summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform var(--transition);
 }
 
-.etat-badge-solde {
-  background: #e7f6ec;
-  color: #1b6b3a;
+.etat-filtres-panneau[open] summary::after {
+  transform: rotate(-135deg) translateY(-2px);
 }
 
-.etat-badge-partiel {
-  background: #fff6e0;
-  color: #8a5a00;
+.etat-filtres-panneau summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-md);
 }
 
-.etat-badge-impaye {
-  background: #fdecea;
-  color: #8a1c1c;
+.etat-filtres-compteur {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+}
+
+.etat-filtres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 4px 18px 18px;
+}
+
+.etat-filtres-actions {
+  grid-column: span 2;
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .etat-filtres-actions {
+    grid-column: 1 / -1;
+  }
+
+  .etat-filtres-actions .btn {
+    flex: 1;
+  }
 }
