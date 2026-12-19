@@ -39,3 +39,8 @@
 .carte-message-action {
   margin-top: 10px;
 }
+
+.carte-message-nouveau {
+  margin-left: 8px;
+  vertical-align: middle;
+}

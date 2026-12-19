@@ -4,7 +4,7 @@ import { eduramApi, mapRessource } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import CarteRessource from '../components/CarteRessource';
 import FormulaireRessource from '../components/FormulaireRessource';
-import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
+import { Alert, ConfirmDialog, PageSkeleton, useToast } from '../../../shared/components/ui';
 import './Ressources.css';
 
 const SANS_COURS = 'Ressources générales';
@@ -29,6 +29,8 @@ function Ressources() {
   const [ressources, setRessources] = useState([]);
   const [dossiers, setDossiers] = useState([]);
   const [classes, setClasses] = useState([]);
+  const [aSupprimer, setASupprimer] = useState(null);
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   const [cours, setCours] = useState([]);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
@@ -87,14 +89,18 @@ function Ressources() {
     }
   };
 
-  const supprimer = async (id) => {
+  const supprimer = async () => {
+    const ressource = aSupprimer;
+    setSuppressionEnCours(true);
     try {
-      await eduramApi.ressources.supprimer(id);
+      await eduramApi.ressources.supprimer(ressource.id);
       await rechargerRessources();
-      setErreur('');
-      toast.success('Ressource supprimée.');
+      toast.success(`« ${ressource.titre} » a été supprimée.`);
     } catch (err) {
-      setErreur(err.message);
+      toast.error(err.message, { title: 'Suppression impossible' });
+    } finally {
+      setSuppressionEnCours(false);
+      setASupprimer(null);
     }
   };
 
@@ -149,13 +155,24 @@ function Ressources() {
                   classes={classes}
                   peutGerer={peutEcrire}
                   onPartager={partager}
-                  onSupprimer={supprimer}
+                  onSupprimer={setASupprimer}
                 />
               ))}
             </div>
           </section>
         ))
       )}
+
+      <ConfirmDialog
+        open={Boolean(aSupprimer)}
+        tone="danger"
+        title={aSupprimer ? `Supprimer « ${aSupprimer.titre} » ?` : ''}
+        description="La ressource disparaîtra pour toutes les classes avec lesquelles elle est partagée. Cette action est définitive."
+        confirmLabel="Supprimer"
+        loading={suppressionEnCours}
+        onConfirm={supprimer}
+        onCancel={() => setASupprimer(null)}
+      />
     </div>
   );
 }

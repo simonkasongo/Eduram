@@ -134,6 +134,9 @@ function Finances() {
     return [...parDevise.entries()];
   }, [etats]);
 
+  // Un élève facturé dans deux devises occupe deux lignes.
+  const nombreEleves = useMemo(() => new Set(etats.map((e) => e.EleveId)).size, [etats]);
+
   const resumeTotaux = totaux
     .map(
       ([devise, t]) =>
@@ -164,7 +167,7 @@ function Finances() {
         subtitle={
           chargement
             ? 'Situation des frais scolaires par élève.'
-            : [`${etats.length} élève${etats.length > 1 ? 's' : ''}`, resumeTotaux]
+            : [`${nombreEleves} élève${nombreEleves > 1 ? 's' : ''}`, resumeTotaux]
                 .filter(Boolean)
                 .join(' · ')
         }
@@ -312,7 +315,7 @@ function Finances() {
       ) : (
         <DataTable
           caption="États de compte"
-          rowKey="EleveId"
+          rowKey={(e) => `${e.EleveId}-${e.Devise}`}
           rows={etats}
           columns={[
             {

@@ -31,6 +31,9 @@ function Communication() {
   const [chargement, setChargement] = useState(true);
   // null : fermé ; {} : nouveau message ; { destinataireId, objet… } : réponse.
   const [redaction, setRedaction] = useState(null);
+  // Messages reçus non lus à l'arrivée sur la page : signalés « Nouveau » le
+  // temps de la visite, et marqués lus côté serveur puisqu'ils sont affichés.
+  const [nouveauxMessages, setNouveauxMessages] = useState(() => new Set());
   const [version, setVersion] = useState(0);
   const toast = useToast();
   const peutEcrire = roleAPermission(utilisateur.role, PERMISSIONS.COMMUNICATION_WRITE);
@@ -45,8 +48,16 @@ function Communication() {
       .then(([a, m, n]) => {
         if (annule) return;
         setAnnonces(a.map(mapAnnonce));
-        setMessages(m.map(mapMessage));
+        const listeMessages = m.map(mapMessage);
+        setMessages(listeMessages);
         setNotifications(n.map(mapNotification));
+        const nonLus = listeMessages
+          .filter((msg) => msg.destinataireId === utilisateur.id && !msg.lu)
+          .map((msg) => msg.id);
+        if (nonLus.length) {
+          setNouveauxMessages((precedents) => new Set([...precedents, ...nonLus]));
+          eduramApi.communication.marquerMessagesLus(nonLus).catch(() => {});
+        }
       })
       .catch((err) => {
         if (!annule) setErreur(err.message);
@@ -57,7 +68,21 @@ function Communication() {
     return () => {
       annule = true;
     };
-  }, [version]);
+  }, [version, utilisateur.id]);
+
+  const marquerNotifications = async (ids) => {
+    const cibles = new Set(ids || notifications.filter((n) => !n.lu).map((n) => n.id));
+    if (cibles.size === 0) return;
+    const appliquer = (lu) =>
+      setNotifications((liste) => liste.map((n) => (cibles.has(n.id) ? { ...n, lu } : n)));
+    appliquer(true);
+    try {
+      await eduramApi.communication.marquerNotificationsLues(ids);
+    } catch (err) {
+      appliquer(false);
+      toast.error(err.message);
+    }
+  };
 
   const terminerEnvoi = ({ destinataire }) => {
     setRedaction(null);
@@ -81,9 +106,12 @@ function Communication() {
         title="Annonces & messages"
         subtitle={(() => {
           const n = compterNonLues(notifications);
-          return n === 0
-            ? 'Aucune notification non lue.'
-            : `${n} notification${n > 1 ? 's' : ''} non lue${n > 1 ? 's' : ''}.`;
+          const m = nouveauxMessages.size;
+          const parties = [
+            m > 0 && `${m} nouveau${m > 1 ? 'x' : ''} message${m > 1 ? 's' : ''}`,
+            n > 0 && `${n} notification${n > 1 ? 's' : ''} non lue${n > 1 ? 's' : ''}`,
+          ].filter(Boolean);
+          return parties.length ? `${parties.join(' · ')}.` : 'Vous êtes à jour.';
         })()}
         actions={peutEcrire && <Button onClick={() => setRedaction({})}>Nouveau message</Button>}
       />
@@ -133,6 +161,7 @@ function Communication() {
               objet={message.objet}
               contenu={message.contenu}
               dateEnvoi={String(message.dateEnvoi || new Date().toISOString())}
+              nouveau={nouveauxMessages.has(message.id)}
               libelleExpediteur={
                 message.expediteurId === utilisateur.id ? 'Vous' : message.expediteurNom || 'Expéditeur'
               }
@@ -165,7 +194,14 @@ function Communication() {
       </section>
 
       <section className="app-section">
-        <h2 className="app-section-title">Notifications</h2>
+        <div className="communication-section-entete">
+          <h2 className="app-section-title">Notifications</h2>
+          {compterNonLues(notifications) > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => marquerNotifications()}>
+              Tout marquer comme lu
+            </Button>
+          )}
+        </div>
         {notifications.length === 0 ? (
           <p className="app-empty">Aucune notification.</p>
         ) : (
@@ -177,7 +213,7 @@ function Communication() {
                 id: String(notification.id),
                 dateCreation: String(notification.dateCreation || ''),
               }}
-              onMarquerLu={() => {}}
+              onMarquerLu={(id) => marquerNotifications([Number(id)])}
             />
           ))
         )}

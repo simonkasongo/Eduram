@@ -62,6 +62,61 @@ router.get('/messages', exigerPermissions(PERMISSIONS.COMMUNICATION_READ), async
   }
 });
 
+function idsValides(liste) {
+  if (!Array.isArray(liste)) return null;
+  const ids = [...new Set(liste.map(Number))];
+  if (ids.length === 0 || ids.length > 500 || ids.some((id) => !Number.isInteger(id) || id <= 0)) {
+    return null;
+  }
+  return ids;
+}
+
+/** Marque des notifications comme lues ; sans `ids`, toutes celles de l'utilisateur. */
+router.post(
+  '/notifications/lues',
+  exigerPermissions(PERMISSIONS.COMMUNICATION_READ),
+  async (req, res, next) => {
+    try {
+      const params = [req.utilisateur.id];
+      let filtre = '';
+      if (req.body?.ids !== undefined) {
+        const ids = idsValides(req.body.ids);
+        if (!ids) return res.status(400).json({ message: 'Liste de notifications invalide.' });
+        filtre = ` AND Id IN (${ids.map(() => '?').join(',')})`;
+        params.push(...ids);
+      }
+      // Seules les notifications de l'utilisateur sont touchées, quels que soient les ids.
+      await query(
+        `UPDATE dbo.Notification SET Lu = 1 WHERE UtilisateurId = ? AND Lu = 0${filtre}`,
+        params
+      );
+      return res.status(204).end();
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/** Marque comme lus des messages reçus directement par l'utilisateur. */
+router.post(
+  '/messages/lus',
+  exigerPermissions(PERMISSIONS.COMMUNICATION_READ),
+  async (req, res, next) => {
+    try {
+      const ids = idsValides(req.body?.ids);
+      if (!ids) return res.status(400).json({ message: 'Liste de messages invalide.' });
+      await query(
+        `UPDATE dbo.Message SET Lu = 1
+         WHERE DestinataireId = ? AND Lu = 0 AND Id IN (${ids.map(() => '?').join(',')})`,
+        [req.utilisateur.id, ...ids]
+      );
+      return res.status(204).end();
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
 /** Personnes auxquelles l'utilisateur peut écrire. */
 router.get(
   '/destinataires',

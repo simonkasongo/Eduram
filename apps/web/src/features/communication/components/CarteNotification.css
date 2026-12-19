@@ -45,3 +45,14 @@
 .carte-notification-bouton:hover {
   text-decoration: underline;
 }
+
+.carte-notification-lien {
+  color: inherit;
+  text-decoration: none;
+}
+
+.carte-notification-lien:hover,
+.carte-notification-lien:focus-visible {
+  color: var(--color-primary-mid);
+  text-decoration: underline;
+}

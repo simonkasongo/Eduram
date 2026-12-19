@@ -3,3 +3,10 @@
   padding-top: 0;
   border-top: none;
 }
+
+.communication-section-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}

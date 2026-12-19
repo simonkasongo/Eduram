@@ -149,6 +149,35 @@ export async function retirerAttribution(etablissementId, attributionId) {
     err.status = 404;
     throw err;
   }
+
+  // Cotes, devoirs, présences et ressources font partie de l'historique de
+  // l'élève : un cours déjà utilisé ne peut pas disparaître avec eux.
+  const usage = await query(
+    `SELECT
+       (SELECT COUNT(*) FROM dbo.Evaluation WHERE AttributionCoursId = ?) AS Cotes,
+       (SELECT COUNT(*) FROM dbo.Devoir WHERE AttributionCoursId = ?) AS Devoirs,
+       (SELECT COUNT(*) FROM dbo.Presence WHERE AttributionCoursId = ?) AS Presences,
+       (SELECT COUNT(*) FROM dbo.Ressource WHERE AttributionCoursId = ?) AS Ressources`,
+    [attributionId, attributionId, attributionId, attributionId]
+  );
+  const { Cotes, Devoirs, Presences, Ressources } = usage.recordset[0];
+  const elements = [
+    Number(Cotes) && `${Cotes} cote${Cotes > 1 ? 's' : ''}`,
+    Number(Devoirs) && `${Devoirs} devoir${Devoirs > 1 ? 's' : ''}`,
+    Number(Presences) && `${Presences} présence${Presences > 1 ? 's' : ''}`,
+    Number(Ressources) && `${Ressources} ressource${Ressources > 1 ? 's' : ''}`,
+  ].filter(Boolean);
+  if (elements.length) {
+    const err = new Error(
+      `Ce cours ne peut pas être retiré : il compte déjà ${elements.join(', ')}. ` +
+        'Ces données font partie du dossier des élèves.'
+    );
+    err.status = 409;
+    throw err;
+  }
+
+  // Les créneaux d'emploi du temps n'ont pas de sens sans le cours.
+  await query(`DELETE FROM dbo.EmploiDuTemps WHERE AttributionCoursId = ?`, [attributionId]);
   await query(`DELETE FROM dbo.AttributionCours WHERE Id = ?`, [attributionId]);
   return { succes: true };
 }

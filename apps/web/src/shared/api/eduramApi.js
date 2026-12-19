@@ -149,6 +149,14 @@ export const eduramApi = {
     messages: () => apiFetch('/communication/messages'),
     /** Personnes auxquelles l'utilisateur peut écrire. */
     destinataires: () => apiFetch('/communication/destinataires'),
+    /** Sans `ids`, marque toutes les notifications de l'utilisateur comme lues. */
+    marquerNotificationsLues: (ids) =>
+      apiFetch('/communication/notifications/lues', {
+        method: 'POST',
+        body: JSON.stringify(ids ? { ids } : {}),
+      }),
+    marquerMessagesLus: (ids) =>
+      apiFetch('/communication/messages/lus', { method: 'POST', body: JSON.stringify({ ids }) }),
     envoyerMessage: (payload) =>
       apiFetch('/communication/messages', {
         method: 'POST',

@@ -74,7 +74,7 @@ function CarteRessource({ ressource, classes, peutGerer, onPartager, onSupprimer
           <button
             type="button"
             className="btn btn-secondary ressource-bouton-discret ressource-bouton-danger"
-            onClick={() => onSupprimer(ressource.id)}
+            onClick={() => onSupprimer(ressource)}
           >
             Supprimer
           </button>

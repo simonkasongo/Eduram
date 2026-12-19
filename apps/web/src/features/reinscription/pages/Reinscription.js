@@ -5,7 +5,7 @@ import { PERMISSIONS, STATUTS_REINSCRIPTION } from '../../../shared/rbac';
 import CarteDemande from '../components/CarteDemande';
 import FormulaireConfirmation from '../components/FormulaireConfirmation';
 import GestionCampagnes from '../components/GestionCampagnes';
-import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
+import { Alert, ConfirmDialog, PageSkeleton, useToast } from '../../../shared/components/ui';
 import './Reinscription.css';
 
 const FILTRES = [
@@ -27,6 +27,8 @@ function Reinscription() {
   const [filtre, setFiltre] = useState(peutGerer ? STATUTS_REINSCRIPTION.CONFIRMEE : '');
   const [classesAffectation, setClassesAffectation] = useState({});
   const [commentaires, setCommentaires] = useState({});
+  const [aRefuser, setARefuser] = useState(null);
+  const [refusEnCours, setRefusEnCours] = useState(false);
   const [erreur, setErreur] = useState('');
   const toast = useToast();
   const [chargement, setChargement] = useState(true);
@@ -230,7 +232,7 @@ function Reinscription() {
                         <button
                           type="button"
                           className="btn btn-secondary"
-                          onClick={() => traiter(demande.id, STATUTS_REINSCRIPTION.REFUSEE)}
+                          onClick={() => setARefuser(demande)}
                         >
                           Refuser
                         </button>
@@ -243,6 +245,25 @@ function Reinscription() {
           </div>
         )}
       </section>
+
+      <ConfirmDialog
+        open={Boolean(aRefuser)}
+        tone="danger"
+        title={aRefuser ? `Refuser la réinscription de ${aRefuser.eleveNom} ?` : ''}
+        description="Le tuteur sera prévenu du refus. La demande ne pourra plus être validée ensuite."
+        confirmLabel="Refuser la demande"
+        loading={refusEnCours}
+        onConfirm={async () => {
+          setRefusEnCours(true);
+          try {
+            await traiter(aRefuser.id, STATUTS_REINSCRIPTION.REFUSEE);
+          } finally {
+            setRefusEnCours(false);
+            setARefuser(null);
+          }
+        }}
+        onCancel={() => setARefuser(null)}
+      />
     </div>
   );
 }

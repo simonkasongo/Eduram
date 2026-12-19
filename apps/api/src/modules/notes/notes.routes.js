@@ -3,6 +3,7 @@ import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions, exigerRoles } from '../../middleware/auth.js';
 import { PERMISSIONS, ROLES, ROLES_SAISIE_NOTES } from '@eduram/shared';
 import { contexteSaisie, ErreurSaisie, insererNote, preparerNotes } from './saisieNotes.js';
+import { classesAutorisees } from '../presences/saisiePresences.js';
 
 const router = Router();
 router.use(authentifier);
@@ -91,6 +92,21 @@ router.get(
            WHERE u.Id IN (${placeholders})
            ORDER BY u.Nom, u.Prenom`,
           elevesVis
+        );
+      } else if (req.utilisateur.role === ROLES.ENSEIGNANT) {
+        // Seulement les élèves des classes où l'enseignant est titulaire ou donne cours.
+        const classes = await classesAutorisees(req.utilisateur);
+        if (classes.length === 0) return res.json([]);
+        result = await query(
+          `SELECT u.Id, u.Nom, u.Postnom, u.Prenom, pe.Matricule, pe.OptionScolaire,
+                  c.Nom AS ClasseNom, c.Niveau
+           FROM dbo.Utilisateur u
+           JOIN dbo.ProfilEleve pe ON pe.UtilisateurId = u.Id
+           JOIN dbo.Classe c ON c.Id = pe.ClasseActuelleId
+           WHERE u.EtablissementId = ? AND u.Role = N'eleve'
+             AND pe.ClasseActuelleId IN (${classes.map(() => '?').join(',')})
+           ORDER BY c.Niveau, c.Nom, u.Nom, u.Prenom`,
+          [req.utilisateur.etablissementId, ...classes.map((c) => c.Id)]
         );
       } else {
         result = await query(

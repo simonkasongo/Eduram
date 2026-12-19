@@ -57,7 +57,7 @@ test('enseignant est refusé sur les finances (403)', async () => {
 });
 
 test('économe accède aux factures (200)', async () => {
-  const { body } = await login(server, 'econome.malula@eduram.cd');
+  const { body } = await login(server, 'econome.boboto@eduram.cd');
   const finances = await getAvecToken(server, '/api/finances/factures', body.token);
   assert.equal(finances.status, 200);
 });
@@ -98,7 +98,8 @@ async function postAvecToken(app, chemin, token, corps) {
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(corps),
   });
-  return { status: res.status, body: await res.json() };
+  const texte = await res.text();
+  return { status: res.status, body: texte ? JSON.parse(texte) : null };
 }
 
 test('enseignant : saisie d’une évaluation de classe, contrôlée avant écriture', async () => {
@@ -297,4 +298,82 @@ test('devoir publié : élèves et parents de la classe sont notifiés', async (
   );
   assert.ok(recue);
   assert.equal(recue.LienAction, '/devoirs');
+});
+
+test('le destinataire marque ses notifications lues, pas celles des autres', async () => {
+  const parent = await login(server, 'parent.boboto@eduram.cd');
+  const eleve = await login(server, 'eleve.boboto@eduram.cd');
+  const avant = await getAvecToken(server, '/api/communication/notifications', parent.body.token);
+  const nonLue = avant.body.find((n) => !n.Lu);
+  assert.ok(nonLue, 'le parent de démo a une notification non lue');
+
+  // Un autre utilisateur ne peut pas la marquer : rien ne change.
+  const intrus = await postAvecToken(server, '/api/communication/notifications/lues', eleve.body.token, {
+    ids: [nonLue.Id],
+  });
+  assert.equal(intrus.status, 204);
+  let liste = await getAvecToken(server, '/api/communication/notifications', parent.body.token);
+  assert.equal(Boolean(liste.body.find((n) => n.Id === nonLue.Id).Lu), false);
+
+  const ok = await postAvecToken(server, '/api/communication/notifications/lues', parent.body.token, {
+    ids: [nonLue.Id],
+  });
+  assert.equal(ok.status, 204);
+  liste = await getAvecToken(server, '/api/communication/notifications', parent.body.token);
+  assert.equal(Boolean(liste.body.find((n) => n.Id === nonLue.Id).Lu), true);
+
+  const invalide = await postAvecToken(server, '/api/communication/notifications/lues', parent.body.token, {
+    ids: ['abc'],
+  });
+  assert.equal(invalide.status, 400);
+});
+
+test('seul le destinataire d’un message peut le marquer lu', async () => {
+  const parent = await login(server, 'parent.boboto@eduram.cd');
+  const prof = await login(server, 'prof1.boboto@eduram.cd');
+  const destinataires = await getAvecToken(server, '/api/communication/destinataires', parent.body.token);
+  const cible = destinataires.body.find((d) => d.id === prof.body.utilisateur.id);
+  assert.ok(cible, 'le parent de démo peut écrire à prof1');
+  const envoi = await postAvecToken(server, '/api/communication/messages', parent.body.token, {
+    destinataireId: cible.id,
+    objet: `Lecture ${Date.now()}`,
+    contenu: 'Test de lecture.',
+  });
+  assert.equal(envoi.status, 201);
+  const id = envoi.body.Id;
+
+  // L'expéditeur ne peut pas marquer son propre envoi comme lu.
+  await postAvecToken(server, '/api/communication/messages/lus', parent.body.token, { ids: [id] });
+  let msgs = await getAvecToken(server, '/api/communication/messages', parent.body.token);
+  assert.equal(Boolean(msgs.body.find((m) => m.Id === id).Lu), false);
+
+  const lu = await postAvecToken(server, '/api/communication/messages/lus', prof.body.token, {
+    ids: [id],
+  });
+  assert.equal(lu.status, 204);
+  msgs = await getAvecToken(server, '/api/communication/messages', prof.body.token);
+  assert.equal(Boolean(msgs.body.find((m) => m.Id === id).Lu), true);
+});
+
+test('la liste d’élèves d’un enseignant se limite à ses classes', async () => {
+  const prof = await login(server, 'prof1.boboto@eduram.cd');
+  const directeur = await login(server, 'directeur.boboto@eduram.cd');
+  const pourProf = await getAvecToken(server, '/api/notes/eleves', prof.body.token);
+  const pourDirection = await getAvecToken(server, '/api/notes/eleves', directeur.body.token);
+  const appel = await getAvecToken(server, '/api/presences/saisie', prof.body.token);
+  assert.equal(pourProf.status, 200);
+  assert.ok(pourProf.body.length > 0);
+  assert.ok(pourProf.body.length < pourDirection.body.length);
+  const classesProf = new Set(appel.body.classes.map((c) => c.nom ?? c.Nom));
+  assert.ok(pourProf.body.every((e) => classesProf.has(e.ClasseNom)));
+});
+
+test('l’état de compte donne une ligne par élève et par devise', async () => {
+  const econome = await login(server, 'econome.boboto@eduram.cd');
+  const etats = await getAvecToken(server, '/api/finances/etat-comptes', econome.body.token);
+  assert.equal(etats.status, 200);
+  const cles = etats.body.map((e) => `${e.EleveId}-${e.Devise}`);
+  assert.equal(new Set(cles).size, cles.length);
+  assert.ok(etats.body.every((e) => ['USD', 'CDF'].includes(e.Devise)));
+  assert.ok(etats.body.every((e) => !('NombreDevises' in e)));
 });

@@ -89,6 +89,7 @@ export {
   composerMessage,
   retirerAccents,
   nombreSegmentsSms,
+  versAlphabetSms,
 } from './notifications.js';
 
 export {

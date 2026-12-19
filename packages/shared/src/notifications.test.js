@@ -7,6 +7,7 @@ import {
   GABARITS,
   CANAUX,
   LONGUEUR_MAX_SMS,
+  versAlphabetSms,
 } from './notifications.js';
 
 test('un SMS part sans accent pour ne pas doubler le coût d’envoi', () => {
@@ -63,7 +64,7 @@ test('le devoir publié nomme les enfants concernés pour les parents', () => {
   );
   assert.equal(
     pourEleve,
-    'Collège Boboto: nouveau devoir de Mathématiques a remettre le mercredi 24 décembre.'
+    'Collège Boboto : nouveau devoir de Mathématiques, à remettre le mercredi 24 décembre.'
   );
 
   const pourParent = composerMessage(
@@ -71,5 +72,42 @@ test('le devoir publié nomme les enfants concernés pour les parents', () => {
     { cours: 'Mathématiques', dateLimite: 'mercredi 24 décembre', eleve: 'Grâce et Paul', ecole: 'Collège Boboto' },
     CANAUX.WHATSAPP
   );
-  assert.match(pourParent, /pour Grâce et Paul a remettre/);
+  assert.match(pourParent, /pour Grâce et Paul, à remettre/);
+});
+
+// Alphabet GSM 03.38 de base, sans la table d'extension.
+const ALPHABET_GSM =
+  /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà]*$/;
+
+test('aucun SMS ne sort de l’alphabet GSM, quel que soit le gabarit', () => {
+  const contexte = {
+    eleve: 'Grâce Œlinga',
+    date: '12/09',
+    statut: 'acceptée',
+    cours: 'Mathématiques',
+    periode: '1re période',
+    dateLimite: 'mercredi 24 décembre',
+    categorie: 'Comportement',
+    protocole: 'Retards répétés',
+    occurrences: 3,
+    montant: '1 285 000 FC',
+    recu: 'EDU-2026-000001',
+    solde: '$250,00',
+    echeance: '30 juin',
+    dateFermeture: '15 août',
+    classe: '3e A',
+    identifiant: 'parent@eduram.cd',
+    motDePasse: 'Demo123!',
+    ecole: 'Collège Saint-Raphaël',
+  };
+  for (const gabarit of Object.values(GABARITS)) {
+    const sms = composerMessage(gabarit, contexte, CANAUX.SMS);
+    assert.ok(sms.length > 0, gabarit);
+    assert.match(sms, ALPHABET_GSM, `${gabarit} : ${sms}`);
+  }
+});
+
+test('versAlphabetSms remplace la ponctuation typographique', () => {
+  assert.equal(versAlphabetSms('l’école « Saint-Raphaël »'), 'l\'ecole "Saint-Raphael"');
+  assert.equal(versAlphabetSms('cœur\u00a0:'), 'coeur :');
 });

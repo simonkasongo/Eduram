@@ -5,12 +5,14 @@ import {
   libelleStatutJustification,
   STATUTS_JUSTIFICATION,
 } from '../../../shared/rbac';
+import { ConfirmDialog } from '../../../shared/components/ui';
 import { formaterDate } from '../../../shared/utils/dates';
 
 const jour = (valeur) => formaterDate(valeur);
 
 function CarteJustification({ justification, onTraiter = null, enCours = false }) {
   const [commentaire, setCommentaire] = useState('');
+  const [confirmationRefus, setConfirmationRefus] = useState(false);
 
   const enAttente = justification.statut === STATUTS_JUSTIFICATION.EN_ATTENTE;
   const traitable = Boolean(onTraiter) && enAttente;
@@ -93,11 +95,31 @@ function CarteJustification({ justification, onTraiter = null, enCours = false }
             type="button"
             className="btn btn-secondary"
             disabled={enCours}
-            onClick={() => traiter(STATUTS_JUSTIFICATION.REFUSEE)}
+            onClick={() => setConfirmationRefus(true)}
           >
             Refuser
           </button>
         </div>
+      )}
+
+      {traitable && (
+        <ConfirmDialog
+          open={confirmationRefus}
+          tone="danger"
+          title={`Refuser la justification de ${justification.eleveNom || 'cet élève'} ?`}
+          description={
+            commentaire.trim()
+              ? 'Le tuteur sera prévenu avec votre commentaire. L’absence restera non justifiée.'
+              : 'Le tuteur sera prévenu. Ajoutez un commentaire pour lui expliquer le refus. L’absence restera non justifiée.'
+          }
+          confirmLabel="Refuser"
+          loading={enCours}
+          onConfirm={() => {
+            setConfirmationRefus(false);
+            traiter(STATUTS_JUSTIFICATION.REFUSEE);
+          }}
+          onCancel={() => setConfirmationRefus(false)}
+        />
       )}
     </article>
   );

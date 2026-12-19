@@ -231,14 +231,13 @@ router.get(
       let sql = `
         SELECT u.Id AS EleveId, u.Nom, u.Postnom, u.Prenom, pe.Matricule, pe.OptionScolaire,
                c.Id AS ClasseId, c.Nom AS ClasseNom, c.Niveau,
-               SUM(f.MontantDu) AS MontantDu,
-               SUM(f.MontantPaye) AS MontantPaye,
-               SUM(f.Solde) AS Solde,
-               MAX(COALESCE(f.Devise, N'USD')) AS Devise,
-               COUNT(DISTINCT f.Devise) AS NombreDevises,
+               COALESCE(f.Devise, N'USD') AS Devise,
+               COALESCE(SUM(f.MontantDu), 0) AS MontantDu,
+               COALESCE(SUM(f.MontantPaye), 0) AS MontantPaye,
+               COALESCE(SUM(f.Solde), 0) AS Solde,
                CASE
-                 WHEN SUM(f.Solde) = 0 THEN N'solde'
-                 WHEN SUM(f.MontantPaye) = 0 THEN N'impaye'
+                 WHEN COALESCE(SUM(f.Solde), 0) = 0 THEN N'solde'
+                 WHEN COALESCE(SUM(f.MontantPaye), 0) = 0 THEN N'impaye'
                  ELSE N'partiel'
                END AS StatutCompte
         FROM dbo.Utilisateur u
@@ -283,14 +282,16 @@ router.get(
 
       sql += `
         GROUP BY u.Id, u.Nom, u.Postnom, u.Prenom, pe.Matricule, pe.OptionScolaire,
-                 c.Id, c.Nom, c.Niveau`;
+                 c.Id, c.Nom, c.Niveau, COALESCE(f.Devise, N'USD')`;
+      // Une ligne par élève et par devise : additionner des USD et des CDF
+      // n'aurait pas de sens, chaque devise a son propre solde et son statut.
 
       if (statut) {
         sql = `SELECT * FROM (${sql}) x WHERE x.StatutCompte = ?`;
         params.push(statut);
       }
 
-      sql += ` ORDER BY Nom, Prenom`;
+      sql += ` ORDER BY Nom, Prenom, Devise DESC`;
       const result = await query(sql, params);
       return res.json(result.recordset);
     } catch (err) {

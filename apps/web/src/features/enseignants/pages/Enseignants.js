@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { roleAPermission, PERMISSIONS } from '../../../shared/rbac';
-import { Alert, Button, DataTable, EmptyState, useToast } from '../../../shared/components/ui';
+import {
+  Alert,
+  Button,
+  ConfirmDialog,
+  DataTable,
+  EmptyState,
+  useToast,
+} from '../../../shared/components/ui';
 import { versValeurChampDate } from '../../../shared/utils/dates';
 import './Enseignants.css';
 
@@ -17,6 +24,8 @@ function Enseignants() {
   const toast = useToast();
   const [formEdit, setFormEdit] = useState(null);
   const [attrib, setAttrib] = useState({ coursId: '', classeId: '', volumeHoraireHebdo: 4 });
+  const [aRetirer, setARetirer] = useState(null);
+  const [retraitEnCours, setRetraitEnCours] = useState(false);
 
   const charger = async () => {
     try {
@@ -87,12 +96,18 @@ function Enseignants() {
     }
   };
 
-  const retirer = async (attributionId) => {
+  const retirer = async () => {
+    const attribution = aRetirer;
+    setRetraitEnCours(true);
     try {
-      await eduramApi.enseignants.retirerAttribution(attributionId);
+      await eduramApi.enseignants.retirerAttribution(attribution.Id);
       await charger();
+      toast.success(`${attribution.CoursNom} retiré pour ${attribution.ClasseNom}.`);
     } catch (err) {
-      setErreur(err.message);
+      toast.error(err.message, { title: 'Retrait impossible' });
+    } finally {
+      setRetraitEnCours(false);
+      setARetirer(null);
     }
   };
 
@@ -267,7 +282,7 @@ function Enseignants() {
                   header: <span className="ui-visuellement-cache">Actions</span>,
                   align: 'right',
                   render: (a) => (
-                    <Button variant="ghost" size="sm" onClick={() => retirer(a.Id)}>
+                    <Button variant="ghost" size="sm" onClick={() => setARetirer(a)}>
                       Retirer
                     </Button>
                   ),
@@ -330,6 +345,23 @@ function Enseignants() {
           </section>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(aRetirer)}
+        tone="danger"
+        title={
+          aRetirer
+            ? `Retirer ${aRetirer.CoursNom} en ${aRetirer.ClasseNom} à ${[selection?.Prenom, selection?.Nom]
+                .filter(Boolean)
+                .join(' ')} ?`
+            : ''
+        }
+        description="Un cours qui a déjà des cotes, des devoirs ou des présences ne peut pas être retiré : ces données font partie du dossier des élèves. Les créneaux d’emploi du temps de ce cours seront supprimés."
+        confirmLabel="Retirer le cours"
+        loading={retraitEnCours}
+        onConfirm={retirer}
+        onCancel={() => setARetirer(null)}
+      />
     </div>
   );
 }
