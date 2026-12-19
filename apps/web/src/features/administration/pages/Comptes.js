@@ -14,6 +14,7 @@ import {
   Button,
   DataTable,
   EmptyState,
+  LoadingState,
   PageHeader,
   Tabs,
   tabPanelProps,
@@ -139,7 +140,7 @@ function Comptes() {
         {onglet === 'liste' && (
           <section>
             {chargement ? (
-              <p className="app-etat">Chargement…</p>
+              <LoadingState label="Chargement des comptes…" variant="table" />
             ) : (
               <DataTable
                 caption="Comptes de l’établissement"

@@ -18,7 +18,7 @@ import GestionProtocoles from '../components/GestionProtocoles';
 import ListeAlertes from '../components/ListeAlertes';
 import PortraitDiscipline from '../components/PortraitDiscipline';
 import './Discipline.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
 
 const PORTRAIT_VIDE = {
   parCategorie: [],
@@ -50,7 +50,7 @@ function Discipline() {
   const [filtreDepuis, setFiltreDepuis] = useState('');
   const [alerteProtocoles, setAlerteProtocoles] = useState(null);
   const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const toast = useToast();
   const [chargement, setChargement] = useState(true);
 
   const onglets = useMemo(() => {
@@ -116,7 +116,6 @@ function Discipline() {
 
   const enregistrerObservation = async (payload) => {
     setErreur('');
-    setSucces('');
     setAlerteProtocoles(null);
     try {
       const reponse = await eduramApi.soi.creerObservation(payload);
@@ -125,11 +124,11 @@ function Discipline() {
       const declenchementsCrees = reponse.declenchements || [];
       if (declenchementsCrees.length > 0) {
         setAlerteProtocoles(declenchementsCrees);
-        setSucces(
+        toast.success(
           `Observation enregistrée. ${declenchementsCrees.length} protocole(s) se sont déclenchés.`
         );
       } else {
-        setSucces('Observation enregistrée.');
+        toast.success('Observation enregistrée.');
       }
       charger();
       return true;
@@ -141,11 +140,10 @@ function Discipline() {
 
   const enregistrerIntervention = async (payload) => {
     setErreur('');
-    setSucces('');
     try {
       const reponse = await eduramApi.soi.creerIntervention(payload);
       setInterventions((precedentes) => [mapIntervention(reponse), ...precedentes]);
-      setSucces('Intervention consignée.');
+      toast.success('Intervention consignée.');
       return true;
     } catch (err) {
       setErreur(err.message);
@@ -174,7 +172,7 @@ function Discipline() {
     try {
       const cree = await eduramApi.soi.creerProtocole(payload);
       setProtocoles((precedents) => [cree, ...precedents]);
-      setSucces('Protocole créé.');
+      toast.success('Protocole créé.');
       return true;
     } catch (err) {
       setErreur(err.message);
@@ -198,7 +196,7 @@ function Discipline() {
 
   const alertesOuvertes = declenchements.filter((alerte) => !alerte.traite);
 
-  if (chargement) return <p className="app-etat">Chargement du suivi disciplinaire…</p>;
+  if (chargement) return <PageSkeleton label="Chargement du suivi disciplinaire…" variant="list" />;
 
   return (
     <div className="discipline-page app-page">
@@ -215,7 +213,6 @@ function Discipline() {
       </header>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {succes && <Alert tone="success">{succes}</Alert>}
 
       {alerteProtocoles?.length > 0 && (
         <div className="discipline-alerte-protocole">

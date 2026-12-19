@@ -4,7 +4,7 @@ import { eduramApi, mapPresence } from '../../../shared/api/eduramApi';
 import { calculerTauxPresence, compterParStatut } from '../../../shared/utils/presences';
 import TableauPresences from '../components/TableauPresences';
 import './Presences.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, PageSkeleton } from '../../../shared/components/ui';
 
 function Presences() {
   const { utilisateur } = useAuth();
@@ -33,7 +33,7 @@ function Presences() {
   const taux = useMemo(() => calculerTauxPresence(presences), [presences]);
   const compteurs = useMemo(() => compterParStatut(presences), [presences]);
 
-  if (chargement) return <p className="app-etat">Chargement des présences…</p>;
+  if (chargement) return <PageSkeleton label="Chargement des présences…" variant="table" />;
   if (erreur) {
     return (
       <div className="app-page">

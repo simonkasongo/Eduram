@@ -5,7 +5,7 @@ import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import CarteRessource from '../components/CarteRessource';
 import FormulaireRessource from '../components/FormulaireRessource';
 import './Ressources.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
 
 const SANS_COURS = 'Ressources générales';
 
@@ -32,6 +32,7 @@ function Ressources() {
   const [cours, setCours] = useState([]);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
+  const toast = useToast();
 
   const rechargerRessources = useCallback(async () => {
     const lignes = await eduramApi.ressources.lister();
@@ -69,6 +70,7 @@ function Ressources() {
       await eduramApi.ressources.creer(payload);
       await rechargerRessources();
       setErreur('');
+      toast.success('Ressource ajoutée.');
     } catch (err) {
       setErreur(err.message);
     }
@@ -79,6 +81,7 @@ function Ressources() {
       await eduramApi.ressources.partager(id, payload);
       await rechargerRessources();
       setErreur('');
+      toast.success('Partage mis à jour.');
     } catch (err) {
       setErreur(err.message);
     }
@@ -89,6 +92,7 @@ function Ressources() {
       await eduramApi.ressources.supprimer(id);
       await rechargerRessources();
       setErreur('');
+      toast.success('Ressource supprimée.');
     } catch (err) {
       setErreur(err.message);
     }
@@ -104,7 +108,7 @@ function Ressources() {
     return [...parCours.entries()].sort(([a], [b]) => a.localeCompare(b, 'fr'));
   }, [ressources]);
 
-  if (chargement) return <p className="app-etat">Chargement des ressources…</p>;
+  if (chargement) return <PageSkeleton label="Chargement des ressources…" variant="cards" />;
 
   return (
     <div className="ressources-page app-page">

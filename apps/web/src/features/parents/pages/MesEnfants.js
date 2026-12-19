@@ -8,8 +8,10 @@ import {
   EmptyState,
   Field,
   Input,
+  LoadingState,
   PageHeader,
   Section,
+  useToast,
 } from '../../../shared/components/ui';
 import { IconParent } from '../../../shared/components/icons/Icons';
 
@@ -19,7 +21,7 @@ function MesEnfants() {
   const [enfants, setEnfants] = useState([]);
   const [formulaire, setFormulaire] = useState(FORMULAIRE_VIDE);
   const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const toast = useToast();
   const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
   const [aRetirer, setARetirer] = useState(null);
@@ -44,13 +46,12 @@ function MesEnfants() {
   const rattacher = async (evenement) => {
     evenement.preventDefault();
     setErreur('');
-    setSucces('');
     setEnvoi(true);
     try {
       const enfant = mapEnfant(await eduramApi.parents.rattacher(formulaire));
       setEnfants((precedents) => [...precedents, enfant]);
       setFormulaire(FORMULAIRE_VIDE);
-      setSucces(`${enfant.nom} est désormais rattaché à votre compte.`);
+      toast.success(`${enfant.nom} est désormais rattaché à votre compte.`);
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -61,12 +62,11 @@ function MesEnfants() {
   const detacher = async () => {
     const enfant = aRetirer;
     setErreur('');
-    setSucces('');
     setRetraitEnCours(true);
     try {
       await eduramApi.parents.detacher(enfant.id);
       setEnfants((precedents) => precedents.filter((e) => e.id !== enfant.id));
-      setSucces(`${enfant.nom} a été retiré de votre compte.`);
+      toast.success(`${enfant.nom} a été retiré de votre compte.`);
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -84,10 +84,9 @@ function MesEnfants() {
       />
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {succes && <Alert tone="success">{succes}</Alert>}
 
       {chargement ? (
-        <p className="app-etat">Chargement de vos enfants…</p>
+        <LoadingState label="Chargement de vos enfants…" variant="cards" count={2} />
       ) : enfants.length === 0 ? (
         <EmptyState
           icon={<IconParent size={28} />}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
   Alert,
@@ -9,7 +9,10 @@ import {
   EmptyState,
   Field,
   Input,
+  LoadingState,
   Tabs,
+  ToastProvider,
+  useToast,
 } from '.';
 
 describe('Field', () => {
@@ -157,5 +160,83 @@ describe('DataTable', () => {
     );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText('Aucune note')).toBeInTheDocument();
+  });
+});
+
+describe('LoadingState', () => {
+  test('annonce le chargement aux lecteurs d’écran', () => {
+    render(<LoadingState label="Chargement des notes…" variant="table" />);
+    const zone = screen.getByRole('status');
+    expect(zone).toHaveAttribute('aria-busy', 'true');
+    expect(zone).toHaveTextContent('Chargement des notes…');
+  });
+});
+
+function Declencheur({ onPret }) {
+  const toast = useToast();
+  onPret(toast);
+  return null;
+}
+
+function rendreToasts() {
+  let api;
+  render(
+    <ToastProvider>
+      <Declencheur
+        onPret={(t) => {
+          api = t;
+        }}
+      />
+    </ToastProvider>
+  );
+  return () => api;
+}
+
+describe('Toasts', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  test('affiche une confirmation qui disparaît seule', () => {
+    const toast = rendreToasts();
+    act(() => {
+      toast().success('Observation enregistrée.');
+    });
+    expect(screen.getByText('Observation enregistrée.')).toBeInTheDocument();
+
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(screen.queryByText('Observation enregistrée.')).not.toBeInTheDocument();
+  });
+
+  test('suspend la disparition au survol et se ferme au clic', () => {
+    const toast = rendreToasts();
+    act(() => {
+      toast().error('Échec de l’envoi.');
+    });
+    const notification = screen.getByRole('alert');
+    fireEvent.mouseEnter(notification);
+    act(() => {
+      jest.advanceTimersByTime(20000);
+    });
+    expect(screen.getByText('Échec de l’envoi.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer la notification' }));
+    expect(screen.queryByText('Échec de l’envoi.')).not.toBeInTheDocument();
+  });
+
+  test('ne duplique pas un message identique et limite le nombre affiché', () => {
+    const toast = rendreToasts();
+    act(() => {
+      toast().info('Même message');
+      toast().info('Même message');
+    });
+    expect(screen.getAllByText('Même message')).toHaveLength(1);
+
+    act(() => {
+      ['1', '2', '3', '4', '5'].forEach((n) => toast().info(`Message ${n}`));
+    });
+    expect(screen.queryByText('Message 1')).not.toBeInTheDocument();
+    expect(screen.getByText('Message 5')).toBeInTheDocument();
   });
 });

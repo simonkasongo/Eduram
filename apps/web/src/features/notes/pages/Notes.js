@@ -6,7 +6,7 @@ import { calculerTotaux, calculerPourcentage } from '../../../shared/utils/notes
 import TableauNotes from '../components/TableauNotes';
 import CarteBulletin from '../components/CarteBulletin';
 import './Notes.css';
-import { Alert, Field, PageHeader, Select } from '../../../shared/components/ui';
+import { Alert, Field, PageHeader, PageSkeleton, Select } from '../../../shared/components/ui';
 
 function nomComplet(e) {
   return [e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' ');
@@ -59,7 +59,7 @@ function Notes() {
     [notesFiltrees]
   );
 
-  if (chargement) return <p className="app-etat">Chargement des notes…</p>;
+  if (chargement) return <PageSkeleton label="Chargement des notes…" variant="table" />;
   if (erreur) {
     return (
       <div className="app-page">

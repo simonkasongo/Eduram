@@ -5,7 +5,7 @@ import { ROLES } from '../../../shared/rbac';
 import TableauBulletin from '../components/TableauBulletin';
 import LigneBulletinClasse from '../components/LigneBulletinClasse';
 import './Bulletins.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, LoadingState, useToast } from '../../../shared/components/ui';
 
 function nomComplet(eleve) {
   return [eleve.Prenom, eleve.Postnom, eleve.Nom].filter(Boolean).join(' ');
@@ -24,7 +24,7 @@ function Bulletins() {
   const [bulletins, setBulletins] = useState([]);
   const [detail, setDetail] = useState(null);
   const [erreur, setErreur] = useState('');
-  const [message, setMessage] = useState('');
+  const toast = useToast();
   const [chargement, setChargement] = useState(true);
   const [occupe, setOccupe] = useState(false);
 
@@ -130,10 +130,9 @@ function Bulletins() {
     if (!classeId || !periodeId) return;
     setOccupe(true);
     setErreur('');
-    setMessage('');
     try {
       const resultat = await eduramApi.bulletins.generer({ classeId, periodeId });
-      setMessage(
+      toast.success(
         `${resultat.generes} bulletin(s) calculé(s) pour la ${resultat.periodeLibelle}. Publiez-les pour les rendre visibles.`
       );
       await chargerBulletinsClasse();
@@ -147,11 +146,10 @@ function Bulletins() {
   const basculerPublication = async (bulletin) => {
     setOccupe(true);
     setErreur('');
-    setMessage('');
     try {
       const misAJour = mapBulletin(await eduramApi.bulletins.publier(bulletin.id, !bulletin.publie));
       setBulletins((liste) => liste.map((b) => (b.id === misAJour.id ? misAJour : b)));
-      setMessage(
+      toast.success(
         misAJour.publie
           ? 'Bulletin publié : les tuteurs ont été prévenus.'
           : 'Bulletin retiré de la publication.'
@@ -243,10 +241,9 @@ function Bulletins() {
       </div>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {message && <p className="bulletin-message">{message}</p>}
 
       {chargement ? (
-        <p className="app-etat">Chargement des bulletins…</p>
+        <LoadingState label="Chargement des bulletins…" variant="table" />
       ) : estPersonnel ? (
         <section className="app-section">
           <h2 className="app-section-title">Bulletins archivés de la classe</h2>

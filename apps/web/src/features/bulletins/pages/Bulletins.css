@@ -30,14 +30,6 @@
   background: var(--color-surface);
 }
 
-.bulletin-message {
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background: rgba(15, 122, 76, 0.08);
-  color: var(--color-success);
-  font-size: 0.9rem;
-}
-
 /* Détail d'un bulletin */
 .bulletin-detail {
   margin-top: 16px;

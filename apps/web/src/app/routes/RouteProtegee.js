@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../providers/AuthProvider';
 import { useModules } from '../providers/ModulesProvider';
 import { ACCES_ROUTES, roleAAuMoinsUne } from '../../shared/rbac';
-import { Button, EmptyState } from '../../shared/components/ui';
+import { Button, EmptyState, PageSkeleton } from '../../shared/components/ui';
 import { IconModules } from '../../shared/components/icons/Icons';
 
 /**
@@ -16,7 +16,7 @@ function RouteProtegee({ children, rolesAutorises = null, permissionsRequises = 
   const emplacement = useLocation();
 
   if (chargement) {
-    return <p className="app-etat">Chargement de la session…</p>;
+    return <PageSkeleton label="Chargement de la session…" variant="cards" />;
   }
 
   if (!estConnecte) {

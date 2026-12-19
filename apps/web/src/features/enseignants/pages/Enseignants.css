@@ -69,11 +69,6 @@
   font-family: var(--font-body);
 }
 
-.enseignants-ok {
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
 @media (max-width: 900px) {
   .enseignants-layout {
     grid-template-columns: 1fr;

@@ -30,7 +30,12 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
-  const [chargement, setChargement] = useState(Boolean(obtenirToken()));
+  // Avec un profil en cache, l'application s'affiche tout de suite et la
+  // session est vérifiée en arrière-plan (un 401 la fermera). Sans cache, on
+  // attend la réponse du serveur avant d'afficher les pages protégées.
+  const [chargement, setChargement] = useState(
+    () => Boolean(obtenirToken()) && !window.localStorage.getItem(CLE_UTILISATEUR)
+  );
   // Raison de la dernière fin de session imposée ('expiree'), affichée à la connexion.
   const [motifFinSession, setMotifFinSession] = useState(null);
 

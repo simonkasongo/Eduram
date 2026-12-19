@@ -3,7 +3,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import './Finances.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, LoadingState } from '../../../shared/components/ui';
 
 const FILTRES_VIDES = {
   nom: '',
@@ -137,7 +137,7 @@ function Finances() {
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
       {chargement ? (
-        <p className="app-etat">Chargement…</p>
+        <LoadingState label="Chargement de l’état de compte…" variant="table" />
       ) : etats.length === 0 ? (
         <p className="app-empty">Aucun état de compte pour ces critères.</p>
       ) : (

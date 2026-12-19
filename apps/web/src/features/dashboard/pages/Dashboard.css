@@ -16,6 +16,10 @@
   box-shadow: var(--shadow-sm);
 }
 
+.dashboard-stats-chargement {
+  margin-top: 32px;
+}
+
 .dashboard-stat {
   display: flex;
   flex-direction: column;

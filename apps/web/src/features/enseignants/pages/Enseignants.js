@@ -3,7 +3,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { roleAPermission, PERMISSIONS } from '../../../shared/rbac';
 import './Enseignants.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, useToast } from '../../../shared/components/ui';
 
 function Enseignants() {
   const { utilisateur } = useAuth();
@@ -13,7 +13,7 @@ function Enseignants() {
   const [cours, setCours] = useState([]);
   const [selectionId, setSelectionId] = useState(null);
   const [erreur, setErreur] = useState('');
-  const [message, setMessage] = useState('');
+  const toast = useToast();
   const [formEdit, setFormEdit] = useState(null);
   const [attrib, setAttrib] = useState({ coursId: '', classeId: '', volumeHoraireHebdo: 4 });
 
@@ -61,10 +61,9 @@ function Enseignants() {
 
   const sauvegarder = async (e) => {
     e.preventDefault();
-    setMessage('');
     try {
       await eduramApi.enseignants.mettreAJour(selectionId, formEdit);
-      setMessage('Fiche enseignant mise à jour.');
+      toast.success('Fiche enseignant mise à jour.');
       await charger();
     } catch (err) {
       setErreur(err.message);
@@ -80,7 +79,7 @@ function Enseignants() {
         volumeHoraireHebdo: Number(attrib.volumeHoraireHebdo) || 4,
         coefficient: 1,
       });
-      setMessage('Cours attribué.');
+      toast.success('Cours attribué.');
       await charger();
     } catch (err) {
       setErreur(err.message);
@@ -107,7 +106,6 @@ function Enseignants() {
       </header>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {message && <p className="enseignants-ok">{message}</p>}
 
       <div className="enseignants-layout">
         <aside className="enseignants-liste">

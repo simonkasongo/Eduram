@@ -4,7 +4,7 @@ import { eduramApi, mapDevoir } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import DevoirCard from '../components/DevoirCard';
 import './Devoirs.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, PageSkeleton } from '../../../shared/components/ui';
 
 function Devoirs() {
   const { utilisateur } = useAuth();
@@ -39,7 +39,7 @@ function Devoirs() {
           ? 'Devoirs de mes enfants'
           : 'Devoirs de l’établissement';
 
-  if (chargement) return <p className="app-etat">Chargement des devoirs…</p>;
+  if (chargement) return <PageSkeleton label="Chargement des devoirs…" variant="list" />;
   if (erreur) {
     return (
       <div className="app-page">

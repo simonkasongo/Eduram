@@ -6,7 +6,7 @@ import CarteDemande from '../components/CarteDemande';
 import FormulaireConfirmation from '../components/FormulaireConfirmation';
 import GestionCampagnes from '../components/GestionCampagnes';
 import './Reinscription.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, PageSkeleton, useToast } from '../../../shared/components/ui';
 
 const FILTRES = [
   { valeur: '', libelle: 'Toutes' },
@@ -28,7 +28,7 @@ function Reinscription() {
   const [classesAffectation, setClassesAffectation] = useState({});
   const [commentaires, setCommentaires] = useState({});
   const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const toast = useToast();
   const [chargement, setChargement] = useState(true);
 
   const charger = async (statut = filtre) => {
@@ -67,10 +67,9 @@ function Reinscription() {
 
   const confirmer = async (id, payload) => {
     setErreur('');
-    setSucces('');
     try {
       await eduramApi.reinscription.confirmer(id, payload);
-      setSucces('Votre décision a été enregistrée.');
+      toast.success('Votre décision a été enregistrée.');
       charger();
     } catch (err) {
       setErreur(err.message);
@@ -79,7 +78,6 @@ function Reinscription() {
 
   const traiter = async (id, statut) => {
     setErreur('');
-    setSucces('');
     try {
       await eduramApi.reinscription.traiter(id, {
         statut,
@@ -88,7 +86,7 @@ function Reinscription() {
           : undefined,
         commentaireEcole: commentaires[id] || undefined,
       });
-      setSucces(statut === STATUTS_REINSCRIPTION.VALIDEE ? 'Inscription créée.' : 'Demande refusée.');
+      toast.success(statut === STATUTS_REINSCRIPTION.VALIDEE ? 'Inscription créée.' : 'Demande refusée.');
       charger();
     } catch (err) {
       setErreur(err.message);
@@ -100,7 +98,7 @@ function Reinscription() {
     try {
       const cree = await eduramApi.reinscription.creerCampagne(payload);
       setCampagnes((precedentes) => [cree, ...precedentes]);
-      setSucces('Campagne créée. Lancez-la pour prévenir les tuteurs.');
+      toast.success('Campagne créée. Lancez-la pour prévenir les tuteurs.');
       charger();
       return true;
     } catch (err) {
@@ -113,7 +111,7 @@ function Reinscription() {
     setErreur('');
     try {
       const resultat = await eduramApi.reinscription.lancerCampagne(id);
-      setSucces(
+      toast.success(
         `${resultat.demandesCreees || 0} demande(s) créée(s), ${resultat.tuteursPrevenus || 0} tuteur(s) prévenu(s).`
       );
       charger();
@@ -122,7 +120,7 @@ function Reinscription() {
     }
   };
 
-  if (chargement) return <p className="app-etat">Chargement de la réinscription…</p>;
+  if (chargement) return <PageSkeleton label="Chargement de la réinscription…" variant="list" />;
 
   return (
     <div className="reinscription-page app-page">
@@ -139,7 +137,6 @@ function Reinscription() {
       </header>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {succes && <Alert tone="success">{succes}</Alert>}
 
       {peutGerer && (
         <GestionCampagnes

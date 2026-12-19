@@ -27,7 +27,7 @@ import {
   IconParent,
 } from '../../../shared/components/icons/Icons';
 import './Dashboard.css';
-import { Alert, PageHeader } from '../../../shared/components/ui';
+import { Alert, LoadingState, PageHeader } from '../../../shared/components/ui';
 
 /** Illustration de chaque tuile ; le libellé et la description viennent du catalogue. */
 const ICONES_MODULES = {
@@ -123,20 +123,28 @@ function Dashboard() {
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
 
-      <div className="dashboard-stats">
-        <div className="dashboard-stat">
-          <span className="dashboard-stat-value">{stats?.NbClasses ?? '-'}</span>
-          <span className="dashboard-stat-label">Classes</span>
+      {!infos && !erreur ? (
+        <div className="dashboard-stats-chargement">
+          <LoadingState label="Chargement des chiffres de l’établissement…" variant="stats" />
         </div>
-        <div className="dashboard-stat">
-          <span className="dashboard-stat-value">{stats?.NbEleves ?? '-'}</span>
-          <span className="dashboard-stat-label">Élèves inscrits</span>
+      ) : (
+        stats && (
+        <div className="dashboard-stats">
+          <div className="dashboard-stat">
+            <span className="dashboard-stat-value">{stats.NbClasses ?? '—'}</span>
+            <span className="dashboard-stat-label">Classes</span>
+          </div>
+          <div className="dashboard-stat">
+            <span className="dashboard-stat-value">{stats.NbEleves ?? '—'}</span>
+            <span className="dashboard-stat-label">Élèves inscrits</span>
+          </div>
+          <div className="dashboard-stat">
+            <span className="dashboard-stat-value">{stats.NbEnseignants ?? '—'}</span>
+            <span className="dashboard-stat-label">Enseignants</span>
+          </div>
         </div>
-        <div className="dashboard-stat">
-          <span className="dashboard-stat-value">{stats?.NbEnseignants ?? '-'}</span>
-          <span className="dashboard-stat-label">Enseignants</span>
-        </div>
-      </div>
+        )
+      )}
 
       <section className="dashboard-modules-section">
         <h2 className="dashboard-section-title">Vos espaces</h2>

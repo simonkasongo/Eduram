@@ -10,7 +10,7 @@ import { PERMISSIONS, STATUTS_JUSTIFICATION } from '../../../shared/rbac';
 import CarteJustification from '../components/CarteJustification';
 import FormulaireJustification from '../components/FormulaireJustification';
 import './Absences.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, LoadingState, useToast } from '../../../shared/components/ui';
 
 const FILTRES_STATUT = [
   { valeur: STATUTS_JUSTIFICATION.EN_ATTENTE, libelle: 'En attente' },
@@ -34,7 +34,7 @@ function Absences() {
   const [absenceSelectionnee, setAbsenceSelectionnee] = useState(null);
   const [formulaireOuvert, setFormulaireOuvert] = useState(false);
   const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const toast = useToast();
   const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
 
@@ -69,7 +69,6 @@ function Absences() {
   }, []);
 
   const ouvrirFormulaire = (absence = null) => {
-    setSucces('');
     setErreur('');
     setAbsenceSelectionnee(absence);
     setFormulaireOuvert(true);
@@ -86,7 +85,7 @@ function Absences() {
     try {
       await eduramApi.absences.demander(payload);
       fermerFormulaire();
-      setSucces('Votre demande a été transmise à l’école.');
+      toast.success('Votre demande a été transmise à l’école.');
       await charger();
     } catch (err) {
       setErreur(err.message);
@@ -98,10 +97,9 @@ function Absences() {
   const traiterDemande = async (id, payload) => {
     setEnvoi(true);
     setErreur('');
-    setSucces('');
     try {
       await eduramApi.absences.traiter(id, payload);
-      setSucces(
+      toast.success(
         payload.statut === STATUTS_JUSTIFICATION.ACCEPTEE
           ? 'Justification acceptée, le tuteur est prévenu.'
           : 'Justification refusée, le tuteur est prévenu.'
@@ -134,10 +132,9 @@ function Absences() {
       </header>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {succes && <p className="absences-succes">{succes}</p>}
 
       {chargement ? (
-        <p className="app-etat">Chargement des absences…</p>
+        <LoadingState label="Chargement des absences…" variant="list" />
       ) : (
         <>
           {peutJustifier && (

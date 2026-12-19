@@ -2,7 +2,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { DEVISES, formaterMontant } from '../../../shared/rbac';
 import './TauxChange.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, useToast } from '../../../shared/components/ui';
 
 /**
  * Taux USD → CDF de l'école. Tant qu'aucun taux n'est saisi, Eduram applique
@@ -12,13 +12,12 @@ function TauxChange({ taux, onEnregistrer }) {
   const [valeur, setValeur] = useState(taux?.taux ? String(taux.taux) : '');
   const [dateEffet, setDateEffet] = useState('');
   const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const toast = useToast();
   const [envoi, setEnvoi] = useState(false);
 
   const enregistrer = async (evenement) => {
     evenement.preventDefault();
     setErreur('');
-    setSucces('');
 
     const nombre = Number(valeur);
     if (!Number.isFinite(nombre) || nombre <= 0) {
@@ -32,7 +31,7 @@ function TauxChange({ taux, onEnregistrer }) {
         taux: nombre,
         dateEffet: dateEffet || undefined,
       });
-      setSucces(
+      toast.success(
         `Taux enregistré : 1 ${DEVISES.USD} = ${Number(enregistre.taux).toLocaleString('fr-CD')} FC` +
           (enregistre.dateEffet ? ` à partir du ${enregistre.dateEffet}.` : '.')
       );
@@ -98,7 +97,6 @@ function TauxChange({ taux, onEnregistrer }) {
       </form>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {succes && <Alert tone="success">{succes}</Alert>}
     </section>
   );
 }

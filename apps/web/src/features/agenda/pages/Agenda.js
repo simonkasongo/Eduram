@@ -9,7 +9,7 @@ import {
 import { ROLES } from '../../../shared/rbac';
 import GrilleSemaine from '../components/GrilleSemaine';
 import './Agenda.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, LoadingState } from '../../../shared/components/ui';
 
 const MS_PAR_JOUR = 86_400_000;
 
@@ -192,7 +192,7 @@ function Agenda() {
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
 
-      {chargement && <p className="app-etat">Chargement de l’agenda…</p>}
+      {chargement && <LoadingState label="Chargement de l’agenda…" variant="table" rows={6} columns={5} />}
 
       {!chargement && !erreur && joursAffiches.length === 0 && (
         <p className="app-empty">

@@ -11,7 +11,7 @@ import CarteAnnonce from '../components/CarteAnnonce';
 import CarteMessage from '../components/CarteMessage';
 import CarteNotification from '../components/CarteNotification';
 import './Communication.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, PageSkeleton } from '../../../shared/components/ui';
 
 function Communication() {
   const { utilisateur } = useAuth();
@@ -45,7 +45,7 @@ function Communication() {
     };
   }, []);
 
-  if (chargement) return <p className="app-etat">Chargement de la communication…</p>;
+  if (chargement) return <PageSkeleton label="Chargement de la communication…" variant="list" />;
   if (erreur) {
     return (
       <div className="app-page">

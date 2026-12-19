@@ -5,7 +5,7 @@ import { useModules } from '../../../app/providers/ModulesProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import './ModulesEtablissement.css';
-import { Alert } from '../../../shared/components/ui';
+import { Alert, LoadingState, useToast } from '../../../shared/components/ui';
 
 /** Regroupements au-dessus de l'école, tels qu'on les rencontre en RDC. */
 const TYPES_RESEAU = [
@@ -35,7 +35,7 @@ function ModulesEtablissement() {
   const [chargement, setChargement] = useState(true);
   const [enregistrement, setEnregistrement] = useState(false);
   const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const toast = useToast();
 
   const peutGererModules = roleAPermission(utilisateur.role, PERMISSIONS.MODULES_MANAGE);
   const peutGererReseau = roleAPermission(
@@ -67,7 +67,6 @@ function ModulesEtablissement() {
   }, []);
 
   const basculer = (cle) => {
-    setSucces('');
     setModules((precedents) =>
       precedents.map((mod) =>
         mod.cle === cle && !mod.verrouille ? { ...mod, actif: !mod.actif } : mod
@@ -78,7 +77,6 @@ function ModulesEtablissement() {
   const enregistrer = async () => {
     setEnregistrement(true);
     setErreur('');
-    setSucces('');
     try {
       const reponse = await eduramApi.modules.enregistrer(
         modules.map((mod) => ({ cle: mod.cle, actif: mod.actif, ordre: mod.ordre }))
@@ -86,7 +84,7 @@ function ModulesEtablissement() {
       setModules(reponse?.modules || modules);
       // Rafraîchit la navigation de l'utilisateur sans attendre un rechargement.
       await recharger();
-      setSucces('Configuration enregistrée. La navigation a été mise à jour.');
+      toast.success('Configuration enregistrée. La navigation a été mise à jour.');
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -96,12 +94,11 @@ function ModulesEtablissement() {
 
   const enregistrerReseau = async (payload) => {
     setErreur('');
-    setSucces('');
     try {
       const reponse = await eduramApi.modules.enregistrerReseau(payload);
       setReseau(reponse?.reseau || null);
       setReseaux(reponse?.reseaux || []);
-      setSucces(
+      toast.success(
         reponse?.reseau
           ? `L’établissement est rattaché au réseau ${reponse.reseau.nom}.`
           : 'L’établissement est désormais indépendant.'
@@ -125,10 +122,9 @@ function ModulesEtablissement() {
       </header>
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
-      {succes && <Alert tone="success">{succes}</Alert>}
 
       {chargement ? (
-        <p className="app-etat">Chargement de la configuration…</p>
+        <LoadingState label="Chargement de la configuration…" variant="cards" />
       ) : (
         <>
           <div className="modules-entete">
