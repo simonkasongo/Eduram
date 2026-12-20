@@ -121,6 +121,9 @@ export async function changerMotDePasse(userId, motDePasseActuel, nouveauMotDePa
 
   const ok = await bcrypt.compare(motDePasseActuel || '', row.MotDePasseHash);
   if (!ok) return { succes: false, erreur: 'Mot de passe actuel incorrect.' };
+  if (nouveauMotDePasse === motDePasseActuel) {
+    return { succes: false, erreur: 'Choisissez un mot de passe différent de l’actuel.' };
+  }
 
   const hash = await bcrypt.hash(nouveauMotDePasse, 10);
   await query(

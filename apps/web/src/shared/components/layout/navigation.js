@@ -100,5 +100,6 @@ export function libellePourChemin(chemin) {
     const lien = groupe.liens.find((l) => chemin === l.to || chemin.startsWith(`${l.to}/`));
     if (lien) return lien.label;
   }
+  if (chemin === '/mon-compte') return 'Mon compte';
   return '';
 }

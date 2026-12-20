@@ -7,7 +7,7 @@ import {
   mapNotification,
 } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
-import { compterNonLues } from '../../../shared/utils/communication';
+import { compterNonLues, signalerNonLusModifies } from '../../../shared/utils/communication';
 import CarteAnnonce from '../components/CarteAnnonce';
 import CarteMessage from '../components/CarteMessage';
 import CarteNotification from '../components/CarteNotification';
@@ -56,7 +56,10 @@ function Communication() {
           .map((msg) => msg.id);
         if (nonLus.length) {
           setNouveauxMessages((precedents) => new Set([...precedents, ...nonLus]));
-          eduramApi.communication.marquerMessagesLus(nonLus).catch(() => {});
+          eduramApi.communication
+            .marquerMessagesLus(nonLus)
+            .then(signalerNonLusModifies)
+            .catch(() => {});
         }
       })
       .catch((err) => {
@@ -78,6 +81,7 @@ function Communication() {
     appliquer(true);
     try {
       await eduramApi.communication.marquerNotificationsLues(ids);
+      signalerNonLusModifies();
     } catch (err) {
       appliquer(false);
       toast.error(err.message);

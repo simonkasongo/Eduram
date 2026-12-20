@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
-import { LIBELLES_ROLES } from '../../rbac';
+import { LIBELLES_ROLES, PERMISSIONS, roleAPermission } from '../../rbac';
+import { eduramApi } from '../../api/eduramApi';
+import { EVENEMENT_NON_LUS } from '../../utils/communication';
 import BandeauHorsLigne from '../../offline/BandeauHorsLigne';
 import {
   IconLogo,
@@ -11,6 +13,7 @@ import {
   IconDeconnexion,
   IconChevronBas,
   IconMaison,
+  IconSecurite,
 } from '../icons/Icons';
 import { useNavigationAutorisee, libellePourChemin } from './navigation';
 import './AppLayout.css';
@@ -23,7 +26,56 @@ function initiales(utilisateur) {
   return lettres.slice(0, 2) || '?';
 }
 
-function Sidebar({ ouverte, onFermer }) {
+const INTERVALLE_NON_LUS = 60 * 1000;
+
+/**
+ * Nombre de notifications et messages non lus, recompté au changement de
+ * page, toutes les minutes tant que l'onglet est visible, et dès que la
+ * messagerie signale une lecture.
+ */
+function useNonLus(actif, pathname) {
+  const [total, setTotal] = useState(0);
+
+  const compter = useCallback(() => {
+    if (!actif || document.visibilityState === 'hidden') return;
+    eduramApi.communication
+      .nonLus()
+      .then((r) => setTotal(Number(r.notifications || 0) + Number(r.messages || 0)))
+      .catch(() => {});
+  }, [actif]);
+
+  useEffect(() => {
+    compter();
+  }, [compter, pathname]);
+
+  useEffect(() => {
+    if (!actif) return undefined;
+    const minuterie = window.setInterval(compter, INTERVALLE_NON_LUS);
+    window.addEventListener(EVENEMENT_NON_LUS, compter);
+    document.addEventListener('visibilitychange', compter);
+    return () => {
+      window.clearInterval(minuterie);
+      window.removeEventListener(EVENEMENT_NON_LUS, compter);
+      document.removeEventListener('visibilitychange', compter);
+    };
+  }, [actif, compter]);
+
+  return actif ? total : 0;
+}
+
+function Pastille({ nombre }) {
+  if (!nombre) return null;
+  return (
+    <span className="app-pastille">
+      {nombre > 99 ? '99+' : nombre}
+      <span className="ui-visuellement-cache"> non lu{nombre > 1 ? 's' : ''}</span>
+    </span>
+  );
+}
+
+Pastille.propTypes = { nombre: PropTypes.number.isRequired };
+
+function Sidebar({ ouverte, onFermer, badges }) {
   const groupes = useNavigationAutorisee();
 
   return (
@@ -74,6 +126,7 @@ function Sidebar({ ouverte, onFermer }) {
                         <Icon size={20} />
                       </span>
                       {label}
+                      <Pastille nombre={badges[to] || 0} />
                     </NavLink>
                   </li>
                 ))}
@@ -98,6 +151,7 @@ function Sidebar({ ouverte, onFermer }) {
 Sidebar.propTypes = {
   ouverte: PropTypes.bool.isRequired,
   onFermer: PropTypes.func.isRequired,
+  badges: PropTypes.objectOf(PropTypes.number).isRequired,
 };
 
 function MenuUtilisateur() {
@@ -156,6 +210,15 @@ function MenuUtilisateur() {
             <strong>{nom}</strong>
             {utilisateur.email && <span>{utilisateur.email}</span>}
           </div>
+          <Link
+            to="/mon-compte"
+            role="menuitem"
+            className="app-utilisateur-menu-item"
+            onClick={() => setOuvert(false)}
+          >
+            <IconSecurite size={18} />
+            Mon compte
+          </Link>
           <button
             type="button"
             role="menuitem"
@@ -174,7 +237,13 @@ function MenuUtilisateur() {
 function AppLayout({ children }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
   const { pathname } = useLocation();
+  const { utilisateur } = useAuth();
   const titre = libellePourChemin(pathname);
+  const nonLus = useNonLus(
+    roleAPermission(utilisateur.role, PERMISSIONS.COMMUNICATION_READ) &&
+      !utilisateur.doitChangerMotDePasse,
+    pathname
+  );
 
   // Le tiroir mobile se referme dès qu'on change de page.
   useEffect(() => {
@@ -200,7 +269,11 @@ function AppLayout({ children }) {
       <a className="app-lien-evitement" href="#contenu">
         Aller au contenu
       </a>
-      <Sidebar ouverte={menuOuvert} onFermer={() => setMenuOuvert(false)} />
+      <Sidebar
+        ouverte={menuOuvert}
+        onFermer={() => setMenuOuvert(false)}
+        badges={{ '/communication': nonLus }}
+      />
 
       <div className="app-layout-principal">
         <BandeauHorsLigne />
@@ -214,6 +287,7 @@ function AppLayout({ children }) {
             aria-expanded={menuOuvert}
           >
             <IconMenu size={22} />
+            {nonLus > 0 && <span className="app-topbar-burger-point" aria-hidden="true" />}
           </button>
           <p className="app-topbar-titre">{titre}</p>
           <MenuUtilisateur />

@@ -393,3 +393,56 @@ test('le tableau de bord donne à chaque rôle ses propres indicateurs', async (
     assert.ok(direction.includes(cle), cle);
   }
 });
+
+test('un compte créé par l’école doit changer son mot de passe à la première connexion', async () => {
+  const directeur = await login(server, 'directeur.boboto@eduram.cd');
+  const email = `econome.test.${Date.now()}@eduram.cd`;
+  const cree = await postAvecToken(server, '/api/users/staff', directeur.body.token, {
+    role: ROLES.ECONOME,
+    nom: 'Test',
+    prenom: 'Compte',
+    email,
+  });
+  assert.equal(cree.status, 201);
+  const provisoire = cree.body.motDePasseTemporaire;
+
+  const connexion = async (motDePasse) => {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, motDePasse }),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  const premiere = await connexion(provisoire);
+  assert.equal(premiere.status, 200);
+  assert.equal(premiere.body.utilisateur.doitChangerMotDePasse, true);
+
+  const identique = await postAvecToken(server, '/api/auth/mot-de-passe', premiere.body.token, {
+    motDePasseActuel: provisoire,
+    nouveauMotDePasse: provisoire,
+  });
+  assert.equal(identique.status, 400);
+
+  const change = await postAvecToken(server, '/api/auth/mot-de-passe', premiere.body.token, {
+    motDePasseActuel: provisoire,
+    nouveauMotDePasse: 'une phrase bien à moi',
+  });
+  assert.equal(change.status, 200);
+
+  const ensuite = await connexion('une phrase bien à moi');
+  assert.equal(ensuite.status, 200);
+  assert.equal(ensuite.body.utilisateur.doitChangerMotDePasse, false);
+  assert.equal((await connexion(provisoire)).status, 401);
+});
+
+test('les compteurs de non-lus suivent la lecture', async () => {
+  const parent = await login(server, 'parent.boboto@eduram.cd');
+  const avant = await getAvecToken(server, '/api/communication/non-lus', parent.body.token);
+  assert.equal(avant.status, 200);
+  assert.equal(typeof avant.body.notifications, 'number');
+  assert.equal(typeof avant.body.messages, 'number');
+  await postAvecToken(server, '/api/communication/notifications/lues', parent.body.token, {});
+  const apres = await getAvecToken(server, '/api/communication/non-lus', parent.body.token);
+  assert.equal(apres.body.notifications, 0);
+});

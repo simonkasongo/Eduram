@@ -31,6 +31,13 @@ export function annoncesPour(utilisateur, annonces) {
 
 // reduce() : nombre de notifications non lues (utile pour une future
 // pastille sur la clochette de notification dans la barre de navigation).
+export const EVENEMENT_NON_LUS = 'eduram:non-lus-modifies';
+
+/** Prévient la navigation qu'il faut recompter les éléments non lus. */
+export function signalerNonLusModifies() {
+  window.dispatchEvent(new Event(EVENEMENT_NON_LUS));
+}
+
 export function compterNonLues(notifications) {
   return notifications.reduce((total, notification) => (notification.lu ? total : total + 1), 0);
 }

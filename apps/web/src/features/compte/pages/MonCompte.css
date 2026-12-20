@@ -1,0 +1,61 @@
+.mon-compte .ui-alert {
+  margin-bottom: 20px;
+}
+
+.mon-compte-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.mon-compte-profil {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.mon-compte-profil dt {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.mon-compte-profil dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mon-compte-note {
+  margin-top: 18px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.mon-compte-formulaire {
+  display: grid;
+  gap: 16px;
+}
+
+.mon-compte-afficher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.mon-compte-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 820px) {
+  .mon-compte-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .mon-compte-actions .btn {
+    width: 100%;
+  }
+}

@@ -80,13 +80,16 @@ async function creerCompteBase({
     err.status = 409;
     throw err;
   }
+  // Le mot de passe est choisi ou généré par l'école : son titulaire devra le
+  // remplacer à sa première connexion.
   const mdp = motDePasse || genererMotDePasse();
   const hash = await bcrypt.hash(mdp, 10);
   const inserted = await query(
     `INSERT INTO dbo.Utilisateur
-      (EtablissementId, Role, Email, MotDePasseHash, Nom, Postnom, Prenom, Telephone)
+      (EtablissementId, Role, Email, MotDePasseHash, Nom, Postnom, Prenom, Telephone,
+       DoitChangerMotDePasse)
      OUTPUT INSERTED.Id, INSERTED.Email, INSERTED.Role, INSERTED.Nom, INSERTED.Prenom, INSERTED.Postnom
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
     [
       etablissementId,
       role,

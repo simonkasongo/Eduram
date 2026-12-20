@@ -62,6 +62,29 @@ router.get('/messages', exigerPermissions(PERMISSIONS.COMMUNICATION_READ), async
   }
 });
 
+/** Compteurs pour la pastille de navigation : notifications et messages non lus. */
+router.get(
+  '/non-lus',
+  exigerPermissions(PERMISSIONS.COMMUNICATION_READ),
+  async (req, res, next) => {
+    try {
+      const r = await query(
+        `SELECT
+           (SELECT COUNT(*) FROM dbo.Notification WHERE UtilisateurId = ? AND Lu = 0) AS Notifications,
+           (SELECT COUNT(*) FROM dbo.Message WHERE DestinataireId = ? AND Lu = 0) AS Messages`,
+        [req.utilisateur.id, req.utilisateur.id]
+      );
+      const ligne = r.recordset[0] || {};
+      return res.json({
+        notifications: Number(ligne.Notifications || 0),
+        messages: Number(ligne.Messages || 0),
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
 function idsValides(liste) {
   if (!Array.isArray(liste)) return null;
   const ids = [...new Set(liste.map(Number))];

@@ -116,6 +116,17 @@ export function AuthProvider({ children }) {
 
   const deconnexion = () => terminerSession(null);
 
+  /** Applique une modification au profil en cache (ex. mot de passe changé). */
+  const mettreAJourUtilisateur = useCallback((modifications) => {
+    setUtilisateur((actuel) => {
+      if (!actuel) return actuel;
+      const suivant = enrichirUtilisateur({ ...actuel, ...modifications });
+      // Écrit tout de suite : un rechargement immédiat doit voir le nouvel état.
+      window.localStorage.setItem(CLE_UTILISATEUR, JSON.stringify(suivant));
+      return suivant;
+    });
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -126,6 +137,7 @@ export function AuthProvider({ children }) {
         connexion,
         etablirSession,
         deconnexion,
+        mettreAJourUtilisateur,
       }}
     >
       {children}

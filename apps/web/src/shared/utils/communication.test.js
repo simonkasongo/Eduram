@@ -3,6 +3,8 @@ import {
   notificationsPour,
   annoncesPour,
   compterNonLues,
+  EVENEMENT_NON_LUS,
+  signalerNonLusModifies,
 } from './communication';
 
 const utilisateur = { id: 5, role: 'parent' };
@@ -57,4 +59,12 @@ test('compterNonLues compte les notifications non lues', () => {
       { lu: false },
     ])
   ).toBe(2);
+});
+
+test('signalerNonLusModifies émet l’événement écouté par la navigation', () => {
+  const ecouteur = jest.fn();
+  window.addEventListener(EVENEMENT_NON_LUS, ecouteur);
+  signalerNonLusModifies();
+  window.removeEventListener(EVENEMENT_NON_LUS, ecouteur);
+  expect(ecouteur).toHaveBeenCalledTimes(1);
 });

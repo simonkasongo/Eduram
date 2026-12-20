@@ -6,6 +6,8 @@ import { ACCES_ROUTES, roleAAuMoinsUne } from '../../shared/rbac';
 import { Button, EmptyState, PageSkeleton } from '../../shared/components/ui';
 import { IconModules } from '../../shared/components/icons/Icons';
 
+export const ROUTE_MON_COMPTE = '/mon-compte';
+
 /**
  * Protège une route : authentification, permissions du rôle, puis activation du
  * module par l'établissement.
@@ -21,6 +23,11 @@ function RouteProtegee({ children, rolesAutorises = null, permissionsRequises = 
 
   if (!estConnecte) {
     return <Navigate to="/connexion" state={{ depuis: emplacement }} replace />;
+  }
+
+  // Un mot de passe donné par l'école doit être remplacé avant tout le reste.
+  if (utilisateur.doitChangerMotDePasse && emplacement.pathname !== ROUTE_MON_COMPTE) {
+    return <Navigate to={ROUTE_MON_COMPTE} state={{ depuis: emplacement }} replace />;
   }
 
   if (rolesAutorises && !rolesAutorises.includes(utilisateur.role)) {

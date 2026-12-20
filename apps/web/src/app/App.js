@@ -12,6 +12,7 @@ import Home from '../features/home/pages/Home';
 import Login from '../features/auth/pages/Login';
 import InscriptionEcole from '../features/ecole/pages/InscriptionEcole';
 import Dashboard from '../features/dashboard/pages/Dashboard';
+import MonCompte from '../features/compte/pages/MonCompte';
 import Notes from '../features/notes/pages/Notes';
 import Devoirs from '../features/devoirs/pages/Devoirs';
 import Presences from '../features/presences/pages/Presences';
@@ -203,6 +204,14 @@ function App() {
                   element={
                     <RouteProtegee>
                       <ModulesEtablissement />
+                    </RouteProtegee>
+                  }
+                />
+                <Route
+                  path="/mon-compte"
+                  element={
+                    <RouteProtegee>
+                      <MonCompte />
                     </RouteProtegee>
                   }
                 />

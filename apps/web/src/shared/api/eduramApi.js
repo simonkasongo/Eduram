@@ -156,6 +156,8 @@ export const eduramApi = {
         method: 'POST',
         body: JSON.stringify(ids ? { ids } : {}),
       }),
+    /** Nombre de notifications et de messages non lus, pour la pastille. */
+    nonLus: () => apiFetch('/communication/non-lus'),
     marquerMessagesLus: (ids) =>
       apiFetch('/communication/messages/lus', { method: 'POST', body: JSON.stringify({ ids }) }),
     envoyerMessage: (payload) =>
