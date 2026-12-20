@@ -1,5 +1,7 @@
 import bcrypt from 'bcryptjs';
-import { query, closePool } from './pool.js';
+import { query, closePool, utilisePostgres } from './pool.js';
+import { env } from '../config/env.js';
+import { exigerCibleConfirmee } from './garde.js';
 import { MODULES, ROLES, numeroRecu } from '@eduram/shared';
 import {
   amorcerEcole,
@@ -854,6 +856,7 @@ async function seed() {
     annonces: 0,
   };
 
+  if (utilisePostgres()) exigerCibleConfirmee(env.databaseUrl, 'Seed (données remplacées par la démo)');
   console.log('Nettoyage des données existantes…');
   await nettoyerBase();
 

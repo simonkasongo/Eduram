@@ -243,6 +243,9 @@ Fichiers concernés :
 ```bash
 # À la racine du dépôt. Collez l’URL entre guillemets.
 set DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+# migrate et seed effacent la base : sur une base distante, ils exigent
+# une confirmation qui nomme la base visée.
+set EDURAM_CONFIRMER_BASE=neondb
 npm run db:migrate
 npm run db:seed
 ```
@@ -251,6 +254,7 @@ Sous PowerShell :
 
 ```powershell
 $env:DATABASE_URL = "postgresql://...neon.tech/neondb?sslmode=require"
+$env:EDURAM_CONFIRMER_BASE = "neondb"
 npm run db:migrate
 npm run db:seed
 ```

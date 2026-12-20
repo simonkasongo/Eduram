@@ -5,14 +5,16 @@ import { fileURLToPath } from 'url';
 import pg from 'pg';
 import { env } from '../config/env.js';
 import { utilisePostgres } from './pool.js';
+import { adresseMigration, exigerCibleConfirmee } from './garde.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function migrerPostgres() {
   const schemaPath = path.join(__dirname, 'schema.postgres.sql');
   const sql = readFileSync(schemaPath, 'utf8');
-  const url = env.databaseUrlUnpooled || env.databaseUrl;
-  console.log('Migration Eduram → PostgreSQL (Neon)');
+  const url = adresseMigration(env);
+  // Le schéma commence par DROP TABLE : toutes les données de la cible sont perdues.
+  exigerCibleConfirmee(url, 'Migration (tables recréées vides)');
   const client = new pg.Client({
     connectionString: url,
     ssl: { rejectUnauthorized: false },

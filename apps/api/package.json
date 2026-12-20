@@ -11,7 +11,7 @@
     "db:reset": "node src/db/reset.js",
     "db:schema:pg": "node src/db/genererSchemaPostgres.js",
     "notifications:traiter": "node src/scripts/traiterNotifications.js",
-    "test": "node --test src/modules/auth/roles.behavior.test.js src/db/sqlPostgres.test.js"
+    "test": "node --test src/modules/auth/roles.behavior.test.js src/db/sqlPostgres.test.js src/db/garde.test.js"
   },
   "dependencies": {
     "@eduram/shared": "*",
