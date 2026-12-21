@@ -221,7 +221,7 @@ function Discipline() {
           <ul>
             {alerteProtocoles.map((declenchement) => (
               <li key={declenchement.id || declenchement.protocoleNom}>
-                {declenchement.protocoleNom || 'Protocole'} — {declenchement.occurrences || ''}{' '}
+                {declenchement.protocoleNom || 'Protocole'} - {declenchement.occurrences || ''}{' '}
                 occurrence(s)
               </li>
             ))}

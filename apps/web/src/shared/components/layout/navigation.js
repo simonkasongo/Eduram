@@ -60,7 +60,7 @@ export const GROUPES_NAVIGATION = [
     titre: 'Familles et finances',
     liens: [
       { to: '/mes-enfants', label: 'Mes enfants', Icon: IconParent },
-      { to: '/finances', label: 'Frais scolaires', Icon: IconPaiement },
+      { to: '/finances', label: 'État des comptes', Icon: IconPaiement },
       { to: '/reinscription', label: 'Réinscription', Icon: IconReinscription },
     ],
   },

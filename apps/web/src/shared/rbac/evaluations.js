@@ -1,6 +1,6 @@
 /*
  * Fichier généré par `npm run sync:rbac`.
- * Source : packages/shared/src — ne pas modifier ici.
+ * Source : packages/shared/src - ne pas modifier ici.
  */
 /** Types d'évaluation reconnus pour la saisie des cotes. */
 export const TYPES_EVALUATION = Object.freeze([

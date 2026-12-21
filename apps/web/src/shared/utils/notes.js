@@ -28,3 +28,19 @@ export function calculerClassement(evaluationsClasse, eleveIds) {
     })
     .sort((a, b) => b.pourcentage - a.pourcentage);
 }
+
+// Libellé court d'une période : « 1er trimestre », « 2e semestre », « Examen 1 ».
+export function libellePeriode(type, numero) {
+  if (!type) return '';
+  const n = Number(numero);
+  if (type === 'examen') return n ? `Examen ${n}` : 'Examen';
+  return `${n === 1 ? '1er' : `${n}e`} ${type}`;
+}
+
+// Bandes de résultat proposées dans les filtres (pourcentage de la cote).
+export const FILTRES_RESULTAT = [
+  { cle: 'reussite', libelle: 'Réussite (50 % et plus)', teste: (p) => p >= 50 },
+  { cle: 'echec', libelle: 'Échec (moins de 50 %)', teste: (p) => p < 50 },
+  { cle: 'excellence', libelle: 'Très bien (80 % et plus)', teste: (p) => p >= 80 },
+  { cle: 'fragile', libelle: 'À surveiller (50 à 59 %)', teste: (p) => p >= 50 && p < 60 },
+];

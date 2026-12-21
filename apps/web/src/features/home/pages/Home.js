@@ -38,9 +38,9 @@ const modules = [
   {
     id: 'paiement',
     Icon: IconPaiement,
-    title: 'Frais scolaires',
+    title: 'État des comptes',
     description:
-      'Facturation en USD ou en CDF, encaissements en espèces ou par Mobile Money, reçus numérotés et soldes par élève.',
+      'Frais facturés en USD ou en CDF, paiements enregistrés et solde de chaque élève, consultables par les familles.',
   },
   {
     id: 'presence',
@@ -92,14 +92,14 @@ const profils = [
     Icon: IconEcole,
     titre: 'Direction et préfecture des études',
     texte:
-      'Vue d’ensemble des effectifs, des résultats, de la discipline et des encaissements de l’établissement.',
+      'Vue d’ensemble des effectifs, des résultats, de la discipline et des soldes de l’établissement.',
   },
   {
     id: 'administration',
     Icon: IconPaiement,
     titre: 'Secrétariat et économat',
     texte:
-      'Inscriptions, comptes d’accès, facturation et encaissements, avec un état de compte par élève.',
+      'Inscriptions, comptes d’accès et suivi des frais scolaires, avec un état de compte par élève.',
   },
   {
     id: 'enseignants',
@@ -156,7 +156,7 @@ function Home() {
             </div>
             <div className="hero-content">
               <p className="hero-eyebrow">
-                Logiciel de gestion scolaire · République démocratique du Congo
+                Eduram - La plateforme qui fait tourner votre école
               </p>
               <h1 className="hero-title">
                 Toute la vie de votre établissement, de l’inscription au bulletin.
@@ -183,7 +183,7 @@ function Home() {
               <ul className="hero-points">
                 <li>Bulletins conformes EPST</li>
                 <li>Double devise USD et CDF</li>
-                <li>Mobile Money</li>
+                <li>Accessible sur téléphone</li>
               </ul>
             </div>
           </div>

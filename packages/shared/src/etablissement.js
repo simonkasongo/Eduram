@@ -1,4 +1,4 @@
-/** Référentiels établissement — réalités scolaires RDC. */
+/** Référentiels établissement - réalités scolaires RDC. */
 
 export const STATUTS_LEGAUX = Object.freeze([
   { value: 'public', label: 'École publique (État)' },

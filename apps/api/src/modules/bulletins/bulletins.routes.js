@@ -832,7 +832,7 @@ function formaterNombre(valeur, decimales = 2) {
 }
 
 function formaterDate(valeur) {
-  if (!valeur) return '—';
+  if (!valeur) return '-';
   const date = new Date(valeur);
   if (Number.isNaN(date.getTime())) return String(valeur).slice(0, 10);
   const jour = String(date.getDate()).padStart(2, '0');
@@ -844,11 +844,11 @@ function libelleSexe(sexe) {
   const valeur = String(sexe || '').toUpperCase();
   if (valeur === 'M') return 'Masculin';
   if (valeur === 'F') return 'Féminin';
-  return '—';
+  return '-';
 }
 
 function champ(libelle, valeur) {
-  return `<div class="champ"><span class="champ-libelle">${echapper(libelle)}</span><span class="champ-valeur">${echapper(valeur || '—')}</span></div>`;
+  return `<div class="champ"><span class="champ-libelle">${echapper(libelle)}</span><span class="champ-valeur">${echapper(valeur || '-')}</span></div>`;
 }
 
 function coteOuVide(valeur, decimales = 2) {
@@ -876,7 +876,7 @@ function rendreDocumentAnnuel(payload) {
 
   const localisation = [etablissement?.province, etablissement?.ville, etablissement?.commune]
     .filter(Boolean)
-    .join(' — ');
+    .join(' - ');
 
   const nbPeriodesSemestre = (semestre) => semestre.periodeIds.length + 1;
   const colspanSemestres = semestres.reduce((s, sem) => s + nbPeriodesSemestre(sem), 0);
@@ -928,7 +928,7 @@ function rendreDocumentAnnuel(payload) {
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<title>Bulletin — ${echapper(eleve.nomComplet)} — ${echapper(anneeLibelle)}</title>
+<title>Bulletin - ${echapper(eleve.nomComplet)} - ${echapper(anneeLibelle)}</title>
 <style>
   @page { size: A4 landscape; margin: 8mm }
   * { box-sizing: border-box }
@@ -969,7 +969,7 @@ function rendreDocumentAnnuel(payload) {
 <body>
   <header class="entete">
     <p class="republique">République Démocratique du Congo</p>
-    <p class="devise">Justice — Paix — Travail</p>
+    <p class="devise">Justice - Paix - Travail</p>
     <p class="ministere">Ministère de l'Enseignement Primaire, Secondaire et Technique</p>
     <p class="ecole">${echapper(etablissement?.nom || '')}</p>
     <p class="ecole-details">
@@ -978,7 +978,7 @@ function rendreDocumentAnnuel(payload) {
     </p>
   </header>
 
-  <h1 class="titre">Bulletin scolaire — Année ${echapper(anneeLibelle || '')}</h1>
+  <h1 class="titre">Bulletin scolaire - Année ${echapper(anneeLibelle || '')}</h1>
 
   <section class="identite">
     ${champ('Nom', eleve.nom)}
@@ -1029,22 +1029,22 @@ function rendreDocumentAnnuel(payload) {
   <p class="note">Les cases des périodes ou semestres non encore cotés restent vides. Seules les périodes commencées sont concernées.</p>
 
   <section class="synthese">
-    <div class="case"><span class="valeur">${maxima ? `${coteOuVide(total)} / ${coteOuVide(maxima, 0)}` : '—'}</span><span class="libelle">Total des points</span></div>
-    <div class="case"><span class="valeur">${maxima ? `${coteOuVide(pct, 1)} %` : '—'}</span><span class="libelle">Pourcentage</span></div>
-    <div class="case"><span class="valeur">${place ? `${place} / ${effectif}` : '—'}</span><span class="libelle">Place</span></div>
-    <div class="case"><span class="valeur">${echapper(mention || '—')}</span><span class="libelle">Mention</span></div>
+    <div class="case"><span class="valeur">${maxima ? `${coteOuVide(total)} / ${coteOuVide(maxima, 0)}` : '-'}</span><span class="libelle">Total des points</span></div>
+    <div class="case"><span class="valeur">${maxima ? `${coteOuVide(pct, 1)} %` : '-'}</span><span class="libelle">Pourcentage</span></div>
+    <div class="case"><span class="valeur">${place ? `${place} / ${effectif}` : '-'}</span><span class="libelle">Place</span></div>
+    <div class="case"><span class="valeur">${echapper(mention || '-')}</span><span class="libelle">Mention</span></div>
   </section>
 
   <p class="verdict ${reussi ? 'verdict-reussi' : 'verdict-echec'}">
-    ${reussi ? 'Réussi' : 'Échec'} — seuil de réussite ${SEUIL_REUSSITE} %
+    ${reussi ? 'Réussi' : 'Échec'} - seuil de réussite ${SEUIL_REUSSITE} %
   </p>
 
   <section class="signatures">
-    <div class="signature"><div class="trait"></div><p>Le titulaire${classe.titulaireNom ? ` — ${echapper(classe.titulaireNom)}` : ''}</p></div>
+    <div class="signature"><div class="trait"></div><p>Le titulaire${classe.titulaireNom ? ` - ${echapper(classe.titulaireNom)}` : ''}</p></div>
     <div class="signature"><div class="trait"></div><p>Le chef d'établissement</p></div>
     <div class="signature"><div class="trait"></div><p>Le parent / tuteur</p></div>
   </section>
-  <p class="pied">Document généré par Eduram le ${formaterDate(new Date())} — sceau et signatures obligatoires pour toute valeur officielle.</p>
+  <p class="pied">Document généré par Eduram le ${formaterDate(new Date())} - sceau et signatures obligatoires pour toute valeur officielle.</p>
 </body>
 </html>`;
 }
@@ -1077,7 +1077,7 @@ function lignesGroupe(groupe) {
 function rendreDocument({ etablissement, eleve, classe, periode, resultat, groupes }) {
   const localisation = [etablissement?.Province, etablissement?.Ville, etablissement?.Commune]
     .filter(Boolean)
-    .join(' — ');
+    .join(' - ');
   const pct = Number(resultat.pourcentage || 0);
   const reussi = pct >= SEUIL_REUSSITE;
 
@@ -1085,7 +1085,7 @@ function rendreDocument({ etablissement, eleve, classe, periode, resultat, group
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<title>Bulletin — ${echapper(eleve.nomComplet)} — ${echapper(periode.libelle)}</title>
+<title>Bulletin - ${echapper(eleve.nomComplet)} - ${echapper(periode.libelle)}</title>
 <style>
   @page { size: A4; margin: 12mm }
   * { box-sizing: border-box }
@@ -1176,7 +1176,7 @@ function rendreDocument({ etablissement, eleve, classe, periode, resultat, group
     </p>
   </header>
 
-  <h1 class="titre">Bulletin de la ${echapper(periode.libelle)} — Année scolaire ${echapper(periode.anneeLibelle)}</h1>
+  <h1 class="titre">Bulletin de la ${echapper(periode.libelle)} - Année scolaire ${echapper(periode.anneeLibelle)}</h1>
 
   <section class="identite">
     ${champ('Nom', eleve.nom)}
@@ -1222,7 +1222,7 @@ function rendreDocument({ etablissement, eleve, classe, periode, resultat, group
       <span class="libelle">Pourcentage général</span>
     </div>
     <div class="case">
-      <span class="valeur">${resultat.place ? `${resultat.place} / ${resultat.effectif}` : '—'}</span>
+      <span class="valeur">${resultat.place ? `${resultat.place} / ${resultat.effectif}` : '-'}</span>
       <span class="libelle">Place dans la classe</span>
     </div>
     <div class="case">
@@ -1232,13 +1232,13 @@ function rendreDocument({ etablissement, eleve, classe, periode, resultat, group
   </section>
 
   <p class="verdict ${reussi ? 'verdict-reussi' : 'verdict-echec'}">
-    ${reussi ? 'Réussi' : 'Échec'} — seuil de réussite fixé à ${SEUIL_REUSSITE} %
+    ${reussi ? 'Réussi' : 'Échec'} - seuil de réussite fixé à ${SEUIL_REUSSITE} %
   </p>
 
   <section class="signatures">
     <div class="signature">
       <div class="trait"></div>
-      <p class="role">Le titulaire de classe${classe.titulaireNom ? ` — ${echapper(classe.titulaireNom)}` : ''}</p>
+      <p class="role">Le titulaire de classe${classe.titulaireNom ? ` - ${echapper(classe.titulaireNom)}` : ''}</p>
     </div>
     <div class="signature">
       <div class="trait"></div>
@@ -1247,7 +1247,7 @@ function rendreDocument({ etablissement, eleve, classe, periode, resultat, group
   </section>
 
   <p class="pied">
-    Document généré par Eduram le ${formaterDate(new Date())} — sceau et signatures obligatoires pour toute valeur officielle.
+    Document généré par Eduram le ${formaterDate(new Date())} - sceau et signatures obligatoires pour toute valeur officielle.
   </p>
 </body>
 </html>`;

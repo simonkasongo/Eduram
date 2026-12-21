@@ -4,9 +4,22 @@ import { authentifier, exigerPermissions } from '../../middleware/auth.js';
 import { PERMISSIONS, ROLES, estTypeDevoir } from '@eduram/shared';
 import { attributionsAutorisees } from '../notes/saisieNotes.js';
 import { notifierDevoirPublie } from '../../services/notificationsSortantes.js';
+import { ajouterSemestres } from '../../services/semestres.js';
 
 const router = Router();
 router.use(authentifier);
+
+/* Colonnes d'un devoir, avec de quoi le filtrer côté écran : année scolaire,
+   période qui contient l'échéance (hors sessions d'examen). */
+const COLONNES_DEVOIR = `d.*, c.Nom AS CoursNom, cl.Nom AS ClasseNom, a.AnneeScolaireId,
+       an.Libelle AS AnneeLibelle, p.Id AS PeriodeId, p.Type AS PeriodeType, p.Numero AS PeriodeNumero`;
+const JOINTURES_DEVOIR = `JOIN dbo.AttributionCours a ON a.Id = d.AttributionCoursId
+           JOIN dbo.Cours c ON c.Id = a.CoursId
+           JOIN dbo.Classe cl ON cl.Id = a.ClasseId
+           LEFT JOIN dbo.AnneeScolaire an ON an.Id = a.AnneeScolaireId
+           LEFT JOIN dbo.Periode p ON p.AnneeScolaireId = a.AnneeScolaireId
+             AND p.Type <> N'examen'
+             AND d.DateLimite BETWEEN p.DateDebut AND p.DateFin`;
 
 router.get(
   '/',
@@ -16,53 +29,49 @@ router.get(
       let result;
       if (req.utilisateur.role === ROLES.ENSEIGNANT) {
         result = await query(
-          `SELECT d.*, c.Nom AS CoursNom, cl.Nom AS ClasseNom
+          `SELECT ${COLONNES_DEVOIR}
            FROM dbo.Devoir d
-           JOIN dbo.AttributionCours a ON a.Id = d.AttributionCoursId
-           JOIN dbo.Cours c ON c.Id = a.CoursId
-           JOIN dbo.Classe cl ON cl.Id = a.ClasseId
+           ${JOINTURES_DEVOIR}
            WHERE a.EnseignantId = ?
            ORDER BY d.DateLimite DESC`,
           [req.utilisateur.id]
         );
       } else if (req.utilisateur.role === ROLES.ELEVE) {
         result = await query(
-          `SELECT d.*, c.Nom AS CoursNom, cl.Nom AS ClasseNom
+          `SELECT ${COLONNES_DEVOIR}, pe.UtilisateurId AS EleveId, s.Statut AS StatutSoumission
            FROM dbo.Devoir d
-           JOIN dbo.AttributionCours a ON a.Id = d.AttributionCoursId
-           JOIN dbo.Cours c ON c.Id = a.CoursId
-           JOIN dbo.Classe cl ON cl.Id = a.ClasseId
+           ${JOINTURES_DEVOIR}
            JOIN dbo.ProfilEleve pe ON pe.ClasseActuelleId = cl.Id
+           LEFT JOIN dbo.SoumissionDevoir s ON s.DevoirId = d.Id AND s.EleveId = pe.UtilisateurId
            WHERE pe.UtilisateurId = ?
            ORDER BY d.DateLimite DESC`,
           [req.utilisateur.id]
         );
       } else if (req.utilisateur.role === ROLES.PARENT) {
         result = await query(
-          `SELECT d.*, c.Nom AS CoursNom, cl.Nom AS ClasseNom, pe.UtilisateurId AS EleveId
+          `SELECT ${COLONNES_DEVOIR}, pe.UtilisateurId AS EleveId, s.Statut AS StatutSoumission,
+                  ue.Prenom AS ElevePrenom, ue.Nom AS EleveNom
            FROM dbo.Devoir d
-           JOIN dbo.AttributionCours a ON a.Id = d.AttributionCoursId
-           JOIN dbo.Cours c ON c.Id = a.CoursId
-           JOIN dbo.Classe cl ON cl.Id = a.ClasseId
+           ${JOINTURES_DEVOIR}
            JOIN dbo.ProfilEleve pe ON pe.ClasseActuelleId = cl.Id
+           JOIN dbo.Utilisateur ue ON ue.Id = pe.UtilisateurId
            JOIN dbo.ParentEleve lien ON lien.EleveId = pe.UtilisateurId
+           LEFT JOIN dbo.SoumissionDevoir s ON s.DevoirId = d.Id AND s.EleveId = pe.UtilisateurId
            WHERE lien.ParentId = ?
            ORDER BY d.DateLimite DESC`,
           [req.utilisateur.id]
         );
       } else {
         result = await query(
-          `SELECT d.*, c.Nom AS CoursNom, cl.Nom AS ClasseNom
+          `SELECT ${COLONNES_DEVOIR}
            FROM dbo.Devoir d
-           JOIN dbo.AttributionCours a ON a.Id = d.AttributionCoursId
-           JOIN dbo.Cours c ON c.Id = a.CoursId
-           JOIN dbo.Classe cl ON cl.Id = a.ClasseId
+           ${JOINTURES_DEVOIR}
            WHERE cl.EtablissementId = ?
            ORDER BY d.DateLimite DESC`,
           [req.utilisateur.etablissementId]
         );
       }
-      return res.json(result.recordset);
+      return res.json(await ajouterSemestres(result.recordset));
     } catch (err) {
       return next(err);
     }

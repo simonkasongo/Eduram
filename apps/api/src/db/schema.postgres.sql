@@ -484,7 +484,7 @@ CREATE TABLE "ConfigurationModule" (
 );
 
 /* ------------------------------------------------------------------ */
-/* SOI — suivi des observations et interventions                        */
+/* SOI - suivi des observations et interventions                        */
 /* ------------------------------------------------------------------ */
 
 /* Banque de descripteurs gradués. EtablissementId NULL = descripteur du

@@ -18,7 +18,7 @@ const cible = join(racine, 'apps', 'web', 'src', 'shared', 'rbac');
 const ENTETE = [
   '/*',
   ' * Fichier généré par `npm run sync:rbac`.',
-  ' * Source : packages/shared/src — ne pas modifier ici.',
+  ' * Source : packages/shared/src - ne pas modifier ici.',
   ' */',
   '',
 ].join('\n');
@@ -36,4 +36,4 @@ for (const nom of fichiers) {
   await writeFile(join(cible, nom), ENTETE + retirerExtensions(contenu), 'utf8');
 }
 
-console.log(`sync:rbac — ${fichiers.length} fichier(s) copié(s) vers apps/web/src/shared/rbac`);
+console.log(`sync:rbac - ${fichiers.length} fichier(s) copié(s) vers apps/web/src/shared/rbac`);

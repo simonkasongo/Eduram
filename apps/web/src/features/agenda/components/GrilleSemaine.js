@@ -37,24 +37,19 @@ function GrilleSemaine({ jours, creneaux, devoirs, evaluations, dateAujourdhui }
               {creneauxDuJour.map((creneau) => (
                 <article key={creneau.id} className="agenda-creneau">
                   <p className="agenda-creneau-heure">
-                    {creneau.heureDebut} – {creneau.heureFin}
+                    {creneau.heureDebut} - {creneau.heureFin}
                   </p>
                   <p className="agenda-creneau-cours">{creneau.coursNom}</p>
-                  <p className="agenda-creneau-detail">
-                    {[
-                      creneau.salle ? `Salle ${creneau.salle}` : null,
-                      creneau.enseignantNom || null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
+                  {creneau.enseignantNom && (
+                    <p className="agenda-creneau-detail">{creneau.enseignantNom}</p>
+                  )}
                 </article>
               ))}
 
               {devoirsDuJour.map((devoir) => (
                 <p key={`devoir-${devoir.id}`} className="agenda-pastille agenda-pastille-devoir">
                   <span className="agenda-pastille-etiquette">À remettre</span>
-                  {devoir.coursNom ? `${devoir.coursNom} — ` : ''}
+                  {devoir.coursNom ? `${devoir.coursNom} - ` : ''}
                   {devoir.titre}
                 </p>
               ))}
@@ -65,7 +60,7 @@ function GrilleSemaine({ jours, creneaux, devoirs, evaluations, dateAujourdhui }
                   className="agenda-pastille agenda-pastille-evaluation"
                 >
                   <span className="agenda-pastille-etiquette">Évaluation</span>
-                  {evaluation.coursNom ? `${evaluation.coursNom} — ` : ''}
+                  {evaluation.coursNom ? `${evaluation.coursNom} - ` : ''}
                   {evaluation.intitule}
                 </p>
               ))}
@@ -92,7 +87,6 @@ GrilleSemaine.propTypes = {
       jour: PropTypes.string,
       heureDebut: PropTypes.string,
       heureFin: PropTypes.string,
-      salle: PropTypes.string,
       coursNom: PropTypes.string,
       enseignantNom: PropTypes.string,
     })

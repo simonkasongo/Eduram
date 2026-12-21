@@ -1,31 +1,15 @@
-import { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
   formaterMontant,
   libelleMethodePaiement,
   libelleOperateur,
 } from '../../../shared/rbac';
-import { imprimerRecu } from '../imprimerRecu';
-import { Button, DataTable, useToast } from '../../../shared/components/ui';
+import { DataTable } from '../../../shared/components/ui';
 import { formaterDate } from '../../../shared/utils/dates';
 import './TableauPaiements.css';
 
-/** Encaissements d'une facture, avec réimpression du reçu. */
+/** Paiements déjà enregistrés pour une facture (consultation seule). */
 function TableauPaiements({ lignes }) {
-  const [enCours, setEnCours] = useState(null);
-  const toast = useToast();
-
-  const imprimer = async (paiementId) => {
-    setEnCours(paiementId);
-    try {
-      await imprimerRecu(paiementId);
-    } catch (err) {
-      toast.error(err.message, { title: 'Impression du reçu' });
-    } finally {
-      setEnCours(null);
-    }
-  };
-
   const colonnes = [
     { key: 'date', header: 'Date', render: (l) => formaterDate(l.date), nowrap: true },
     {
@@ -54,20 +38,8 @@ function TableauPaiements({ lignes }) {
       key: 'recu',
       header: 'Reçu',
       align: 'right',
-      render: (l) =>
-        l.recuNumero ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => imprimer(l.id)}
-            loading={enCours === l.id}
-            aria-label={`Imprimer le reçu ${l.recuNumero}`}
-          >
-            {l.recuNumero}
-          </Button>
-        ) : (
-          '—'
-        ),
+      nowrap: true,
+      render: (l) => l.recuNumero || '-',
     },
   ];
 
@@ -78,8 +50,8 @@ function TableauPaiements({ lignes }) {
       pageSize={25}
       rowKey="id"
       dense
-      caption="Encaissements"
-      empty={<p className="tableau-paiements-vide">Aucun encaissement pour l’instant.</p>}
+      caption="Paiements enregistrés"
+      empty={<p className="tableau-paiements-vide">Aucun paiement enregistré.</p>}
     />
   );
 }

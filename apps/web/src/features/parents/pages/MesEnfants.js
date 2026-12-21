@@ -117,11 +117,11 @@ function MesEnfants() {
                 </div>
                 <div>
                   <dt>Niveau</dt>
-                  <dd>{enfant.niveau || '—'}</dd>
+                  <dd>{enfant.niveau || '-'}</dd>
                 </div>
                 <div>
                   <dt>Statut</dt>
-                  <dd>{enfant.statutScolaire || '—'}</dd>
+                  <dd>{enfant.statutScolaire || '-'}</dd>
                 </div>
               </dl>
             </article>

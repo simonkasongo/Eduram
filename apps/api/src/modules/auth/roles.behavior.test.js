@@ -152,7 +152,7 @@ test('élève n’accède pas au contexte de saisie des notes (403)', async () =
   assert.equal(res.status, 403);
 });
 
-test('économe : encaissement d’une facture d’élève avec reçu', async () => {
+test('économe : consultation des factures, sans encaissement possible', async () => {
   const { body } = await login(server, 'econome.boboto@eduram.cd');
   const etats = await getAvecToken(server, '/api/finances/etat-comptes', body.token);
   const eleve = etats.body.find((e) => Number(e.Solde) > 0);
@@ -167,15 +167,13 @@ test('économe : encaissement d’une facture d’élève avec reçu', async () 
   assert.ok(factures.body.every((f) => f.EleveId === eleve.EleveId));
   const facture = factures.body.find((f) => Number(f.Solde) > 0);
 
-  const paiement = await postAvecToken(server, '/api/finances/paiements', body.token, {
-    factureId: facture.Id,
-    montant: 1,
-    devise: facture.Devise,
-    methode: 'especes',
+  // La plateforme ne fournit que l'état des comptes : aucune route d'encaissement.
+  const paiement = await fetch(`http://127.0.0.1:${server.address().port}/api/finances/paiements`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${body.token}` },
+    body: JSON.stringify({ factureId: facture.Id, montant: 1, devise: facture.Devise, methode: 'especes' }),
   });
-  assert.equal(paiement.status, 201);
-  assert.ok(paiement.body.paiement.RecuNumero);
-  assert.equal(Number(paiement.body.facture.Solde), Number(facture.Solde) - 1);
+  assert.equal(paiement.status, 404);
 });
 
 function jourLocal(decalageJours = 0) {
@@ -387,7 +385,7 @@ test('le tableau de bord donne à chaque rôle ses propres indicateurs', async (
   };
   assert.deepEqual(await cles('prof1.boboto@eduram.cd'), ['classes', 'appel', 'devoirs']);
   assert.deepEqual(await cles('parent.boboto@eduram.cd'), ['devoirs', 'absences', 'solde']);
-  assert.deepEqual(await cles('econome.boboto@eduram.cd'), ['impayes', 'encaisse']);
+  assert.deepEqual(await cles('econome.boboto@eduram.cd'), ['impayes']);
   const direction = await cles('directeur.boboto@eduram.cd');
   for (const cle of ['impayes', 'justifications', 'reinscriptions', 'alertes']) {
     assert.ok(direction.includes(cle), cle);
@@ -490,50 +488,6 @@ test('un cours ne peut pas être attribué deux fois dans la même classe', asyn
   );
   assert.equal(doublon.status, 409);
   assert.match(doublon.body.message, /déjà attribué/);
-});
-
-test('des encaissements simultanés gardent un solde juste et des reçus distincts', async () => {
-  const { body } = await login(server, 'econome.boboto@eduram.cd');
-  const etats = await getAvecToken(server, '/api/finances/etat-comptes', body.token);
-  const eleve = etats.body.find((e) => Number(e.Solde) >= 10);
-  const factures = await getAvecToken(server, `/api/finances/factures?eleveId=${eleve.EleveId}`, body.token);
-  const facture = factures.body.find((f) => Number(f.Solde) >= 10);
-
-  const reponses = await Promise.all(
-    [1, 2, 3].map(() =>
-      postAvecToken(server, '/api/finances/paiements', body.token, {
-        factureId: facture.Id,
-        montant: 1,
-        devise: facture.Devise,
-        methode: 'especes',
-      })
-    )
-  );
-  assert.deepEqual(reponses.map((r) => r.status), [201, 201, 201]);
-  const recus = reponses.map((r) => r.body.paiement.RecuNumero);
-  assert.equal(new Set(recus).size, 3);
-
-  const apres = await getAvecToken(server, `/api/finances/factures?eleveId=${eleve.EleveId}`, body.token);
-  const finale = apres.body.find((f) => f.Id === facture.Id);
-  assert.equal(Number(finale.Solde), Number(facture.Solde) - 3);
-  assert.equal(Number(finale.MontantPaye), Number(facture.MontantPaye) + 3);
-});
-
-test('une facture entièrement réglée passe au statut « solde »', async () => {
-  const { body } = await login(server, 'econome.boboto@eduram.cd');
-  const etats = await getAvecToken(server, '/api/finances/etat-comptes', body.token);
-  const eleve = etats.body.find((e) => Number(e.Solde) > 0 && e.Devise === 'USD');
-  const factures = await getAvecToken(server, `/api/finances/factures?eleveId=${eleve.EleveId}`, body.token);
-  const facture = factures.body.find((f) => Number(f.Solde) > 0);
-  const r = await postAvecToken(server, '/api/finances/paiements', body.token, {
-    factureId: facture.Id,
-    montant: Number(facture.Solde),
-    devise: facture.Devise,
-    methode: 'especes',
-  });
-  assert.equal(r.status, 201);
-  assert.equal(r.body.facture.Statut, 'solde');
-  assert.equal(Number(r.body.facture.Solde), 0);
 });
 
 test('une nouvelle école s’inscrit malgré les contraintes du schéma', async () => {

@@ -46,7 +46,7 @@ function FormulaireJustification({
     <form className="formulaire-justification" onSubmit={gererEnvoi}>
       <p className="formulaire-justification-intro">
         {absence
-          ? `Absence du ${dateAbsence} — ${absence.eleveNom}`
+          ? `Absence du ${dateAbsence} - ${absence.eleveNom}`
           : 'Annoncez une absence à venir : l’école en sera informée avant l’appel.'}
       </p>
 

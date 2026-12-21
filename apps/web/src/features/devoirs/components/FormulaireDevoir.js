@@ -93,7 +93,7 @@ function FormulaireDevoir({ onCree, onAnnuler }) {
           <Select value={valeurs.attributionCoursId} onChange={modifier('attributionCoursId')}>
             {attributions.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.coursNom} — {a.classeNom}
+                {a.coursNom} - {a.classeNom}
               </option>
             ))}
           </Select>

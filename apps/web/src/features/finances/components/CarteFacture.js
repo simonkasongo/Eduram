@@ -12,8 +12,8 @@ const STATUTS = {
 };
 
 /**
- * Une facture dans sa devise, ses encaissements, et un emplacement libre
- * (children) pour une action comme le formulaire d'encaissement.
+ * Une facture dans sa devise et les paiements déjà enregistrés, avec un
+ * emplacement libre (children) pour un complément d'information.
  */
 function CarteFacture({ facture, children }) {
   const devise = facture.devise || DEVISES.USD;

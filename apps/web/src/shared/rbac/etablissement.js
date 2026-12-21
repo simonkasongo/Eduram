@@ -1,8 +1,8 @@
 /*
  * Fichier généré par `npm run sync:rbac`.
- * Source : packages/shared/src — ne pas modifier ici.
+ * Source : packages/shared/src - ne pas modifier ici.
  */
-/** Référentiels établissement — réalités scolaires RDC. */
+/** Référentiels établissement - réalités scolaires RDC. */
 
 export const STATUTS_LEGAUX = Object.freeze([
   { value: 'public', label: 'École publique (État)' },

@@ -77,7 +77,7 @@ function FormulaireIntervention({ eleves, observations, onEnregistrer }) {
             {eleves.map((eleve) => (
               <option key={eleve.Id} value={eleve.Id}>
                 {[eleve.Prenom, eleve.Postnom, eleve.Nom].filter(Boolean).join(' ')}
-                {eleve.ClasseNom ? ` — ${eleve.ClasseNom}` : ''}
+                {eleve.ClasseNom ? ` - ${eleve.ClasseNom}` : ''}
               </option>
             ))}
           </select>
@@ -104,7 +104,7 @@ function FormulaireIntervention({ eleves, observations, onEnregistrer }) {
             <option value="">Aucune (intervention autonome)</option>
             {observationsRattachables.map((observation) => (
               <option key={observation.id} value={observation.id}>
-                {formaterDate(observation.dateObservation)} — {observation.descripteur}
+                {formaterDate(observation.dateObservation)} - {observation.descripteur}
               </option>
             ))}
           </select>

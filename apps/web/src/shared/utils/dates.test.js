@@ -23,9 +23,9 @@ test('formaterDate propose plusieurs styles', () => {
 });
 
 test('formaterDate renvoie un tiret pour une valeur absente ou illisible', () => {
-  expect(formaterDate(null)).toBe('—');
-  expect(formaterDate('')).toBe('—');
-  expect(formaterDate('pas une date')).toBe('—');
+  expect(formaterDate(null)).toBe('-');
+  expect(formaterDate('')).toBe('-');
+  expect(formaterDate('pas une date')).toBe('-');
   expect(formaterDate(undefined, 'court', '')).toBe('');
 });
 
@@ -46,5 +46,5 @@ test('dateDuJourIso utilise le jour local, pas le jour UTC', () => {
 test('formaterNombre utilise les séparateurs français', () => {
   expect(texte(formaterNombre(2850))).toBe('2 850');
   expect(formaterNombre(12.345)).toBe('12,35');
-  expect(formaterNombre('abc')).toBe('—');
+  expect(formaterNombre('abc')).toBe('-');
 });

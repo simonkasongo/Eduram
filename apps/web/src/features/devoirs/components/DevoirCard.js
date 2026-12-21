@@ -23,6 +23,7 @@ function DevoirCard({ devoir, coursNom, statut, children }) {
       </div>
       <p className="devoir-card-description">{devoir.description}</p>
       <p className="devoir-card-dates">
+        {devoir.eleveNom ? `${devoir.eleveNom} · ` : ''}
         {devoir.classeNom ? `${devoir.classeNom} · ` : ''}
         À rendre pour le <strong>{formaterDate(devoir.dateLimite, 'complet')}</strong>
         {devoir.noteSur != null ? ` · Sur ${devoir.noteSur} points` : ''}
@@ -41,6 +42,7 @@ DevoirCard.propTypes = {
     noteSur: PropTypes.number,
     coursNom: PropTypes.string,
     classeNom: PropTypes.string,
+    eleveNom: PropTypes.string,
   }).isRequired,
   coursNom: PropTypes.string,
   statut: PropTypes.oneOf(['a_rendre', 'rendu', 'retard', 'non_rendu']),

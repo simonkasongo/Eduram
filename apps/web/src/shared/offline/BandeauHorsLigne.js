@@ -71,8 +71,8 @@ function BandeauHorsLigne() {
 
   const libelle = horsLigne
     ? enAttente > 0
-      ? `Hors ligne — ${enAttente} saisie(s) conservée(s) sur cet appareil.`
-      : 'Hors ligne — les saisies de notes et de présences seront enregistrées ici.'
+      ? `Hors ligne - ${enAttente} saisie(s) conservée(s) sur cet appareil.`
+      : 'Hors ligne - les saisies de notes et de présences seront enregistrées ici.'
     : syncEnCours
       ? `Synchronisation de ${enAttente} saisie(s)…`
       : message || `${enAttente} saisie(s) en attente de synchronisation.`;

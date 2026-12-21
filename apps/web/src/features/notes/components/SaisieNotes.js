@@ -131,7 +131,7 @@ function SaisieNotes({ onEnregistre, onAnnuler }) {
         ...resultat,
         intitule: entete.intitule.trim(),
         eleveIds: saisies.map((e) => e.id),
-        cours: attribution ? `${attribution.coursNom} — ${attribution.classeNom}` : '',
+        cours: attribution ? `${attribution.coursNom} - ${attribution.classeNom}` : '',
       });
     } catch (err) {
       setErreur(err.message);
@@ -161,7 +161,7 @@ function SaisieNotes({ onEnregistre, onAnnuler }) {
 
   const colonnes = [
     { key: 'nom', header: 'Élève', primary: true },
-    { key: 'matricule', header: 'Matricule', render: (e) => e.matricule || '—', nowrap: true },
+    { key: 'matricule', header: 'Matricule', render: (e) => e.matricule || '-', nowrap: true },
     {
       key: 'cote',
       header: maximumValide ? `Cote sur ${maximum}` : 'Cote',
@@ -178,7 +178,7 @@ function SaisieNotes({ onEnregistre, onAnnuler }) {
               }
               aria-label={`Cote de ${e.nom}`}
               aria-invalid={message ? true : undefined}
-              placeholder="—"
+              placeholder="-"
             />
             {message && <span className="saisie-notes-cote-erreur">{message}</span>}
           </div>
@@ -194,7 +194,7 @@ function SaisieNotes({ onEnregistre, onAnnuler }) {
           <Select value={entete.attributionCoursId} onChange={modifierEntete('attributionCoursId')}>
             {contexte.attributions.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.coursNom} — {a.classeNom}
+                {a.coursNom} - {a.classeNom}
               </option>
             ))}
           </Select>

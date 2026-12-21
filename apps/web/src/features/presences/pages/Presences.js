@@ -94,7 +94,7 @@ function Presences() {
         subtitle={
           presences.length === 0
             ? 'Aucune présence enregistrée pour l’instant.'
-            : `Taux de présence ${taux} % — ${pluriel(compteurs.present || 0, 'présence')}, ` +
+            : `Taux de présence ${taux} % - ${pluriel(compteurs.present || 0, 'présence')}, ` +
               `${compteurs.retard || 0} retard${(compteurs.retard || 0) > 1 ? 's' : ''}, ` +
               `${pluriel(compteurs.absent || 0, 'absence')}.`
         }

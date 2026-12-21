@@ -180,44 +180,22 @@ async function pourGestion(utilisateur) {
   const indicateurs = [];
 
   if (peut(PERMISSIONS.FINANCES_READ)) {
-    const [impayes, encaisse] = await Promise.all([
-      query(
-        `SELECT f.Devise, SUM(f.Solde) AS Total FROM dbo.Facture f
-         JOIN dbo.FraisScolaire fs ON fs.Id = f.FraisScolaireId
-         WHERE fs.EtablissementId = ? AND f.Solde > 0
-         GROUP BY f.Devise`,
-        [etab]
-      ),
-      query(
-        `SELECT p.Devise, SUM(p.Montant) AS Total FROM dbo.Paiement p
-         JOIN dbo.Facture f ON f.Id = p.FactureId
-         JOIN dbo.FraisScolaire fs ON fs.Id = f.FraisScolaireId
-         WHERE fs.EtablissementId = ? AND p.Statut = N'confirme'
-           AND p.DatePaiement = CONVERT(date, GETDATE())
-         GROUP BY p.Devise`,
-        [etab]
-      ),
-    ]);
-    const restes = montants(impayes.recordset);
-    const jour = montants(encaisse.recordset);
-    indicateurs.push(
-      {
-        cle: 'impayes',
-        libelle: 'Reste à encaisser',
-        valeur: restes,
-        detail: restes.length ? 'Soldes ouverts de l’année.' : 'Aucun impayé.',
-        ton: restes.length ? 'warning' : 'success',
-        route: '/finances',
-      },
-      {
-        cle: 'encaisse',
-        libelle: 'Encaissé aujourd’hui',
-        valeur: jour,
-        detail: jour.length ? 'Paiements confirmés du jour.' : 'Aucun paiement aujourd’hui.',
-        ton: 'neutral',
-        route: '/finances',
-      }
+    const impayes = await query(
+      `SELECT f.Devise, SUM(f.Solde) AS Total FROM dbo.Facture f
+       JOIN dbo.FraisScolaire fs ON fs.Id = f.FraisScolaireId
+       WHERE fs.EtablissementId = ? AND f.Solde > 0
+       GROUP BY f.Devise`,
+      [etab]
     );
+    const restes = montants(impayes.recordset);
+    indicateurs.push({
+      cle: 'impayes',
+      libelle: 'Soldes impayés',
+      valeur: restes,
+      detail: restes.length ? 'Frais restant dus pour l’année.' : 'Aucun impayé.',
+      ton: restes.length ? 'warning' : 'success',
+      route: '/finances',
+    });
   }
 
   if (peut(PERMISSIONS.ABSENCES_VALIDER)) {

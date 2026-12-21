@@ -85,7 +85,7 @@ function FormulaireObservation({ descripteurs, eleves, onEnregistrer }) {
             {eleves.map((eleve) => (
               <option key={eleve.Id} value={eleve.Id}>
                 {[eleve.Prenom, eleve.Postnom, eleve.Nom].filter(Boolean).join(' ')}
-                {eleve.ClasseNom ? ` — ${eleve.ClasseNom}` : ''}
+                {eleve.ClasseNom ? ` - ${eleve.ClasseNom}` : ''}
               </option>
             ))}
           </select>

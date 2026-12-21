@@ -46,3 +46,13 @@ export function tauxDeRendu(devoir, eleveIds, soumissions) {
 
   return Math.round((nombreRendus / eleveIds.length) * 100);
 }
+
+// Statut de remise d'un devoir pour l'élève concerné (vue élève ou parent),
+// à partir de la remise enregistrée, sinon de l'échéance.
+const STATUTS_REMISE = { remis: 'rendu', en_retard: 'retard', non_remis: 'non_rendu' };
+
+export function statutRemise(devoir, aujourdhuiIso) {
+  if (devoir.statutSoumission) return STATUTS_REMISE[devoir.statutSoumission] || null;
+  const echeance = String(devoir.dateLimite || '').slice(0, 10);
+  return echeance && echeance < aujourdhuiIso ? 'non_rendu' : 'a_rendre';
+}

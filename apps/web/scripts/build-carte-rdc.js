@@ -19,7 +19,7 @@ const outlineSvg = `<?xml version="1.0" encoding="UTF-8"?>
 
 fs.writeFileSync(path.join(root, 'src/assets/carte-rdc-outline.svg'), outlineSvg);
 
-const component = `/** Contour RDC — fond transparent, traits blancs (tracé depuis la silhouette). */
+const component = `/** Contour RDC - fond transparent, traits blancs (tracé depuis la silhouette). */
 export const CARTE_RDC_PATH = ${JSON.stringify(d)};
 
 export function CarteRdc({ className = '' }) {
@@ -49,4 +49,4 @@ export default CarteRdc;
 
 fs.writeFileSync(path.join(root, 'src/shared/components/icons/CarteRdc.js'), component);
 
-console.log('OK — SVG outline + composant CarteRdc générés');
+console.log('OK - SVG outline + composant CarteRdc générés');

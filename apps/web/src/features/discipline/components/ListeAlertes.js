@@ -42,7 +42,7 @@ function ListeAlertes({ declenchements, peutTraiter, onTraiter }) {
           {alerte.traite ? (
             <p className="soi-carte-commentaire">
               Traitée{alerte.traiteParNom ? ` par ${alerte.traiteParNom}` : ''}
-              {alerte.commentaire ? ` — ${alerte.commentaire}` : ''}
+              {alerte.commentaire ? ` - ${alerte.commentaire}` : ''}
             </p>
           ) : (
             peutTraiter && (

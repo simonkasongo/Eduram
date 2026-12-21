@@ -8,6 +8,7 @@ export { default as ConfirmDialog } from './ConfirmDialog';
 export { default as DataTable } from './DataTable';
 export { default as EmptyState } from './EmptyState';
 export { default as FeatureCard } from './FeatureCard';
+export { default as FilterPanel } from './FilterPanel';
 export { Field, Input, Select, Textarea } from './Field';
 export { default as Modal } from './Modal';
 export { default as PageHeader } from './PageHeader';

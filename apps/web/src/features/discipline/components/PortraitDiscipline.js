@@ -114,7 +114,7 @@ function PortraitDiscipline({ portrait, classes, classeId, depuis, onFiltrer, on
             rows={portrait.elevesAsuivre}
             columns={[
               { key: 'eleveNom', header: 'Élève', primary: true },
-              { key: 'classe', header: 'Classe', render: (l) => l.classeNom || '—' },
+              { key: 'classe', header: 'Classe', render: (l) => l.classeNom || '-' },
               {
                 key: 'a_modifier',
                 header: 'À modifier',

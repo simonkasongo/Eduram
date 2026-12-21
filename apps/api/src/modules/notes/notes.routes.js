@@ -2,11 +2,24 @@ import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions, exigerRoles } from '../../middleware/auth.js';
 import { PERMISSIONS, ROLES, ROLES_SAISIE_NOTES } from '@eduram/shared';
+import { ajouterSemestres } from '../../services/semestres.js';
 import { contexteSaisie, ErreurSaisie, insererNote, preparerNotes } from './saisieNotes.js';
 import { classesAutorisees } from '../presences/saisiePresences.js';
 
 const router = Router();
 router.use(authentifier);
+
+/* Colonnes d'une évaluation, avec de quoi la filtrer côté écran : classe,
+   année scolaire et période (type et numéro). */
+const COLONNES_EVALUATION = `e.*, c.Nom AS CoursNom, u.Nom AS EleveNom, u.Prenom AS ElevePrenom,
+       cl.Nom AS ClasseNom, a.AnneeScolaireId, an.Libelle AS AnneeLibelle,
+       p.Type AS PeriodeType, p.Numero AS PeriodeNumero`;
+const JOINTURES_EVALUATION = `JOIN dbo.AttributionCours a ON a.Id = e.AttributionCoursId
+           JOIN dbo.Cours c ON c.Id = a.CoursId
+           JOIN dbo.Utilisateur u ON u.Id = e.EleveId
+           JOIN dbo.Classe cl ON cl.Id = a.ClasseId
+           LEFT JOIN dbo.AnneeScolaire an ON an.Id = a.AnneeScolaireId
+           LEFT JOIN dbo.Periode p ON p.Id = e.PeriodeId`;
 
 async function elevesVisibles(utilisateur) {
   if (utilisateur.role === ROLES.ELEVE) return [utilisateur.id];
@@ -31,33 +44,27 @@ router.get(
         if (eleves.length === 0) return res.json([]);
         const placeholders = eleves.map(() => '?').join(',');
         result = await query(
-          `SELECT e.*, c.Nom AS CoursNom, u.Nom AS EleveNom, u.Prenom AS ElevePrenom
+          `SELECT ${COLONNES_EVALUATION}
            FROM dbo.Evaluation e
-           JOIN dbo.AttributionCours a ON a.Id = e.AttributionCoursId
-           JOIN dbo.Cours c ON c.Id = a.CoursId
-           JOIN dbo.Utilisateur u ON u.Id = e.EleveId
+           ${JOINTURES_EVALUATION}
            WHERE e.EleveId IN (${placeholders}) AND e.Publie = 1
            ORDER BY e.DateEvaluation DESC`,
           eleves
         );
       } else if (req.utilisateur.role === ROLES.ENSEIGNANT) {
         result = await query(
-          `SELECT e.*, c.Nom AS CoursNom, u.Nom AS EleveNom, u.Prenom AS ElevePrenom
+          `SELECT ${COLONNES_EVALUATION}
            FROM dbo.Evaluation e
-           JOIN dbo.AttributionCours a ON a.Id = e.AttributionCoursId
-           JOIN dbo.Cours c ON c.Id = a.CoursId
-           JOIN dbo.Utilisateur u ON u.Id = e.EleveId
+           ${JOINTURES_EVALUATION}
            WHERE a.EnseignantId = ?
            ORDER BY e.DateEvaluation DESC`,
           [req.utilisateur.id]
         );
       } else {
         result = await query(
-          `SELECT e.*, c.Nom AS CoursNom, u.Nom AS EleveNom, u.Prenom AS ElevePrenom
+          `SELECT ${COLONNES_EVALUATION}
            FROM dbo.Evaluation e
-           JOIN dbo.AttributionCours a ON a.Id = e.AttributionCoursId
-           JOIN dbo.Cours c ON c.Id = a.CoursId
-           JOIN dbo.Utilisateur u ON u.Id = e.EleveId
+           ${JOINTURES_EVALUATION}
            JOIN dbo.Classe cl ON cl.Id = a.ClasseId
            WHERE cl.EtablissementId = ?
            ORDER BY e.DateEvaluation DESC`,
@@ -65,7 +72,7 @@ router.get(
         );
       }
 
-      return res.json(result.recordset);
+      return res.json(await ajouterSemestres(result.recordset));
     } catch (err) {
       return next(err);
     }

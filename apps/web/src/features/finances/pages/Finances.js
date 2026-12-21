@@ -1,13 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
-import {
-  PERMISSIONS,
-  ROLES,
-  ROLES_GESTION_FINANCES,
-  formaterMontant,
-  roleAPermission,
-} from '../../../shared/rbac';
+import { ROLES, formaterMontant } from '../../../shared/rbac';
 import {
   Alert,
   Badge,
@@ -20,12 +14,9 @@ import {
   Modal,
   PageHeader,
   Select,
-  useToast,
 } from '../../../shared/components/ui';
 import { IconPaiement } from '../../../shared/components/icons/Icons';
 import DetailCompte from '../components/DetailCompte';
-import TauxChange from '../components/TauxChange';
-import { formaterDate } from '../../../shared/utils/dates';
 import './Finances.css';
 
 const STATUTS_COMPTE = {
@@ -61,13 +52,6 @@ function Finances() {
   );
   const nombreFiltresActifs = Object.values(filtres).filter(Boolean).length;
   const [compteOuvert, setCompteOuvert] = useState(null);
-  const [tauxOuvert, setTauxOuvert] = useState(false);
-  const [taux, setTaux] = useState(null);
-  const toast = useToast();
-  // Encaissement au guichet : économat et direction.
-  const peutEncaisser =
-    ROLES_GESTION_FINANCES.includes(utilisateur.role) &&
-    roleAPermission(utilisateur.role, PERMISSIONS.FINANCES_MANAGE);
 
   const charger = async (params = filtres) => {
     setChargement(true);
@@ -90,35 +74,6 @@ function Finances() {
     charger();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (!peutEncaisser) return;
-    eduramApi.finances
-      .taux()
-      .then(setTaux)
-      .catch(() => setTaux(null));
-  }, [peutEncaisser]);
-
-  /** Après un encaissement : mise à jour des soldes sans squelette de chargement. */
-  const rafraichir = () => {
-    eduramApi.finances
-      .etatComptes(filtres)
-      .then(setEtats)
-      .catch(() => {});
-  };
-
-  const enregistrerTaux = async (payload) => {
-    const enregistre = await eduramApi.finances.definirTaux(payload);
-    const nouveau = await eduramApi.finances.taux().catch(() => null);
-    setTaux(nouveau);
-    setTauxOuvert(false);
-    const valeur = `1 USD = ${Number(enregistre.taux).toLocaleString('fr-FR')} FC`;
-    toast.success(
-      nouveau && nouveau.taux === enregistre.taux && !nouveau.valeurIndicative
-        ? `Taux enregistré : ${valeur}.`
-        : `Taux enregistré : ${valeur}, appliqué à partir du ${formaterDate(enregistre.dateEffet, 'long')}.`
-    );
-  };
 
   // Totaux par devise : additionner des USD et des CDF n'aurait pas de sens.
   const totaux = useMemo(() => {
@@ -163,7 +118,7 @@ function Finances() {
     <div className="finances-page app-page">
       <PageHeader
         eyebrow="Familles et finances"
-        title="Frais scolaires"
+        title="État des comptes"
         subtitle={
           chargement
             ? 'Situation des frais scolaires par élève.'
@@ -171,44 +126,7 @@ function Finances() {
                 .filter(Boolean)
                 .join(' · ')
         }
-        actions={
-          peutEncaisser && (
-            <Button variant="secondary" onClick={() => setTauxOuvert(true)}>
-              Taux de change
-            </Button>
-          )
-        }
       />
-
-      {peutEncaisser && taux?.valeurIndicative && (
-        <Alert
-          tone="warning"
-          title="Aucun taux de change enregistré"
-          action={
-            <Button size="sm" variant="secondary" onClick={() => setTauxOuvert(true)}>
-              Saisir le taux
-            </Button>
-          }
-        >
-          Les encaissements en francs congolais utilisent la valeur indicative de{' '}
-          {Number(taux.taux).toLocaleString('fr-FR')} FC pour 1 USD.
-        </Alert>
-      )}
-
-      {peutEncaisser && (
-        <Modal
-          open={tauxOuvert}
-          onClose={() => setTauxOuvert(false)}
-          title="Taux de change"
-          description="Taux USD → CDF appliqué aux encaissements en francs congolais."
-        >
-          {taux ? (
-            <TauxChange taux={taux} onEnregistrer={enregistrerTaux} />
-          ) : (
-            <LoadingState label="Chargement du taux…" />
-          )}
-        </Modal>
-      )}
 
       <Modal
         open={Boolean(compteOuvert)}
@@ -221,12 +139,7 @@ function Finances() {
         size="lg"
       >
         {compteOuvert && (
-          <DetailCompte
-            eleveId={compteOuvert.EleveId}
-            peutEncaisser={peutEncaisser}
-            taux={taux}
-            onPaiement={rafraichir}
-          />
+          <DetailCompte eleveId={compteOuvert.EleveId} />
         )}
       </Modal>
 
@@ -326,8 +239,8 @@ function Finances() {
               render: nomEleve,
             },
             { key: 'Matricule', header: 'Matricule', nowrap: true },
-            { key: 'classe', header: 'Classe', render: (e) => e.ClasseNom || '—' },
-            { key: 'option', header: 'Option', render: (e) => e.OptionScolaire || '—' },
+            { key: 'classe', header: 'Classe', render: (e) => e.ClasseNom || '-' },
+            { key: 'option', header: 'Option', render: (e) => e.OptionScolaire || '-' },
             {
               key: 'du',
               header: 'Dû',
@@ -363,16 +276,11 @@ function Finances() {
               key: 'actions',
               header: <span className="ui-visuellement-cache">Actions</span>,
               align: 'right',
-              render: (e) =>
-                peutEncaisser && Number(e.Solde) > 0 ? (
-                  <Button size="sm" variant="secondary" onClick={() => setCompteOuvert(e)}>
-                    Encaisser
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="ghost" onClick={() => setCompteOuvert(e)}>
-                    Détail
-                  </Button>
-                ),
+              render: (e) => (
+                <Button size="sm" variant="secondary" onClick={() => setCompteOuvert(e)}>
+                  Détail
+                </Button>
+              ),
             },
           ]}
           empty={

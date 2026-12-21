@@ -172,19 +172,6 @@ export const eduramApi = {
     factures: (params = {}) => apiFetch(`/finances/factures${chaineRequete(params)}`),
     etatComptes: (params = {}) => apiFetch(`/finances/etat-comptes${chaineRequete(params)}`),
     abonnement: () => apiFetch('/finances/abonnement'),
-    payer: (payload) =>
-      apiFetch('/finances/paiements', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }),
-    /** Opérateurs Mobile Money et banques configurés par l'école. */
-    operateurs: () => apiFetch('/finances/operateurs'),
-    /** Dernier taux USD → CDF enregistré par l'établissement. */
-    taux: () => apiFetch('/finances/taux'),
-    definirTaux: (payload) =>
-      apiFetch('/finances/taux', { method: 'POST', body: JSON.stringify(payload) }),
-    /** Reçu imprimable d'un encaissement (document HTML A5). */
-    recu: (paiementId) => apiFetchTexte(`/finances/paiements/${paiementId}/recu`),
   },
 
   /** Rattachement des enfants à un compte tuteur, par matricule. */
@@ -358,6 +345,12 @@ export function mapEvaluation(row) {
     dateEvaluation: row.DateEvaluation,
     coursNom: row.CoursNom,
     eleveNom: [row.ElevePrenom, row.EleveNom].filter(Boolean).join(' '),
+    classeNom: row.ClasseNom || null,
+    anneeScolaireId: row.AnneeScolaireId ?? null,
+    anneeLibelle: row.AnneeLibelle || null,
+    periodeType: row.PeriodeType || null,
+    periodeNumero: row.PeriodeNumero ?? null,
+    semestreLibelle: row.SemestreLibelle || null,
   };
 }
 
@@ -371,6 +364,14 @@ export function mapDevoir(row) {
     noteSur: row.NoteSur == null ? null : Number(row.NoteSur),
     coursNom: row.CoursNom,
     classeNom: row.ClasseNom,
+    datePublication: row.DatePublication || null,
+    eleveId: row.EleveId ?? null,
+    eleveNom: [row.ElevePrenom, row.EleveNom].filter(Boolean).join(' ') || null,
+    statutSoumission: row.StatutSoumission || null,
+    anneeLibelle: row.AnneeLibelle || null,
+    periodeType: row.PeriodeType || null,
+    periodeNumero: row.PeriodeNumero ?? null,
+    semestreLibelle: row.SemestreLibelle || null,
   };
 }
 

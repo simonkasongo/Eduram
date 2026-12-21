@@ -148,8 +148,8 @@ export const CATALOGUE_MODULES = Object.freeze([
   },
   {
     cle: MODULES.FINANCES,
-    libelle: 'Frais scolaires',
-    description: 'Facturation, encaissements, soldes et reçus.',
+    libelle: 'État des comptes',
+    description: 'Factures, paiements enregistrés et soldes par élève.',
     route: '/finances',
     permissions: [
       PERMISSIONS.FINANCES_READ,

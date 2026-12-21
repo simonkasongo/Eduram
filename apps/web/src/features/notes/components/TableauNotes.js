@@ -3,10 +3,11 @@ import { DataTable, EmptyState } from '../../../shared/components/ui';
 import { libelleTypeEvaluation } from '../../../shared/rbac';
 import { IconNotes } from '../../../shared/components/icons/Icons';
 import { formaterDate } from '../../../shared/utils/dates';
+import { libellePeriode } from '../../../shared/utils/notes';
 
 // Composant purement présentationnel : reçoit ses lignes toutes prêtes via
 // props et se contente de les afficher (cf. cours 4 - Propriétés).
-function TableauNotes({ lignes, colonneEleve = false }) {
+function TableauNotes({ lignes, colonneEleve = false, filtresActifs = false }) {
   const colonnes = [
     {
       key: 'date',
@@ -15,7 +16,14 @@ function TableauNotes({ lignes, colonneEleve = false }) {
       render: (l) => formaterDate(l.dateEvaluation || l.date),
     },
     colonneEleve && { key: 'eleveNom', header: 'Élève' },
+    colonneEleve && { key: 'classeNom', header: 'Classe', render: (l) => l.classeNom || '-' },
     { key: 'coursNom', header: 'Matière' },
+    {
+      key: 'periode',
+      header: 'Période',
+      nowrap: true,
+      render: (l) => libellePeriode(l.periodeType, l.periodeNumero) || '-',
+    },
     { key: 'type', header: 'Type', render: (n) => libelleTypeEvaluation(n.type) },
     { key: 'intitule', header: 'Intitulé', primary: true },
     {
@@ -44,8 +52,12 @@ function TableauNotes({ lignes, colonneEleve = false }) {
         <EmptyState
           compact
           icon={<IconNotes size={24} />}
-          title="Aucune note enregistrée pour l’instant"
-          description="Les évaluations apparaîtront ici dès qu’un enseignant les aura saisies."
+          title={filtresActifs ? 'Aucune évaluation pour ces critères' : 'Aucune note enregistrée pour l’instant'}
+          description={
+            filtresActifs
+              ? 'Modifiez ou réinitialisez les filtres.'
+              : 'Les évaluations apparaîtront ici dès qu’un enseignant les aura saisies.'
+          }
         />
       }
     />
@@ -55,8 +67,8 @@ function TableauNotes({ lignes, colonneEleve = false }) {
 TableauNotes.propTypes = {
   lignes: PropTypes.arrayOf(
     PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      date: PropTypes.string.isRequired,
+      id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+      date: PropTypes.string,
       eleveNom: PropTypes.string,
       coursNom: PropTypes.string.isRequired,
       type: PropTypes.string.isRequired,
@@ -66,6 +78,7 @@ TableauNotes.propTypes = {
     })
   ).isRequired,
   colonneEleve: PropTypes.bool,
+  filtresActifs: PropTypes.bool,
 };
 
 export default TableauNotes;

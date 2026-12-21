@@ -1,6 +1,6 @@
 /*
  * Fichier généré par `npm run sync:rbac`.
- * Source : packages/shared/src — ne pas modifier ici.
+ * Source : packages/shared/src - ne pas modifier ici.
  */
 import { PERMISSIONS } from './permissions';
 
@@ -152,8 +152,8 @@ export const CATALOGUE_MODULES = Object.freeze([
   },
   {
     cle: MODULES.FINANCES,
-    libelle: 'Frais scolaires',
-    description: 'Facturation, encaissements, soldes et reçus.',
+    libelle: 'État des comptes',
+    description: 'Factures, paiements enregistrés et soldes par élève.',
     route: '/finances',
     permissions: [
       PERMISSIONS.FINANCES_READ,

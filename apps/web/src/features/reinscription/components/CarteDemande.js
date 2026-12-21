@@ -10,7 +10,7 @@ function CarteDemande({ demande, action = null }) {
           <h3 className="reinscription-carte-titre">{demande.eleveNom}</h3>
           <p className="reinscription-carte-meta">
             {demande.matricule ? `Matricule ${demande.matricule} · ` : ''}
-            Classe actuelle : {demande.classeActuelle || '—'}
+            Classe actuelle : {demande.classeActuelle || '-'}
           </p>
         </div>
         <span className={`reinscription-badge reinscription-badge-${demande.statut}`}>

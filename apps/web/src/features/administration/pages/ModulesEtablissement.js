@@ -295,7 +295,7 @@ function SectionReseau({ reseau = null, reseaux = [], modifiable = false, onEnre
                   <option key={r.id} value={r.id}>
                     {r.nom}
                     {r.sigle ? ` (${r.sigle})` : ''}
-                    {r.ville ? ` — ${r.ville}` : ''}
+                    {r.ville ? ` - ${r.ville}` : ''}
                   </option>
                 ))}
               </select>

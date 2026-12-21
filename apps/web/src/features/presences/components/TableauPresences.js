@@ -23,7 +23,7 @@ function TableauPresences({ lignes, colonneEleve = true }) {
         </Badge>
       ),
     },
-    { key: 'justificatif', header: 'Justificatif', render: (l) => l.justificatif || '—' },
+    { key: 'justificatif', header: 'Justificatif', render: (l) => l.justificatif || '-' },
   ].filter(Boolean);
 
   return (

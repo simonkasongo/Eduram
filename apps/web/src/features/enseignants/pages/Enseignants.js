@@ -275,7 +275,7 @@ function Enseignants() {
                   key: 'VolumeHoraireHebdo',
                   header: 'Heures / semaine',
                   align: 'right',
-                  render: (a) => a.VolumeHoraireHebdo ?? '—',
+                  render: (a) => a.VolumeHoraireHebdo ?? '-',
                 },
                 peutEcrire && {
                   key: 'actions',

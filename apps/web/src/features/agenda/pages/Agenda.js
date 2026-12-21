@@ -8,6 +8,7 @@ import {
 } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import GrilleSemaine from '../components/GrilleSemaine';
+import CalendrierSemaines, { lundiDe } from '../components/CalendrierSemaines';
 import { dateDuJourIso, formaterDate } from '../../../shared/utils/dates';
 import { Alert, LoadingState } from '../../../shared/components/ui';
 import './Agenda.css';
@@ -131,21 +132,24 @@ function Agenda() {
             className="btn btn-secondary"
             onClick={() => setDateReference((iso) => decaler(iso, -7))}
           >
-            ← Semaine précédente
+            ← <span className="agenda-nav-long">Semaine précédente</span>
+            <span className="agenda-nav-court" aria-hidden="true">Précédente</span>
           </button>
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => setDateReference(aujourdhuiIso())}
+            disabled={lundiDe(dateReference) === lundiDe(aujourdhui)}
           >
-            Aujourd’hui
+            Semaine en cours
           </button>
           <button
             type="button"
             className="btn btn-secondary"
             onClick={() => setDateReference((iso) => decaler(iso, 7))}
           >
-            Semaine suivante →
+            <span className="agenda-nav-long">Semaine suivante</span>
+            <span className="agenda-nav-court" aria-hidden="true">Suivante</span> →
           </button>
         </div>
 
@@ -156,13 +160,19 @@ function Agenda() {
               {eleves.map((eleve) => (
                 <option key={eleve.Id} value={eleve.Id}>
                   {nomEleve(eleve)}
-                  {eleve.ClasseNom ? ` — ${eleve.ClasseNom}` : ''}
+                  {eleve.ClasseNom ? ` - ${eleve.ClasseNom}` : ''}
                 </option>
               ))}
             </select>
           </label>
         )}
       </div>
+
+      <CalendrierSemaines
+        dateReference={dateReference}
+        aujourdhui={aujourdhui}
+        onChoisir={setDateReference}
+      />
 
       {semaine && (
         <p className="agenda-periode">

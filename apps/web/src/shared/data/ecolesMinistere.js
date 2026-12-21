@@ -1,6 +1,6 @@
 /**
  * Catalogue d’établissements enregistrés auprès des ministères
- * de l’enseignement (EPST / ESURS) — référentiel de suggestion UI.
+ * de l’enseignement (EPST / ESURS) - référentiel de suggestion UI.
  * Inclut des écoles connues + un référentiel généré représentatif (~3000+).
  */
 import { GEOGRAPHIE_RDC } from './geographieRdc';
@@ -230,7 +230,7 @@ function construireCatalogue() {
               : i % 4 === 1
                 ? `${typeDef.label} ${propre} de ${ville}`
                 : i % 4 === 2
-                  ? `${typeDef.label} ${propre} — ${commune}`
+                  ? `${typeDef.label} ${propre} - ${commune}`
                   : `${typeDef.label} ${propre} n°${(i % 5) + 1}`;
 
           const annee = 1985 + ((compteur + i) % 35);

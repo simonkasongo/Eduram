@@ -270,7 +270,7 @@ export async function creerEnseignant(etablissementId, data) {
 
 /**
  * Crée le compte parent à partir des données tuteur déjà saisies sur l’élève.
- * Body: { eleveId } — optionnel emailParent pour override.
+ * Body: { eleveId } - optionnel emailParent pour override.
  */
 export async function creerParentDepuisEleve(etablissementId, data) {
   const eleveId = Number(data.eleveId);

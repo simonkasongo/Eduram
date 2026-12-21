@@ -191,7 +191,7 @@ function FeuilleAppel({ onEnregistre, onAnnuler }) {
             aria-label={`Motif pour ${e.nom}`}
           />
         ) : (
-          <span className="feuille-appel-vide">—</span>
+          <span className="feuille-appel-vide">-</span>
         ),
     },
   ];

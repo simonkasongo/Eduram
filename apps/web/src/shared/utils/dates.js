@@ -47,9 +47,9 @@ export function lireJour(valeur) {
 
 /**
  * « 14 oct. 2026 » par défaut. Styles : court, long, complet, numerique, jourMois.
- * Renvoie `vide` ('—' par défaut) si la valeur est absente ou illisible.
+ * Renvoie `vide` ('-' par défaut) si la valeur est absente ou illisible.
  */
-export function formaterDate(valeur, style = 'court', vide = '—') {
+export function formaterDate(valeur, style = 'court', vide = '-') {
   const date = lireJour(valeur);
   if (!date) return vide;
   return (FORMATS[style] || FORMATS.court).format(date);
@@ -59,7 +59,7 @@ export function formaterDate(valeur, style = 'court', vide = '—') {
  * Pour les fils de messages et notifications : « Aujourd’hui », « Hier »,
  * « 14 oct. » cette année, « 14 oct. 2025 » sinon.
  */
-export function formaterDateRelative(valeur, maintenant = new Date(), vide = '—') {
+export function formaterDateRelative(valeur, maintenant = new Date(), vide = '-') {
   const date = lireJour(valeur);
   if (!date) return vide;
   const aujourdhui = lireJour(maintenant);
@@ -89,9 +89,9 @@ export function versValeurChampDate(valeur) {
   return date ? dateDuJourIso(date) : '';
 }
 
-/** 1 234,5 — séparateurs français, décimales optionnelles. */
+/** 1 234,5 - séparateurs français, décimales optionnelles. */
 export function formaterNombre(valeur, decimalesMax = 2) {
   const nombre = Number(valeur);
-  if (!Number.isFinite(nombre)) return '—';
+  if (!Number.isFinite(nombre)) return '-';
   return nombre.toLocaleString(LOCALE, { maximumFractionDigits: decimalesMax });
 }

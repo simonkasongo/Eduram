@@ -176,7 +176,7 @@ function Bulletins() {
         {periodes.map((p) => (
           <option key={p.id} value={p.id}>
             {p.libelle}
-            {p.anneeLibelle ? ` — ${p.anneeLibelle}` : ''}
+            {p.anneeLibelle ? ` - ${p.anneeLibelle}` : ''}
           </option>
         ))}
       </select>
@@ -229,7 +229,7 @@ function Bulletins() {
                   {enfants.map((e) => (
                     <option key={e.Id} value={e.Id}>
                       {nomComplet(e)}
-                      {e.ClasseNom ? ` — ${e.ClasseNom}` : ''}
+                      {e.ClasseNom ? ` - ${e.ClasseNom}` : ''}
                     </option>
                   ))}
                 </select>
@@ -265,7 +265,7 @@ function Bulletins() {
               rows={bulletins}
               columns={[
                 { key: 'eleveNom', header: 'Élève', primary: true },
-                { key: 'matricule', header: 'Matricule', render: (b) => b.matricule || '—' },
+                { key: 'matricule', header: 'Matricule', render: (b) => b.matricule || '-' },
                 {
                   key: 'total',
                   header: 'Total',
@@ -273,7 +273,7 @@ function Bulletins() {
                   nowrap: true,
                   render: (b) =>
                     b.total == null
-                      ? '—'
+                      ? '-'
                       : `${formaterNombre(b.total)} / ${formaterNombre(b.maxima, 0)}`,
                 },
                 {
@@ -282,16 +282,16 @@ function Bulletins() {
                   align: 'right',
                   nowrap: true,
                   render: (b) =>
-                    b.pourcentage == null ? '—' : `${formaterNombre(b.pourcentage, 1)} %`,
+                    b.pourcentage == null ? '-' : `${formaterNombre(b.pourcentage, 1)} %`,
                 },
                 {
                   key: 'place',
                   header: 'Place',
                   align: 'right',
                   nowrap: true,
-                  render: (b) => (b.place ? `${b.place} / ${b.effectif}` : '—'),
+                  render: (b) => (b.place ? `${b.place} / ${b.effectif}` : '-'),
                 },
-                { key: 'mention', header: 'Mention', render: (b) => b.mention || '—' },
+                { key: 'mention', header: 'Mention', render: (b) => b.mention || '-' },
                 {
                   key: 'publication',
                   header: 'Publication',

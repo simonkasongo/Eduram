@@ -166,7 +166,7 @@ function Absences() {
                         nowrap: true,
                         render: (l) => formaterDate(l.datePresence),
                       },
-                      { key: 'classe', header: 'Classe', render: (l) => l.classeNom || '—' },
+                      { key: 'classe', header: 'Classe', render: (l) => l.classeNom || '-' },
                       {
                         key: 'statut',
                         header: 'Situation',

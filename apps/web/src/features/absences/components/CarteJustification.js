@@ -62,7 +62,7 @@ function CarteJustification({ justification, onTraiter = null, enCours = false }
       )}
 
       <p className="carte-justification-meta">
-        Demandé par {justification.demandeParNom || '—'} le {jour(justification.dateDemande)}
+        Demandé par {justification.demandeParNom || '-'} le {jour(justification.dateDemande)}
         {justification.traiteParNom
           ? ` · traité par ${justification.traiteParNom} le ${jour(justification.dateTraitement)}`
           : ''}

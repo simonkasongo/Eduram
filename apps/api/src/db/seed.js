@@ -61,7 +61,7 @@ const OPTIONS_SECONDAIRE = [
   { nom: 'Pédagogie', cycle: 'humanites' },
 ];
 
-/** ~20 classes Collège Boboto — maternelle → 6e secondaire (structure RDC). */
+/** ~20 classes Collège Boboto - maternelle → 6e secondaire (structure RDC). */
 const CLASSES_BOBOTO = [
   { niveau: '1ère maternelle', nom: '1ère maternelle A', salle: 'Mat-1', option: null },
   { niveau: '2ème maternelle', nom: '2ème maternelle A', salle: 'Mat-2', option: null },
@@ -829,7 +829,7 @@ async function seedEcoleLegere(ecole, hash, counts, reseauId) {
 
   await query(
     `INSERT INTO dbo.Annonce (EtablissementId, AuteurId, Titre, Contenu, RolesCibles, Epinglee, DatePublication)
-     VALUES (?, ?, N'Bienvenue', N'Année scolaire 2025-2026 — bienvenue à tous.',
+     VALUES (?, ?, N'Bienvenue', N'Année scolaire 2025-2026 - bienvenue à tous.',
              N'parent,enseignant,eleve', 0, '2025-09-01')`,
     [etablissementId, prefetId]
   );

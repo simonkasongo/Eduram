@@ -160,7 +160,7 @@ function Comptes() {
                     key: 'detail',
                     header: 'Détail',
                     render: (u) =>
-                      u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '—',
+                      u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '-',
                   },
                 ]}
                 empty={
@@ -507,7 +507,7 @@ function FormParent({ eleves, onSucces, onErreur }) {
           <option value="">Choisir…</option>
           {eleves.map((el) => (
             <option key={el.Id} value={el.Id}>
-              {[el.Prenom, el.Postnom, el.Nom].filter(Boolean).join(' ')} — tuteur:{' '}
+              {[el.Prenom, el.Postnom, el.Nom].filter(Boolean).join(' ')} - tuteur:{' '}
               {[el.TuteurPrenom, el.TuteurNom].filter(Boolean).join(' ')}
             </option>
           ))}
@@ -526,7 +526,7 @@ function FormParent({ eleves, onSucces, onErreur }) {
             {selection.TuteurTelephone}
             {selection.TuteurEmail ? ` · ${selection.TuteurEmail}` : ''}
           </p>
-          <p>{selection.TuteurProfession || '—'}</p>
+          <p>{selection.TuteurProfession || '-'}</p>
         </div>
       )}
       {eleves.length === 0 && (

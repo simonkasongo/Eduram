@@ -181,3 +181,166 @@
     width: 100%;
   }
 }
+
+/* ---------- Calendrier de sélection de semaine ---------- */
+
+.calendrier-semaines {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 14px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.calendrier-mois-liste {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 32px;
+}
+
+.calendrier-fleche {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.calendrier-fleche:hover {
+  background: var(--color-neutral-soft);
+  color: var(--color-text);
+}
+
+.calendrier-mois {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  table-layout: fixed;
+}
+
+.calendrier-mois-titre {
+  padding: 6px 0 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.calendrier-mois-titre::first-letter {
+  text-transform: uppercase;
+}
+
+.calendrier-mois th {
+  padding-bottom: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  text-align: center;
+}
+
+.calendrier-mois td {
+  padding: 0;
+  text-align: center;
+}
+
+.calendrier-jour {
+  width: 100%;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.calendrier-jour-hors-mois {
+  color: var(--color-text-subtle);
+  opacity: 0.55;
+}
+
+/* Survol d'une semaine entière, comme une plage de réservation */
+.calendrier-mois tbody tr:hover td {
+  background: var(--color-neutral-soft);
+}
+
+.calendrier-mois tbody tr td:first-child,
+.calendrier-mois tbody tr td:first-child .calendrier-jour {
+  border-radius: 999px 0 0 999px;
+}
+
+.calendrier-mois tbody tr td:last-child,
+.calendrier-mois tbody tr td:last-child .calendrier-jour {
+  border-radius: 0 999px 999px 0;
+}
+
+.calendrier-semaine-choisie td,
+.calendrier-mois tbody tr.calendrier-semaine-choisie:hover td {
+  background: var(--color-primary-soft);
+}
+
+.calendrier-semaine-choisie td:first-child .calendrier-jour,
+.calendrier-semaine-choisie td:last-child .calendrier-jour {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.calendrier-semaine-choisie .calendrier-jour {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.calendrier-jour-aujourdhui {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.calendrier-jour:focus-visible {
+  outline: 2px solid var(--color-primary-mid);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .agenda-navigation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .agenda-navigation .btn-primary {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+
+  /* Libellé court à l'écran ; le long reste lu par les lecteurs d'écran */
+  .agenda-nav-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 641px) {
+  .agenda-nav-court {
+    display: none;
+  }
+}

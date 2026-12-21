@@ -1,6 +1,6 @@
 /*
  * Fichier généré par `npm run sync:rbac`.
- * Source : packages/shared/src — ne pas modifier ici.
+ * Source : packages/shared/src - ne pas modifier ici.
  */
 /** Vocabulaire commun des justifications d'absence et de la réinscription. */
 

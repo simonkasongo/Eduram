@@ -11,7 +11,7 @@ function libelleSexe(sexe) {
   const valeur = String(sexe || '').toUpperCase();
   if (valeur === 'M') return 'Masculin';
   if (valeur === 'F') return 'Féminin';
-  return '—';
+  return '-';
 }
 
 function TableauBulletin({
@@ -36,31 +36,31 @@ function TableauBulletin({
     <section className="bulletin-officiel">
       <header className="bulletin-officiel-entete">
         <p className="bulletin-officiel-republique">République Démocratique du Congo</p>
-        <p className="bulletin-officiel-devise">Justice — Paix — Travail</p>
+        <p className="bulletin-officiel-devise">Justice - Paix - Travail</p>
         <p className="bulletin-officiel-ministere">
           Ministère de l’Enseignement Primaire, Secondaire et Technique
         </p>
-        <p className="bulletin-officiel-ecole">{etablissement?.nom || '—'}</p>
+        <p className="bulletin-officiel-ecole">{etablissement?.nom || '-'}</p>
         <p className="bulletin-officiel-details">
           N° d’identification ministériel : {etablissement?.numeroMinistere || 'non renseigné'}
           {etablissement?.ville ? ` · ${etablissement.ville}` : ''}
-          {etablissement?.province ? ` — ${etablissement.province}` : ''}
+          {etablissement?.province ? ` - ${etablissement.province}` : ''}
         </p>
         <h2 className="bulletin-officiel-titre">
-          Bulletin scolaire — Année {anneeLibelle || '—'}
+          Bulletin scolaire - Année {anneeLibelle || '-'}
         </h2>
       </header>
 
       <div className="bulletin-officiel-identite">
-        <p><span>Nom</span> {eleve?.nom || '—'}</p>
-        <p><span>Post-nom</span> {eleve?.postnom || '—'}</p>
-        <p><span>Prénom</span> {eleve?.prenom || '—'}</p>
+        <p><span>Nom</span> {eleve?.nom || '-'}</p>
+        <p><span>Post-nom</span> {eleve?.postnom || '-'}</p>
+        <p><span>Prénom</span> {eleve?.prenom || '-'}</p>
         <p><span>Sexe</span> {libelleSexe(eleve?.sexe)}</p>
         <p><span>Né(e) le</span> {formaterDate(eleve?.dateNaissance, 'numerique')}</p>
-        <p><span>Lieu</span> {eleve?.lieuNaissance || '—'}</p>
-        <p><span>Classe</span> {classe?.nom || '—'}</p>
-        <p><span>Niveau</span> {classe?.niveau || '—'}</p>
-        <p><span>Matricule</span> {eleve?.matricule || '—'}</p>
+        <p><span>Lieu</span> {eleve?.lieuNaissance || '-'}</p>
+        <p><span>Classe</span> {classe?.nom || '-'}</p>
+        <p><span>Niveau</span> {classe?.niveau || '-'}</p>
+        <p><span>Matricule</span> {eleve?.matricule || '-'}</p>
       </div>
 
       {(groupes || []).length === 0 ? (
@@ -85,7 +85,7 @@ function TableauBulletin({
               <tr>
                 {(semestres || []).map((semestre) => [
                   ...semestre.periodeIds.map((id) => (
-                    <th key={`${semestre.cle}-${id}`}>{periodesParId.get(id)?.libelle || '—'}</th>
+                    <th key={`${semestre.cle}-${id}`}>{periodesParId.get(id)?.libelle || '-'}</th>
                   )),
                   <th key={`${semestre.cle}-tot`}>Total</th>,
                 ])}
@@ -140,20 +140,20 @@ function TableauBulletin({
       <div className="bulletin-synthese">
         <div className="bulletin-case">
           <span className="bulletin-case-valeur">
-            {maxima ? `${cote(total)} / ${cote(maxima, 0)}` : '—'}
+            {maxima ? `${cote(total)} / ${cote(maxima, 0)}` : '-'}
           </span>
           <span className="bulletin-case-libelle">Total des points</span>
         </div>
         <div className="bulletin-case">
-          <span className="bulletin-case-valeur">{maxima ? `${cote(pourcentage, 1)} %` : '—'}</span>
+          <span className="bulletin-case-valeur">{maxima ? `${cote(pourcentage, 1)} %` : '-'}</span>
           <span className="bulletin-case-libelle">Pourcentage général</span>
         </div>
         <div className="bulletin-case">
-          <span className="bulletin-case-valeur">{place ? `${place} / ${effectif}` : '—'}</span>
+          <span className="bulletin-case-valeur">{place ? `${place} / ${effectif}` : '-'}</span>
           <span className="bulletin-case-libelle">Place dans la classe</span>
         </div>
         <div className="bulletin-case">
-          <span className="bulletin-case-valeur">{mention || '—'}</span>
+          <span className="bulletin-case-valeur">{mention || '-'}</span>
           <span className="bulletin-case-libelle">Mention</span>
         </div>
       </div>

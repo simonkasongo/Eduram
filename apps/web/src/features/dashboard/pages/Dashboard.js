@@ -205,15 +205,15 @@ function Dashboard() {
         </h2>
         <div className="dashboard-stats">
           <div className="dashboard-stat">
-            <span className="dashboard-stat-value">{stats.NbClasses ?? '—'}</span>
+            <span className="dashboard-stat-value">{stats.NbClasses ?? '-'}</span>
             <span className="dashboard-stat-label">Classes</span>
           </div>
           <div className="dashboard-stat">
-            <span className="dashboard-stat-value">{stats.NbEleves ?? '—'}</span>
+            <span className="dashboard-stat-value">{stats.NbEleves ?? '-'}</span>
             <span className="dashboard-stat-label">Élèves inscrits</span>
           </div>
           <div className="dashboard-stat">
-            <span className="dashboard-stat-value">{stats.NbEnseignants ?? '—'}</span>
+            <span className="dashboard-stat-value">{stats.NbEnseignants ?? '-'}</span>
             <span className="dashboard-stat-label">Enseignants</span>
           </div>
         </div>
