@@ -6,7 +6,7 @@
   padding: 12px 14px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
@@ -19,7 +19,7 @@
   height: 22px;
   border-radius: 50%;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
   background: var(--alert-couleur);
 }
@@ -31,7 +31,7 @@
 }
 
 .ui-alert-titre {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ui-alert-titre + .ui-alert-texte {
@@ -84,27 +84,27 @@
 .ui-alert-info {
   --alert-couleur: var(--color-info);
   background: var(--color-info-soft);
-  border-color: rgba(21, 101, 168, 0.18);
+  border-color: #cfe0f3;
   color: var(--color-info);
 }
 
 .ui-alert-success {
   --alert-couleur: var(--color-success);
   background: var(--color-success-soft);
-  border-color: rgba(15, 122, 76, 0.2);
+  border-color: #c3e8d3;
   color: var(--color-success);
 }
 
 .ui-alert-warning {
   --alert-couleur: var(--color-warning);
   background: var(--color-warning-soft);
-  border-color: rgba(212, 160, 23, 0.35);
+  border-color: #f6dca8;
   color: var(--color-warning);
 }
 
 .ui-alert-danger {
   --alert-couleur: var(--color-danger);
   background: var(--color-danger-soft);
-  border-color: rgba(180, 35, 24, 0.2);
+  border-color: #f6cdc9;
   color: var(--color-danger);
 }

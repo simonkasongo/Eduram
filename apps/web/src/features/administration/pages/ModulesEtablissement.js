@@ -114,10 +114,10 @@ function ModulesEtablissement() {
     <div className="modules-etablissement app-page">
       <header className="app-page-header">
         <p className="app-page-eyebrow">Administration</p>
-        <h1 className="app-page-title">Modules de l’établissement</h1>
+        <h1 className="app-page-title">Paramètres de l’établissement</h1>
         <p className="app-page-subtitle">
-          Désactiver un module le retire immédiatement de la navigation et du tableau de
-          bord de tous les utilisateurs de l’école.
+          Choisissez les modules proposés aux utilisateurs. Un module désactivé disparaît
+          aussitôt des menus et du tableau de bord de tout l’établissement.
         </p>
       </header>
 

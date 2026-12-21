@@ -75,6 +75,7 @@ function TableauPaiements({ lignes }) {
     <DataTable
       columns={colonnes}
       rows={lignes}
+      pageSize={25}
       rowKey="id"
       dense
       caption="Encaissements"

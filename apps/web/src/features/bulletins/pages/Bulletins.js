@@ -186,12 +186,12 @@ function Bulletins() {
   return (
     <div className="bulletins-page app-page">
       <header className="app-page-header">
-        <p className="app-page-eyebrow">Bulletins</p>
-        <h1 className="app-page-title">Bulletin scolaire EPST</h1>
+        <p className="app-page-eyebrow">Pédagogie</p>
+        <h1 className="app-page-title">Bulletins scolaires</h1>
         <p className="app-page-subtitle">
           {estPersonnel
-            ? 'Calculez les bulletins d’une classe pour une période, puis publiez-les aux tuteurs.'
-            : 'Bulletin officiel EPST : seules les périodes et semestres déjà commencés sont remplis.'}
+            ? 'Calcul des bulletins EPST d’une classe pour une période, puis publication aux familles.'
+            : 'Bulletin au format EPST ; seules les périodes déjà commencées sont renseignées.'}
         </p>
       </header>
 

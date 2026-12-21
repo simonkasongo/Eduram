@@ -11,28 +11,57 @@
   padding-left: 18px;
 }
 
+/* Onglets soulignés, même langage que <Tabs> */
 .discipline-onglets {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 28px 0 24px;
+  gap: 4px;
+  margin: 20px 0 24px;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .discipline-onglet {
-  border: 1px solid var(--color-border-strong);
-  background: rgba(255, 255, 255, 0.7);
+  position: relative;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
   color: var(--color-text-muted);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color var(--transition);
+}
+
+.discipline-onglet:hover {
+  color: var(--color-text);
+}
+
+.discipline-onglet::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
 }
 
 .discipline-onglet-actif {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.discipline-onglet-actif::after {
   background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
+}
+
+.discipline-onglet:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+  border-radius: var(--radius-sm);
 }
 
 .discipline-liste {
@@ -54,8 +83,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 0.825rem;
+  font-weight: 500;
   min-width: 180px;
   flex: 1;
 }
@@ -116,17 +145,21 @@
 }
 
 .soi-compteur {
-  padding: 16px;
+  padding: 16px 18px;
   border-radius: var(--radius-md);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .soi-compteur-valeur {
   display: block;
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .soi-compteur-libelle {
@@ -143,10 +176,10 @@
 .soi-compteur-grave,
 .soi-cellule-grave { color: var(--color-danger); }
 
-.soi-compteur-positif { background: rgba(15, 122, 76, 0.08); }
-.soi-compteur-a_surveiller { background: var(--color-accent-soft); }
-.soi-compteur-a_modifier { background: rgba(192, 86, 33, 0.1); }
-.soi-compteur-grave { background: rgba(180, 35, 24, 0.08); }
+.soi-compteur-positif { border-top-color: var(--color-success); }
+.soi-compteur-a_surveiller { border-top-color: var(--color-accent); }
+.soi-compteur-a_modifier { border-top-color: #c05621; }
+.soi-compteur-grave { border-top-color: var(--color-danger); }
 
 .soi-carte,
 .soi-alerte,
@@ -203,7 +236,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .soi-badge-positif { background: rgba(15, 122, 76, 0.1); color: var(--color-success); }
@@ -229,14 +262,14 @@
 
 .soi-alerte-protocole {
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--color-danger);
 }
 
 .soi-alerte-compte {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
 }
 
@@ -265,6 +298,6 @@
 
 .soi-roles legend {
   font-size: 0.84rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0 6px;
 }

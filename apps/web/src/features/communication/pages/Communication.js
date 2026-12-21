@@ -106,8 +106,8 @@ function Communication() {
   return (
     <div className="communication-page app-page">
       <PageHeader
-        eyebrow="Communication"
-        title="Annonces & messages"
+        eyebrow="Annonces et messagerie"
+        title="Communication"
         subtitle={(() => {
           const n = compterNonLues(notifications);
           const m = nouveauxMessages.size;
@@ -115,7 +115,7 @@ function Communication() {
             m > 0 && `${m} nouveau${m > 1 ? 'x' : ''} message${m > 1 ? 's' : ''}`,
             n > 0 && `${n} notification${n > 1 ? 's' : ''} non lue${n > 1 ? 's' : ''}`,
           ].filter(Boolean);
-          return parties.length ? `${parties.join(' · ')}.` : 'Vous êtes à jour.';
+          return parties.length ? `${parties.join(' · ')}.` : 'Aucun élément non lu.';
         })()}
         actions={peutEcrire && <Button onClick={() => setRedaction({})}>Nouveau message</Button>}
       />

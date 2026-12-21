@@ -1,6 +1,6 @@
 .etat-filtres-panneau {
   margin: 0 0 24px;
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }

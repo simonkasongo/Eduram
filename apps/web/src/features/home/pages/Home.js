@@ -5,7 +5,6 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import {
   IconEleves,
   IconEnseignants,
-  IconClasses,
   IconNotes,
   IconCoursDevoirs,
   IconAgenda,
@@ -15,108 +14,120 @@ import {
   IconReinscription,
   IconEcole,
   IconParent,
-  IconEleve,
+  IconCommunication,
+  IconSecurite,
 } from '../../../shared/components/icons/Icons';
 import { CarteRdc } from '../../../shared/components/icons/CarteRdc';
 import './Home.css';
 
-const fonctionnalites = [
+const modules = [
   {
     id: 'eleves',
     Icon: IconEleves,
-    title: 'Gestion des élèves',
+    title: 'Dossiers des élèves',
     description:
-      'Inscriptions, dossiers scolaires et suivi de chaque élève centralisés en un seul endroit.',
-  },
-  {
-    id: 'enseignants',
-    Icon: IconEnseignants,
-    title: 'Gestion des enseignants',
-    description:
-      'Affectations, matières enseignées et informations du personnel facilement accessibles.',
-  },
-  {
-    id: 'classes',
-    Icon: IconClasses,
-    title: 'Gestion des classes',
-    description:
-      'Organisation des classes, des niveaux et des emplois du temps de l’établissement.',
-  },
-  {
-    id: 'cours-devoirs',
-    Icon: IconCoursDevoirs,
-    title: 'Cours et devoir',
-    description:
-      'Programmes, matières et devoirs partagés avec les élèves et les parents en un clic.',
-  },
-  {
-    id: 'agenda',
-    Icon: IconAgenda,
-    title: 'Calendrier scolaire',
-    description:
-      'Horaire des cours, dates importantes, devoir à remettre et évaluations réunis sur une même grille hebdomadaire.',
+      'Inscriptions, matricules, classes et coordonnées des tuteurs, tenus à jour par le secrétariat.',
   },
   {
     id: 'notes',
     Icon: IconNotes,
-    title: 'Notes & bulletins',
+    title: 'Cotes et bulletins EPST',
     description:
-      'Saisie des cotes et bulletin au format EPST, avec total, place et mention.',
-  },
-  {
-    id: 'presence',
-    Icon: IconPresence,
-    title: 'Présences et absences',
-    description:
-      'Appel quotidien et justification d’absence déposée par le tuteur, puis validée par le secrétariat.',
-  },
-  {
-    id: 'discipline',
-    Icon: IconDiscipline,
-    title: 'Discipline et suivi',
-    description:
-      'Observations graduées, interventions consignées et alerte automatique en cas de récidive.',
+      'Saisie des cotes par évaluation, calcul des totaux, de la place et de la mention, bulletins prêts à imprimer.',
   },
   {
     id: 'paiement',
     Icon: IconPaiement,
-    title: 'Finances',
+    title: 'Frais scolaires',
     description:
-      'Encaissement des frais scolaires par voie bancaire ou mobile money, reçu numéroté et solde à jour pour chaque élève.',
+      'Facturation en USD ou en CDF, encaissements en espèces ou par Mobile Money, reçus numérotés et soldes par élève.',
+  },
+  {
+    id: 'presence',
+    Icon: IconPresence,
+    title: 'Présences et justificatifs',
+    description:
+      'Appel en classe, relevés d’assiduité et motifs d’absence transmis par les familles, validés par l’école.',
+  },
+  {
+    id: 'discipline',
+    Icon: IconDiscipline,
+    title: 'Discipline et suivi éducatif',
+    description:
+      'Observations fondées sur une grille commune, mesures éducatives et alertes en cas de récidive.',
+  },
+  {
+    id: 'cours-devoirs',
+    Icon: IconCoursDevoirs,
+    title: 'Devoirs et ressources',
+    description:
+      'Publication des devoirs, suivi des remises et partage des supports de cours avec les élèves.',
+  },
+  {
+    id: 'agenda',
+    Icon: IconAgenda,
+    title: 'Emploi du temps',
+    description:
+      'Grille hebdomadaire par classe avec les échéances des devoirs et les évaluations prévues.',
+  },
+  {
+    id: 'communication',
+    Icon: IconCommunication,
+    title: 'Communication',
+    description:
+      'Annonces de l’établissement, messagerie interne et notifications adressées aux familles.',
   },
   {
     id: 'reinscription',
     Icon: IconReinscription,
-    title: 'Réinscription en ligne',
+    title: 'Réinscriptions',
     description:
-      'Campagne annuelle confirmée par le tuteur depuis son téléphone, validée par l’école.',
+      'Campagne annuelle : les familles confirment en ligne, l’école affecte chaque élève à sa nouvelle classe.',
   },
 ];
 
-const publicsCibles = [
+const profils = [
   {
-    id: 'ecole',
+    id: 'direction',
     Icon: IconEcole,
-    titre: 'Écoles',
-    texte: 'Pilotez notes, finances et communication depuis un seul tableau de bord.',
+    titre: 'Direction et préfecture des études',
+    texte:
+      'Vue d’ensemble des effectifs, des résultats, de la discipline et des encaissements de l’établissement.',
   },
   {
-    id: 'prof',
+    id: 'administration',
+    Icon: IconPaiement,
+    titre: 'Secrétariat et économat',
+    texte:
+      'Inscriptions, comptes d’accès, facturation et encaissements, avec un état de compte par élève.',
+  },
+  {
+    id: 'enseignants',
     Icon: IconEnseignants,
-    titre: 'Professeurs',
-    texte: 'Connectez-vous avec les identifiants fournis par l’école, puis saisissez notes et présences.',
+    titre: 'Enseignants',
+    texte: 'Appel, saisie des cotes, devoirs et observations pour les classes qui leur sont attribuées.',
   },
   {
-    id: 'parent',
+    id: 'familles',
     Icon: IconParent,
-    titre: 'Parents',
-    texte: 'Accès remis par l’école pour suivre résultats, absences et frais en temps réel.',
+    titre: 'Parents et élèves',
+    texte:
+      'Résultats, absences, devoirs, frais restant dus et messages de l’école, depuis un téléphone.',
+  },
+];
+
+const garanties = [
+  {
+    titre: 'Données propres à chaque établissement',
+    texte: 'Les informations d’une école ne sont jamais visibles par une autre.',
   },
   {
-    id: 'eleve',
-    Icon: IconEleve,
-    titre: 'Élèves',
-    texte: 'Compte créé par l’école : devoirs, notes et messages au même endroit.',
+    titre: 'Accès selon la fonction',
+    texte: 'Chaque utilisateur ne voit que ce que son rôle autorise, de l’élève au préfet.',
+  },
+  {
+    titre: 'Pensé pour le terrain',
+    texte: 'Fonctionne sur ordinateur comme sur téléphone, avec une connexion modeste.',
   },
 ];
 
@@ -133,149 +144,154 @@ function Home() {
     }
   }, [hash]);
 
+  const lienPrincipal = estConnecte ? '/tableau-de-bord' : '/ecole/inscription';
+
   return (
     <div className="home">
       <section className="hero">
         <div className="hero-shell">
-          <p className="hero-eyebrow">Numériser votre établissement aujourd&apos;hui</p>
           <div className="hero-layout">
             <div className="hero-visual" aria-hidden="true">
               <CarteRdc className="hero-rdc" />
             </div>
             <div className="hero-content">
+              <p className="hero-eyebrow">
+                Logiciel de gestion scolaire · République démocratique du Congo
+              </p>
               <h1 className="hero-title">
-                Eduram - la plateforme qui fait tourner votre école
+                Toute la vie de votre établissement, de l’inscription au bulletin.
               </h1>
               <p className="hero-subtitle">
-                Plus de cahiers égarés ni de parents dans le flou. Eduram relie votre
-                établissement, vos enseignants et vos familles - en temps réel.
+                Eduram réunit la direction, le secrétariat, l’économat, les enseignants et
+                les familles sur un même outil : cotes et bulletins au format EPST, présences,
+                frais scolaires et communication.
               </p>
               <div className="hero-actions">
-                <Link
-                  to={estConnecte ? '/tableau-de-bord' : '/ecole/inscription'}
-                  className="btn btn-primary"
-                >
-                  {estConnecte ? 'Mon tableau de bord' : 'Inscrire mon école'}
+                <Link to={lienPrincipal} className="btn btn-accent btn-lg">
+                  {estConnecte ? 'Accéder à mon espace' : 'Inscrire mon établissement'}
                 </Link>
-                {!estConnecte && (
-                  <Link to="/connexion" className="btn btn-secondary">
-                    J&apos;ai déjà un accès
+                {!estConnecte ? (
+                  <Link to="/connexion" className="btn btn-hero-secondaire btn-lg">
+                    Se connecter
                   </Link>
-                )}
-                {estConnecte && (
-                  <a href="#fonctionnalites" className="btn btn-secondary">
-                    Voir les fonctionnalités
+                ) : (
+                  <a href="#fonctionnalites" className="btn btn-hero-secondaire btn-lg">
+                    Découvrir les modules
                   </a>
                 )}
               </div>
-              <p className="hero-modules">
-                Notes · Présences · Paiements · Bulletins · Communication
-              </p>
+              <ul className="hero-points">
+                <li>Bulletins conformes EPST</li>
+                <li>Double devise USD et CDF</li>
+                <li>Mobile Money</li>
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="fonctionnalites" className="features">
-        <h2 className="section-title">Tout ce dont votre école a besoin</h2>
-        <p className="section-subtitle">
-          Une solution claire pour entrer sereinement dans l’ère numérique.
-        </p>
+      <section id="fonctionnalites" className="home-section">
+        <div className="home-section-entete">
+          <p className="home-surtitre">Modules</p>
+          <h2 className="section-title">Un module pour chaque service de l’établissement</h2>
+          <p className="section-subtitle">
+            Activez les modules dont votre école a besoin ; chaque profil n’accède qu’à ceux
+            qui le concernent.
+          </p>
+        </div>
         <div className="features-grid">
-          {fonctionnalites.map(({ id, Icon, title, description }) => (
-            <FeatureCard
-              key={id}
-              icon={<Icon size={64} />}
-              title={title}
-              description={description}
-            />
+          {modules.map(({ id, Icon, title, description }) => (
+            <FeatureCard key={id} icon={<Icon size={22} />} title={title} description={description} />
           ))}
         </div>
       </section>
 
-      <section id="comment-ca-marche" className="steps">
-        <h2 className="section-title">Comment ça marche ?</h2>
-        <p className="section-subtitle">
-          De zéro à une école numérisée, en quelques minutes.
-        </p>
-        <ol className="steps-list">
-          <li>
-            <span className="steps-num">01</span>
-            <div>
-              <h3>L&apos;école s&apos;inscrit</h3>
+      <section id="comment-ca-marche" className="home-section home-section-alt">
+        <div className="home-section-contenu">
+          <div className="home-section-entete">
+            <p className="home-surtitre">Mise en service</p>
+            <h2 className="section-title">Opérationnel en trois étapes</h2>
+            <p className="section-subtitle">
+              Les comptes sont créés par l’établissement : personne ne s’inscrit seul, et
+              chaque accès est rattaché à une fonction précise.
+            </p>
+          </div>
+          <ol className="steps-list">
+            <li>
+              <span className="steps-num">1</span>
+              <h3>Inscription de l’établissement</h3>
               <p>
-                Seul l&apos;établissement crée un compte gratuitement, avec ses
-                informations officielles.
+                La direction enregistre l’école avec ses informations officielles et ouvre
+                l’année scolaire.
               </p>
-            </div>
-          </li>
-          <li>
-            <span className="steps-num">02</span>
-            <div>
-              <h3>L&apos;école crée les accès</h3>
+            </li>
+            <li>
+              <span className="steps-num">2</span>
+              <h3>Paramétrage et création des accès</h3>
               <p>
-                Élèves, parents, professeurs et personnel reçoivent des
-                identifiants remis par l&apos;école - pas d&apos;auto-inscription.
+                Classes, cours et frais sont configurés ; le secrétariat remet ses identifiants
+                à chaque membre du personnel, élève et parent.
               </p>
-            </div>
-          </li>
-          <li>
-            <span className="steps-num">03</span>
-            <div>
-              <h3>Chacun se connecte</h3>
+            </li>
+            <li>
+              <span className="steps-num">3</span>
+              <h3>Utilisation au quotidien</h3>
               <p>
-                Avec les identifiants fournis, chacun accède à son tableau de bord
-                sécurisé.
+                Chacun se connecte à un espace adapté à sa fonction, sur ordinateur ou sur
+                téléphone.
               </p>
-            </div>
-          </li>
-        </ol>
+            </li>
+          </ol>
+        </div>
       </section>
 
-      <section id="pour-qui" className="audiences">
-        <h2 className="section-title">Un outil pour chaque rôle</h2>
-        <p className="section-subtitle">
-          Chaque utilisateur dispose d’un espace adapté à ses besoins.
-        </p>
+      <section id="pour-qui" className="home-section">
+        <div className="home-section-entete">
+          <p className="home-surtitre">Profils</p>
+          <h2 className="section-title">Un espace dédié à chaque intervenant</h2>
+          <p className="section-subtitle">
+            Les écrans, les indicateurs et les actions disponibles dépendent de la fonction de
+            chacun dans l’établissement.
+          </p>
+        </div>
         <div className="audiences-grid">
-          {publicsCibles.map(({ id, Icon, titre, texte }) => (
+          {profils.map(({ id, Icon, titre, texte }) => (
             <article key={id} className="audience-card">
-              <div className="audience-icon">
-                <Icon size={56} />
-              </div>
+              <span className="audience-icon" aria-hidden="true">
+                <Icon size={22} />
+              </span>
               <h3>{titre}</h3>
               <p>{texte}</p>
             </article>
           ))}
         </div>
-      </section>
 
-      <section className="why">
-        <div className="why-item">
-          <h3>Gain de temps</h3>
-          <p>Moins de paperasse, moins de doubles saisies, plus de temps pour enseigner.</p>
-        </div>
-        <div className="why-item">
-          <h3>Accessible partout</h3>
-          <p>Une plateforme web, utilisable depuis un ordinateur ou un téléphone.</p>
-        </div>
-        <div className="why-item">
-          <h3>Pensé pour la RDC</h3>
-          <p>Conçu avec les réalités des écoles congolaises, du primaire au secondaire.</p>
+        <div className="garanties">
+          {garanties.map((g) => (
+            <div key={g.titre} className="garantie">
+              <span className="garantie-icone" aria-hidden="true">
+                <IconSecurite size={18} />
+              </span>
+              <div>
+                <h3>{g.titre}</h3>
+                <p>{g.texte}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
       <section id="contact" className="cta-banner">
-        <h2>Votre école mérite mieux que la paperasse.</h2>
-        <p>
-          Rejoignez les établissements qui passent à une gestion scolaire moderne
-          avec Eduram.
-        </p>
-        <Link
-          to={estConnecte ? '/tableau-de-bord' : '/ecole/inscription'}
-          className="btn btn-accent"
-        >
-          {estConnecte ? 'Accéder à mon tableau de bord' : 'Inscrire mon école gratuitement'}
+        <div className="cta-banner-contenu">
+          <h2>Équipez votre établissement dès cette année scolaire.</h2>
+          <p>
+            L’inscription est gratuite et ne prend que quelques minutes. Pour une démonstration
+            ou une question, écrivez-nous à{' '}
+            <a href="mailto:contact@eduram.cd">contact@eduram.cd</a>.
+          </p>
+        </div>
+        <Link to={lienPrincipal} className="btn btn-accent btn-lg">
+          {estConnecte ? 'Accéder à mon espace' : 'Inscrire mon établissement'}
         </Link>
       </section>
     </div>

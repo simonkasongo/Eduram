@@ -15,7 +15,7 @@ import {
   IconMaison,
   IconSecurite,
 } from '../icons/Icons';
-import { useNavigationAutorisee, libellePourChemin } from './navigation';
+import { useNavigationAutorisee, reperePourChemin } from './navigation';
 import './AppLayout.css';
 
 function initiales(utilisateur) {
@@ -27,6 +27,32 @@ function initiales(utilisateur) {
 }
 
 const INTERVALLE_NON_LUS = 60 * 1000;
+
+/** Établissement et année en cours, chargés une fois par session. */
+let etablissementEnCache = null;
+
+function useEtablissement(utilisateurId) {
+  const [infos, setInfos] = useState(
+    etablissementEnCache?.utilisateurId === utilisateurId ? etablissementEnCache.infos : null
+  );
+
+  useEffect(() => {
+    if (etablissementEnCache?.utilisateurId === utilisateurId) return undefined;
+    let annule = false;
+    eduramApi
+      .etablissementCourant()
+      .then((data) => {
+        etablissementEnCache = { utilisateurId, infos: data };
+        if (!annule) setInfos(data);
+      })
+      .catch(() => {});
+    return () => {
+      annule = true;
+    };
+  }, [utilisateurId]);
+
+  return infos;
+}
 
 /**
  * Nombre de notifications et messages non lus, recompté au changement de
@@ -75,8 +101,10 @@ function Pastille({ nombre }) {
 
 Pastille.propTypes = { nombre: PropTypes.number.isRequired };
 
-function Sidebar({ ouverte, onFermer, badges }) {
+function Sidebar({ ouverte, onFermer, badges, etablissement }) {
   const groupes = useNavigationAutorisee();
+  const ecole = etablissement?.etablissement;
+  const annee = etablissement?.anneeScolaire;
 
   return (
     <>
@@ -93,11 +121,9 @@ function Sidebar({ ouverte, onFermer, badges }) {
         <div className="app-sidebar-entete">
           <Link to="/tableau-de-bord" className="app-sidebar-marque">
             <span className="app-sidebar-logo" aria-hidden="true">
-              <IconLogo size={28} />
+              <IconLogo size={26} />
             </span>
-            <span>
-              <span className="app-sidebar-marque-accent">Edu</span>ram
-            </span>
+            <span>Eduram</span>
           </Link>
           <button
             type="button"
@@ -109,7 +135,21 @@ function Sidebar({ ouverte, onFermer, badges }) {
           </button>
         </div>
 
-        <nav className="app-sidebar-nav">
+        {ecole && (
+          <div className="app-sidebar-ecole">
+            <span className="app-sidebar-ecole-initiale" aria-hidden="true">
+              {ecole.Nom.replace(/^(Collège|Complexe scolaire|Institut|École|Lycée)\s+/i, '').charAt(0)}
+            </span>
+            <span className="app-sidebar-ecole-texte">
+              <span className="app-sidebar-ecole-nom">{ecole.Nom}</span>
+              <span className="app-sidebar-ecole-annee">
+                {annee ? `Année scolaire ${annee.Libelle}` : ecole.Ville}
+              </span>
+            </span>
+          </div>
+        )}
+
+        <nav className="app-sidebar-nav" aria-label="Menu principal">
           {groupes.map((groupe) => (
             <div key={groupe.id} className="app-sidebar-groupe">
               {groupe.titre && <p className="app-sidebar-groupe-titre">{groupe.titre}</p>}
@@ -140,7 +180,7 @@ function Sidebar({ ouverte, onFermer, badges }) {
             <span className="app-sidebar-lien-icone" aria-hidden="true">
               <IconMaison size={20} />
             </span>
-            Site Eduram
+            Site public
           </Link>
         </div>
       </aside>
@@ -152,6 +192,10 @@ Sidebar.propTypes = {
   ouverte: PropTypes.bool.isRequired,
   onFermer: PropTypes.func.isRequired,
   badges: PropTypes.objectOf(PropTypes.number).isRequired,
+  etablissement: PropTypes.shape({
+    etablissement: PropTypes.shape({ Nom: PropTypes.string, Ville: PropTypes.string }),
+    anneeScolaire: PropTypes.shape({ Libelle: PropTypes.string }),
+  }),
 };
 
 function MenuUtilisateur() {
@@ -238,12 +282,18 @@ function AppLayout({ children }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
   const { pathname } = useLocation();
   const { utilisateur } = useAuth();
-  const titre = libellePourChemin(pathname);
+  const { rubrique, libelle: titre } = reperePourChemin(pathname);
+  const etablissement = useEtablissement(utilisateur.id);
   const nonLus = useNonLus(
     roleAPermission(utilisateur.role, PERMISSIONS.COMMUNICATION_READ) &&
       !utilisateur.doitChangerMotDePasse,
     pathname
   );
+
+  // Titre de l'onglet : page courante, puis l'application.
+  useEffect(() => {
+    document.title = titre ? `${titre} · Eduram` : 'Eduram';
+  }, [titre]);
 
   // Le tiroir mobile se referme dès qu'on change de page.
   useEffect(() => {
@@ -273,6 +323,7 @@ function AppLayout({ children }) {
         ouverte={menuOuvert}
         onFermer={() => setMenuOuvert(false)}
         badges={{ '/communication': nonLus }}
+        etablissement={etablissement}
       />
 
       <div className="app-layout-principal">
@@ -289,7 +340,19 @@ function AppLayout({ children }) {
             <IconMenu size={22} />
             {nonLus > 0 && <span className="app-topbar-burger-point" aria-hidden="true" />}
           </button>
-          <p className="app-topbar-titre">{titre}</p>
+          <nav className="app-topbar-ariane" aria-label="Fil d’Ariane">
+            {rubrique && (
+              <>
+                <span className="app-topbar-rubrique">{rubrique}</span>
+                <span className="app-topbar-separateur" aria-hidden="true">
+                  /
+                </span>
+              </>
+            )}
+            <span className="app-topbar-titre" aria-current="page">
+              {titre}
+            </span>
+          </nav>
           <MenuUtilisateur />
         </header>
 

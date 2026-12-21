@@ -101,8 +101,8 @@ function Comptes() {
     <div className="comptes app-page">
       <PageHeader
         eyebrow="Administration"
-        title="Comptes & identifiants"
-        subtitle="Créez les accès. Les parents se créent à partir des coordonnées du tuteur déjà saisies à l’inscription de l’élève."
+        title="Utilisateurs et accès"
+        subtitle="Création des comptes du personnel et des élèves. Le compte d’un parent est créé à partir des coordonnées du tuteur saisies à l’inscription."
       />
 
       {succes && (
@@ -146,6 +146,7 @@ function Comptes() {
                 caption="Comptes de l’établissement"
                 rowKey="Id"
                 rows={comptes}
+                pageSize={25}
                 columns={[
                   { key: 'role', header: 'Rôle', render: (u) => LIBELLES_ROLES[u.Role] || u.Role },
                   {

@@ -9,9 +9,9 @@
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 0.84rem;
-  font-weight: 600;
+  padding: 5px 12px;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--color-text-muted);
   cursor: pointer;
 }
@@ -73,7 +73,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }

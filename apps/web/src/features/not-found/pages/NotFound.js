@@ -13,15 +13,15 @@ function NotFound() {
       </p>
       <h1 className="not-found-title">Page introuvable</h1>
       <p className="not-found-text">
-        La page que vous recherchez n&apos;existe pas ou a été déplacée. Vérifiez
-        l&apos;adresse, ou repartez d&apos;un endroit connu.
+        L&apos;adresse demandée ne correspond à aucune page. Elle a pu être déplacée ou
+        mal saisie.
       </p>
       <div className="not-found-actions">
         {estConnecte ? (
           <>
             <Button to="/tableau-de-bord">Retour au tableau de bord</Button>
             <Button to="/" variant="secondary">
-              Site Eduram
+              Site public
             </Button>
           </>
         ) : (

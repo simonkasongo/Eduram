@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import './DataTable.css';
 
@@ -8,6 +9,8 @@ import './DataTable.css';
  * Sur mobile (< 640 px), chaque ligne devient une carte : la colonne
  * `primary` sert de titre, les autres s'affichent « intitulé : valeur ».
  * Avec `mobile="scroll"`, le tableau défile horizontalement à la place.
+ *
+ * Avec `pageSize`, les lignes sont paginées et un pied indique la plage affichée.
  *
  * columns : [{ key, header, render?(ligne), align?, width?, nowrap?, primary?, mobileLabel? }]
  */
@@ -27,8 +30,21 @@ function DataTable({
   dense = false,
   onRowClick,
   mobile = 'cards',
+  pageSize,
 }) {
+  const [page, setPage] = useState(1);
+  const nbPages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+
+  // Un filtre qui réduit la liste ramène sur une page existante.
+  useEffect(() => {
+    if (page > nbPages) setPage(nbPages);
+  }, [page, nbPages]);
+
   if (rows.length === 0 && empty) return empty;
+
+  const pageCourante = Math.min(page, nbPages);
+  const debut = pageSize ? (pageCourante - 1) * pageSize : 0;
+  const visibles = pageSize ? rows.slice(debut, debut + pageSize) : rows;
 
   const cle = typeof rowKey === 'function' ? rowKey : (ligne) => ligne[rowKey];
 
@@ -56,7 +72,7 @@ function DataTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((ligne) => (
+          {visibles.map((ligne) => (
             <tr
               key={cle(ligne)}
               className={onRowClick ? 'ui-table-ligne-cliquable' : undefined}
@@ -82,6 +98,34 @@ function DataTable({
           ))}
         </tbody>
       </table>
+      {pageSize && rows.length > pageSize && (
+        <div className="ui-table-pagination">
+          <p className="ui-table-pagination-plage" aria-live="polite">
+            {debut + 1}–{Math.min(debut + pageSize, rows.length)} sur {rows.length}
+          </p>
+          <div className="ui-table-pagination-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setPage(pageCourante - 1)}
+              disabled={pageCourante === 1}
+            >
+              Précédent
+            </button>
+            <span className="ui-table-pagination-page">
+              Page {pageCourante} / {nbPages}
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setPage(pageCourante + 1)}
+              disabled={pageCourante === nbPages}
+            >
+              Suivant
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -106,6 +150,7 @@ DataTable.propTypes = {
   dense: PropTypes.bool,
   onRowClick: PropTypes.func,
   mobile: PropTypes.oneOf(['cards', 'scroll']),
+  pageSize: PropTypes.number,
 };
 
 export default DataTable;

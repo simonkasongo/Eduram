@@ -187,11 +187,11 @@ function InscriptionEcole() {
   return (
     <div className="inscription-ecole app-page">
       <header className="app-page-header">
-        <p className="app-page-eyebrow">Espace établissements</p>
-        <h1 className="app-page-title">Inscrire mon école gratuitement</h1>
+        <p className="app-page-eyebrow">Inscription d&apos;un établissement</p>
+        <h1 className="app-page-title">Créer l&apos;espace de votre établissement</h1>
         <p className="app-page-subtitle">
-          Étape 1 : créez le compte du préfet. Étape 2 : rattachez l&apos;établissement
-          enregistré auprès du ministère.
+          Deux étapes : le compte du préfet des études, qui administrera l&apos;espace, puis
+          l&apos;identification de l&apos;établissement. L&apos;inscription est gratuite.
         </p>
       </header>
 
@@ -209,8 +209,8 @@ function InscriptionEcole() {
           <section className="inscription-ecole-bloc">
             <h2 className="app-section-title">Compte du préfet de l&apos;établissement</h2>
             <p className="inscription-ecole-aide">
-              Ce compte doit être créé en premier. Il administrera l&apos;école et créera
-              ensuite les accès des élèves, parents et employés.
+              Premier compte de l&apos;établissement, il permettra ensuite de créer les accès
+              du personnel, des élèves et des familles.
             </p>
             <div className="inscription-ecole-grille">
               <label>
@@ -246,7 +246,7 @@ function InscriptionEcole() {
                 />
               </label>
               <label>
-                Mot de passe * (8 car. min.)
+                Mot de passe * (8 caractères minimum)
                 <input
                   name="prefMotDePasse"
                   type="password"
@@ -273,7 +273,7 @@ function InscriptionEcole() {
           {erreur && <Alert tone="danger">{erreur}</Alert>}
 
           <button type="submit" className="btn btn-primary">
-            Continuer vers l&apos;établissement →
+            Continuer
           </button>
 
           <p className="inscription-ecole-footer">
@@ -451,7 +451,7 @@ function InscriptionEcole() {
               ← Retour au préfet
             </button>
             <button type="submit" className="btn btn-primary" disabled={enCours}>
-              {enCours ? 'Inscription…' : 'Créer mon école gratuitement'}
+              {enCours ? 'Création de l’espace…' : 'Créer l’espace de l’établissement'}
             </button>
           </div>
         </form>

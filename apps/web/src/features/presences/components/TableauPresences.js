@@ -30,6 +30,7 @@ function TableauPresences({ lignes, colonneEleve = true }) {
     <DataTable
       columns={colonnes}
       rows={lignes}
+      pageSize={25}
       rowKey="id"
       caption="Présences"
       empty={

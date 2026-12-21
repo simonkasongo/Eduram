@@ -202,14 +202,14 @@ function Discipline() {
   return (
     <div className="discipline-page app-page">
       <header className="app-page-header">
-        <p className="app-page-eyebrow">Discipline et suivi</p>
+        <p className="app-page-eyebrow">Vie scolaire</p>
         <h1 className="app-page-title">
-          {lectureSeule ? 'Observations partagées' : 'Suivi des observations et interventions'}
+          {lectureSeule ? 'Suivi éducatif' : 'Discipline et suivi éducatif'}
         </h1>
         <p className="app-page-subtitle">
           {lectureSeule
-            ? 'Faits constatés par l’école et volontairement partagés avec vous.'
-            : 'Les faits sont consignés à partir d’une banque de descripteurs, pour rester comparables d’un enseignant à l’autre.'}
+            ? 'Observations que l’établissement a choisi de partager avec vous.'
+            : 'Observations consignées selon une grille commune, mesures éducatives et protocoles d’alerte.'}
         </p>
       </header>
 

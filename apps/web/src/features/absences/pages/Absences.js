@@ -128,14 +128,14 @@ function Absences() {
   return (
     <div className="absences-page app-page">
       <header className="app-page-header">
-        <p className="app-page-eyebrow">Absences</p>
+        <p className="app-page-eyebrow">Vie scolaire</p>
         <h1 className="app-page-title">
-          {peutValider ? 'Justifications à traiter' : 'Justifier une absence'}
+          {peutValider ? 'Justificatifs d’absence' : 'Justifier une absence'}
         </h1>
         <p className="app-page-subtitle">
           {peutValider
-            ? 'Les demandes déposées par les tuteurs, à accepter ou à refuser.'
-            : 'Expliquez à l’école une absence constatée, ou annoncez-la à l’avance.'}
+            ? 'Motifs d’absence transmis par les familles, en attente de décision.'
+            : 'Transmettez à l’école le motif d’une absence constatée ou prévue.'}
         </p>
       </header>
 

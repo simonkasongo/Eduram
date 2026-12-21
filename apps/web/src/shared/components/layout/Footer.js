@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { IconLogo } from '../icons/Icons';
 import './Footer.css';
 
 function Footer() {
@@ -8,27 +9,34 @@ function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <span className="footer-brand-title">Eduram</span>
+          <span className="footer-brand-title">
+            <span className="footer-logo" aria-hidden="true">
+              <IconLogo size={24} />
+            </span>
+            Eduram
+          </span>
           <p className="footer-tagline">
-            La plateforme numérique de gestion scolaire pour les écoles de la
-            République démocratique du Congo.
+            Logiciel de gestion scolaire conçu pour les établissements maternels, primaires
+            et secondaires de la République démocratique du Congo.
           </p>
         </div>
 
         <div className="footer-columns">
           <div className="footer-column">
-            <h4>Produit</h4>
-            <Link to="/#fonctionnalites">Fonctionnalités</Link>
-            <Link to="/#comment-ca-marche">Comment ça marche</Link>
-            <Link to="/#pour-qui">Pour qui</Link>
-            <Link to="/ecole/inscription">Inscrire mon école</Link>
+            <h4>Solution</h4>
+            <Link to="/#fonctionnalites">Modules</Link>
+            <Link to="/#comment-ca-marche">Mise en service</Link>
+            <Link to="/#pour-qui">Profils</Link>
           </div>
           <div className="footer-column">
-            <h4>Compte</h4>
-            <Link to="/connexion">Connexion</Link>
-            <Link to="/ecole/inscription">Espace établissements</Link>
+            <h4>Accès</h4>
+            <Link to="/connexion">Se connecter</Link>
+            <Link to="/ecole/inscription">Inscrire un établissement</Link>
+          </div>
+          <div className="footer-column">
+            <h4>Contact</h4>
             <a href="mailto:contact@eduram.cd">contact@eduram.cd</a>
-            <span>Kinshasa, RDC</span>
+            <span>Kinshasa, République démocratique du Congo</span>
           </div>
         </div>
       </div>

@@ -162,8 +162,8 @@ function Finances() {
   return (
     <div className="finances-page app-page">
       <PageHeader
-        eyebrow="Finances"
-        title="État de compte"
+        eyebrow="Familles et finances"
+        title="Frais scolaires"
         subtitle={
           chargement
             ? 'Situation des frais scolaires par élève.'
@@ -314,9 +314,10 @@ function Finances() {
         <LoadingState label="Chargement de l’état de compte…" variant="table" />
       ) : (
         <DataTable
-          caption="États de compte"
+          caption="Situation par élève"
           rowKey={(e) => `${e.EleveId}-${e.Devise}`}
           rows={etats}
+          pageSize={25}
           columns={[
             {
               key: 'eleve',

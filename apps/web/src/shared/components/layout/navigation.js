@@ -51,16 +51,16 @@ export const GROUPES_NAVIGATION = [
     titre: 'Vie scolaire',
     liens: [
       { to: '/presences', label: 'Présences', Icon: IconPresence },
-      { to: '/absences', label: 'Absences', Icon: IconAbsence },
+      { to: '/absences', label: 'Justificatifs', Icon: IconAbsence },
       { to: '/discipline', label: 'Discipline', Icon: IconDiscipline },
     ],
   },
   {
     id: 'famille',
-    titre: 'Famille & finances',
+    titre: 'Familles et finances',
     liens: [
       { to: '/mes-enfants', label: 'Mes enfants', Icon: IconParent },
-      { to: '/finances', label: 'État de compte', Icon: IconPaiement },
+      { to: '/finances', label: 'Frais scolaires', Icon: IconPaiement },
       { to: '/reinscription', label: 'Réinscription', Icon: IconReinscription },
     ],
   },
@@ -69,8 +69,8 @@ export const GROUPES_NAVIGATION = [
     titre: 'Administration',
     liens: [
       { to: '/enseignants', label: 'Enseignants', Icon: IconEnseignants },
-      { to: '/administration/comptes', label: 'Comptes', Icon: IconEleves },
-      { to: '/administration/modules', label: 'Modules', Icon: IconModules },
+      { to: '/administration/comptes', label: 'Utilisateurs', Icon: IconEleves },
+      { to: '/administration/modules', label: 'Paramètres', Icon: IconModules },
     ],
   },
 ];
@@ -94,12 +94,17 @@ export function useNavigationAutorisee() {
   }, [role, routeActive]);
 }
 
-/** Libellé de la page courante, pour le titre de la barre supérieure. */
-export function libellePourChemin(chemin) {
+/** Rubrique et libellé de la page courante, pour le fil d'Ariane. */
+export function reperePourChemin(chemin) {
   for (const groupe of GROUPES_NAVIGATION) {
     const lien = groupe.liens.find((l) => chemin === l.to || chemin.startsWith(`${l.to}/`));
-    if (lien) return lien.label;
+    if (lien) return { rubrique: groupe.titre, libelle: lien.label };
   }
-  if (chemin === '/mon-compte') return 'Mon compte';
-  return '';
+  if (chemin === '/mon-compte') return { rubrique: null, libelle: 'Mon compte' };
+  return { rubrique: null, libelle: '' };
+}
+
+/** Libellé de la page courante, pour le titre de la barre supérieure. */
+export function libellePourChemin(chemin) {
+  return reperePourChemin(chemin).libelle;
 }

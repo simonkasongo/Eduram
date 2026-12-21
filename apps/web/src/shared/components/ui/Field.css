@@ -6,8 +6,8 @@
 }
 
 .ui-field-label {
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.825rem;
+  font-weight: 500;
   color: var(--color-text);
 }
 
@@ -29,14 +29,15 @@
 
 .ui-input {
   width: 100%;
-  min-height: 44px;
-  padding: 10px 13px;
+  min-height: 38px;
+  padding: 8px 12px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 0.94rem;
+  font-size: 0.875rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   transition:
     border-color var(--transition),
     box-shadow var(--transition);
@@ -47,7 +48,7 @@
 }
 
 .ui-input:hover {
-  border-color: #98a6b4;
+  border-color: #b5bfcc;
 }
 
 .ui-input:focus {

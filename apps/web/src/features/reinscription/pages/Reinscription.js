@@ -127,14 +127,14 @@ function Reinscription() {
   return (
     <div className="reinscription-page app-page">
       <header className="app-page-header">
-        <p className="app-page-eyebrow">Réinscription en ligne</p>
+        <p className="app-page-eyebrow">Familles et finances</p>
         <h1 className="app-page-title">
-          {peutGerer ? 'Campagne de réinscription' : 'Réinscription de mes enfants'}
+          {peutGerer ? 'Réinscriptions' : 'Réinscription de mes enfants'}
         </h1>
         <p className="app-page-subtitle">
           {peutGerer
-            ? 'Ouvrez la campagne, puis validez les confirmations des tuteurs. La validation crée l’inscription de l’année suivante.'
-            : 'Confirmez la poursuite de la scolarité ou annoncez un départ avant la date limite indiquée.'}
+            ? 'Ouverture de la campagne et validation des confirmations des familles ; chaque validation crée l’inscription de l’année suivante.'
+            : 'Confirmez la poursuite de la scolarité de chaque enfant, ou signalez un départ, avant la date limite.'}
         </p>
       </header>
 

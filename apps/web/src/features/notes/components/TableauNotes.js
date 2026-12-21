@@ -37,6 +37,7 @@ function TableauNotes({ lignes, colonneEleve = false }) {
     <DataTable
       columns={colonnes}
       rows={lignes}
+      pageSize={25}
       rowKey="id"
       caption="Évaluations"
       empty={

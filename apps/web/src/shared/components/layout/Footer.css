@@ -1,14 +1,12 @@
 .footer {
-  background:
-    linear-gradient(180deg, transparent, rgba(6, 40, 68, 0.04)),
-    var(--color-primary-dark);
+  background: #081f38;
   color: #c5d0db;
   padding: 56px 24px 24px;
   margin-top: auto;
 }
 
 .footer-inner {
-  max-width: var(--max-width);
+  max-width: calc(var(--max-width) - 48px);
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -23,17 +21,26 @@
 }
 
 .footer-brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--font-body);
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: 1.125rem;
+  font-weight: 650;
   color: #fff;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+}
+
+.footer-logo {
+  --logo-trait: #081f38;
+  display: flex;
+  color: #fff;
 }
 
 .footer-tagline {
   margin-top: 12px;
-  font-size: 0.92rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.65;
   color: #9aabbc;
 }
 
@@ -46,12 +53,13 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-width: 220px;
 }
 
 .footer-column h4 {
   font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: #fff;
   margin-bottom: 4px;
   text-transform: uppercase;
@@ -60,7 +68,7 @@
 
 .footer-column a,
 .footer-column span {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: #9aabbc;
   transition: color var(--transition);
 }
@@ -70,9 +78,20 @@
 }
 
 .footer-copy {
-  max-width: var(--max-width);
+  max-width: calc(var(--max-width) - 48px);
   margin: 20px auto 0;
   font-size: 0.8rem;
   color: #7d8fa3;
-  text-align: center;
+  text-align: left;
+}
+
+@media (max-width: 720px) {
+  .footer-columns {
+    flex-wrap: wrap;
+    gap: 28px 40px;
+  }
+
+  .footer-column {
+    max-width: none;
+  }
 }

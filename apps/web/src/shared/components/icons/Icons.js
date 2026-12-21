@@ -270,13 +270,15 @@ export function IconMaison({ size }) {
 }
 
 export function IconLogo({ size = 28 }) {
+  // Monogramme « E » : trois traits sur un pavé, lisible dès 16 px.
   return (
     <SvgIcon size={size} label="Eduram">
-      <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="2" y="2" width="20" height="20" rx="5.5" fill="currentColor" />
       <path
-        d="M8 16V8h3.2c1.8 0 2.9 1 2.9 2.4 0 1.1-.6 1.9-1.6 2.2L15.8 16h-2.3l-2.4-3.1H10V16H8zm2-5.2h1.1c.7 0 1.1-.4 1.1-1s-.4-1-1.1-1H10v2z"
-        fill="currentColor"
-        stroke="none"
+        d="M8.5 7h7M8.5 12h5.5M8.5 17h7M8.5 7v10"
+        stroke="var(--logo-trait, #fff)"
+        strokeWidth="2.1"
+        strokeLinecap="round"
       />
     </SvgIcon>
   );

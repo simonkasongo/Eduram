@@ -53,14 +53,14 @@ const TUILES_COMPLEMENTAIRES = [
   {
     cle: 'mes-enfants',
     libelle: 'Mes enfants',
-    description: 'Rattacher un enfant à votre compte avec son matricule.',
+    description: 'Rattachement de vos enfants à votre compte par matricule.',
     route: '/mes-enfants',
     Icon: IconParent,
   },
   {
     cle: 'configuration',
-    libelle: 'Modules de l’école',
-    description: 'Choisir les fonctions ouvertes aux utilisateurs.',
+    libelle: 'Paramètres de l’établissement',
+    description: 'Modules ouverts aux utilisateurs de l’établissement.',
     route: '/administration/modules',
     Icon: IconModules,
   },
@@ -123,16 +123,29 @@ function Dashboard() {
     ...TUILES_COMPLEMENTAIRES,
   ].filter((tuile) => autorise(tuile.route));
 
+  const aujourdhui = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
   return (
     <div className="dashboard app-page">
       <PageHeader
         eyebrow={utilisateur.libelleRole || LIBELLES_ROLES[utilisateur.role]}
-        title={`Bienvenue, ${utilisateur.prenom || utilisateur.nom}`}
+        title={`Bonjour, ${utilisateur.prenom || utilisateur.nom}`}
         subtitle={
-          etablissement &&
-          `${etablissement.Nom} · ${etablissement.Ville}${
-            anneeScolaire ? ` · Année scolaire ${anneeScolaire.Libelle}` : ''
-          }`
+          <>
+            <span className="dashboard-date">{aujourdhui}</span>
+            {etablissement && (
+              <>
+                {' · '}
+                {etablissement.Nom}, {etablissement.Ville}
+                {anneeScolaire ? ` · Année scolaire ${anneeScolaire.Libelle}` : ''}
+              </>
+            )}
+          </>
         }
       />
 
@@ -146,7 +159,7 @@ function Dashboard() {
         indicateurs.length > 0 && (
           <section className="dashboard-indicateurs-section" aria-labelledby="dashboard-a-faire">
             <h2 id="dashboard-a-faire" className="dashboard-section-title">
-              En ce moment
+              Points d’attention
             </h2>
             <div className="dashboard-indicateurs">
               {indicateurs
@@ -157,7 +170,10 @@ function Dashboard() {
                     to={ind.route}
                     className={`dashboard-indicateur dashboard-indicateur-${ind.ton || 'neutral'}`}
                   >
-                    <span className="dashboard-indicateur-libelle">{ind.libelle}</span>
+                    <span className="dashboard-indicateur-libelle">
+                      <span className="dashboard-indicateur-pastille" aria-hidden="true" />
+                      {ind.libelle}
+                    </span>
                     <span className="dashboard-indicateur-valeur">
                       {Array.isArray(ind.valeur)
                         ? ind.valeur.length
@@ -183,6 +199,10 @@ function Dashboard() {
         </div>
       ) : (
         stats && (
+        <section className="dashboard-effectifs" aria-labelledby="dashboard-effectifs">
+        <h2 id="dashboard-effectifs" className="dashboard-section-title">
+          Effectifs
+        </h2>
         <div className="dashboard-stats">
           <div className="dashboard-stat">
             <span className="dashboard-stat-value">{stats.NbClasses ?? '—'}</span>
@@ -197,20 +217,19 @@ function Dashboard() {
             <span className="dashboard-stat-label">Enseignants</span>
           </div>
         </div>
+        </section>
         )
       )}
 
-      <section className="dashboard-modules-section">
-        <h2 className="dashboard-section-title">Vos espaces</h2>
-        <p className="dashboard-section-subtitle">
-          Les tuiles affichées dépendent de votre rôle et des modules activés par
-          votre établissement.
-        </p>
+      <section className="dashboard-modules-section" aria-labelledby="dashboard-acces">
+        <h2 id="dashboard-acces" className="dashboard-section-title">
+          Accès rapide
+        </h2>
         <div className="dashboard-modules">
           {tuiles.map(({ cle, Icon, libelle, description, route }) => (
             <Link key={cle} to={route} className="dashboard-module">
-              <span className="dashboard-module-icon">
-                <Icon size={48} />
+              <span className="dashboard-module-icon" aria-hidden="true">
+                <Icon size={20} />
               </span>
               <span className="dashboard-module-body">
                 <span className="dashboard-module-title">{libelle}</span>

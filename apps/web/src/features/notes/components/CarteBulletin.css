@@ -20,13 +20,13 @@
 .carte-bulletin-nom {
   font-family: var(--font-body);
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .carte-bulletin-periode {
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -47,7 +47,7 @@
 .carte-bulletin-valeur {
   font-family: var(--font-body);
   font-size: 1.45rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
   letter-spacing: -0.02em;
 }

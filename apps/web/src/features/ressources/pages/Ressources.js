@@ -119,11 +119,10 @@ function Ressources() {
   return (
     <div className="ressources-page app-page">
       <header className="app-page-header">
-        <p className="app-page-eyebrow">Ressources</p>
-        <h1 className="app-page-title">Documents et liens partagés</h1>
+        <p className="app-page-eyebrow">Pédagogie</p>
+        <h1 className="app-page-title">Ressources pédagogiques</h1>
         <p className="app-page-subtitle">
-          Les supports mis à disposition par l’école et les enseignants, regroupés par
-          cours.
+          Supports de cours et documents mis à disposition par l’établissement, classés par cours.
         </p>
       </header>
 

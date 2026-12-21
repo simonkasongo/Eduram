@@ -38,7 +38,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.TABLEAU_DE_BORD,
     libelle: 'Tableau de bord',
-    description: 'Vue d’accueil par rôle avec les tuiles actives.',
+    description: 'Synthèse de l’activité et accès rapides, adaptés à chaque profil.',
     route: '/tableau-de-bord',
     permissions: [PERMISSIONS.DASHBOARD_VIEW],
     actifParDefaut: true,
@@ -47,7 +47,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.NOTES,
     libelle: 'Notes',
-    description: 'Saisie des cotes et consultation des résultats par branche.',
+    description: 'Saisie des cotes par évaluation et suivi des résultats par branche.',
     route: '/notes',
     permissions: [
       PERMISSIONS.NOTES_READ,
@@ -60,7 +60,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.BULLETINS,
     libelle: 'Bulletins',
-    description: 'Génération, archivage et téléchargement des bulletins EPST.',
+    description: 'Bulletins au format EPST : calcul, classement, archivage et impression.',
     route: '/bulletins',
     permissions: [
       PERMISSIONS.BULLETINS_READ,
@@ -73,7 +73,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.DEVOIRS,
     libelle: 'Cours et devoirs',
-    description: 'Devoirs, travaux et remises des élèves.',
+    description: 'Publication des devoirs et suivi des remises par élève.',
     route: '/devoirs',
     permissions: [
       PERMISSIONS.DEVOIRS_READ,
@@ -86,7 +86,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.AGENDA,
     libelle: 'Agenda',
-    description: 'Horaire hebdomadaire avec devoirs et évaluations positionnés.',
+    description: 'Emploi du temps hebdomadaire, échéances et évaluations.',
     route: '/agenda',
     permissions: [
       PERMISSIONS.AGENDA_READ,
@@ -99,7 +99,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.RESSOURCES,
     libelle: 'Ressources',
-    description: 'Documents et liens partagés par l’école et les enseignants.',
+    description: 'Supports de cours et documents partagés par l’établissement.',
     route: '/ressources',
     permissions: [PERMISSIONS.RESSOURCES_READ, PERMISSIONS.RESSOURCES_WRITE],
     actifParDefaut: true,
@@ -108,7 +108,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.PRESENCES,
     libelle: 'Présences',
-    description: 'Appel quotidien et relevé d’assiduité.',
+    description: 'Appel en classe et relevés d’assiduité.',
     route: '/presences',
     permissions: [
       PERMISSIONS.PRESENCES_READ,
@@ -120,8 +120,8 @@ export const CATALOGUE_MODULES = Object.freeze([
   },
   {
     cle: MODULES.ABSENCES,
-    libelle: 'Justification d’absence',
-    description: 'Le tuteur annonce ou justifie une absence, l’école valide.',
+    libelle: 'Justificatifs d’absence',
+    description: 'Motifs d’absence transmis par les familles et validés par l’école.',
     route: '/absences',
     permissions: [PERMISSIONS.ABSENCES_JUSTIFIER, PERMISSIONS.ABSENCES_VALIDER],
     actifParDefaut: true,
@@ -130,7 +130,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.DISCIPLINE,
     libelle: 'Discipline et suivi',
-    description: 'Observations, interventions et protocoles d’alerte.',
+    description: 'Observations, mesures éducatives et protocoles d’alerte.',
     route: '/discipline',
     permissions: [
       PERMISSIONS.SOI_READ,
@@ -144,7 +144,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.COMMUNICATION,
     libelle: 'Communication',
-    description: 'Annonces, messages et notifications sortantes.',
+    description: 'Annonces, messagerie interne et notifications aux familles.',
     route: '/communication',
     permissions: [PERMISSIONS.COMMUNICATION_READ, PERMISSIONS.COMMUNICATION_WRITE],
     actifParDefaut: true,
@@ -152,8 +152,8 @@ export const CATALOGUE_MODULES = Object.freeze([
   },
   {
     cle: MODULES.FINANCES,
-    libelle: 'État de compte',
-    description: 'Frais scolaires, encaissements Mobile Money et reçus.',
+    libelle: 'Frais scolaires',
+    description: 'Facturation, encaissements, soldes et reçus.',
     route: '/finances',
     permissions: [
       PERMISSIONS.FINANCES_READ,
@@ -167,7 +167,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.REINSCRIPTION,
     libelle: 'Réinscription en ligne',
-    description: 'Campagne annuelle de réinscription confirmée par le tuteur.',
+    description: 'Campagne annuelle : confirmation par les familles, affectation par l’école.',
     route: '/reinscription',
     permissions: [PERMISSIONS.REINSCRIPTION_SUBMIT, PERMISSIONS.REINSCRIPTION_MANAGE],
     actifParDefaut: false,
@@ -176,7 +176,7 @@ export const CATALOGUE_MODULES = Object.freeze([
   {
     cle: MODULES.ENSEIGNANTS,
     libelle: 'Enseignants',
-    description: 'Fiches du personnel enseignant et attributions de cours.',
+    description: 'Dossiers du personnel enseignant et attributions de cours.',
     route: '/enseignants',
     permissions: [PERMISSIONS.ENSEIGNANTS_READ, PERMISSIONS.ENSEIGNANTS_WRITE],
     actifParDefaut: true,
@@ -184,8 +184,8 @@ export const CATALOGUE_MODULES = Object.freeze([
   },
   {
     cle: MODULES.COMPTES,
-    libelle: 'Comptes',
-    description: 'Création des accès élèves, parents, enseignants et personnel.',
+    libelle: 'Utilisateurs',
+    description: 'Comptes d’accès des élèves, familles, enseignants et personnel.',
     route: '/administration/comptes',
     permissions: [
       PERMISSIONS.USERS_MANAGE,

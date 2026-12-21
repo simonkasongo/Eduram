@@ -17,7 +17,7 @@
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--color-surface);
 }
 
 .inscription-etapes li span {
@@ -136,7 +136,7 @@
 
 .inscription-ecole-bloc {
   padding: 28px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
@@ -198,4 +198,9 @@
   .inscription-ecole-grille {
     grid-template-columns: 1fr;
   }
+}
+
+/* Formulaire centré dans la page */
+.inscription-ecole.app-page {
+  max-width: 884px;
 }

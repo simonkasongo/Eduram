@@ -1,10 +1,10 @@
 .ui-section + .ui-section,
 .ui-section-separee {
-  margin-top: 40px;
+  margin-top: 32px;
 }
 
 .ui-section-separee {
-  padding-top: 32px;
+  padding-top: 28px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -14,7 +14,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px 20px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .ui-section-entete .app-section-title {
@@ -22,9 +22,9 @@
 }
 
 .ui-section-description {
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 0.94rem;
+  font-size: 0.875rem;
   max-width: 60ch;
 }
 

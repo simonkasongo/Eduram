@@ -9,9 +9,9 @@ import './Navbar.css';
  * L'espace connecté utilise sa propre mise en page (voir AppLayout).
  */
 const LIENS_PUBLIC = [
-  { label: 'Fonctionnalités', hash: '#fonctionnalites' },
-  { label: 'Comment ça marche', hash: '#comment-ca-marche' },
-  { label: 'Pour qui', hash: '#pour-qui' },
+  { label: 'Modules', hash: '#fonctionnalites' },
+  { label: 'Mise en service', hash: '#comment-ca-marche' },
+  { label: 'Profils', hash: '#pour-qui' },
   { label: 'Contact', hash: '#contact' },
 ];
 
@@ -61,10 +61,10 @@ function Navbar() {
   ) : (
     <>
       <NavLink to="/connexion" className="navbar-link-login">
-        Connexion
+        Se connecter
       </NavLink>
       <NavLink to="/ecole/inscription" className="navbar-cta">
-        Inscrire mon école
+        Inscrire un établissement
       </NavLink>
     </>
   );
@@ -74,11 +74,9 @@ function Navbar() {
       <div className="navbar-inner">
         <NavLink to="/" className="navbar-brand" end>
           <span className="navbar-logo" aria-hidden="true">
-            <IconLogo size={30} />
+            <IconLogo size={28} />
           </span>
-          <span className="navbar-brand-text">
-            <span className="navbar-brand-mark">Edu</span>ram
-          </span>
+          <span className="navbar-brand-text">Eduram</span>
         </NavLink>
 
         <nav className="navbar-links" aria-label="Navigation principale">

@@ -114,10 +114,10 @@ function Enseignants() {
   return (
     <div className="enseignants-page app-page">
       <header className="app-page-header">
-        <p className="app-page-eyebrow">Personnel pédagogique</p>
-        <h1 className="app-page-title">Gestion des enseignants</h1>
+        <p className="app-page-eyebrow">Administration</p>
+        <h1 className="app-page-title">Enseignants</h1>
         <p className="app-page-subtitle">
-          Fiches, statut d&apos;emploi, spécialités et affectations de cours / classes.
+          Dossiers du personnel enseignant, statut d&apos;emploi, spécialités et attributions de cours.
         </p>
       </header>
 

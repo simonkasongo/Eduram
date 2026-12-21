@@ -23,7 +23,7 @@
 .carte-enfant-lien {
   display: block;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-primary-mid);
@@ -33,7 +33,7 @@
 .carte-enfant-nom {
   font-family: var(--font-body);
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .carte-enfant-infos {
@@ -45,7 +45,7 @@
 
 .carte-enfant-infos dt {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--color-text-muted);
@@ -62,7 +62,7 @@
   align-items: flex-end;
   gap: 14px;
   padding: 18px;
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }

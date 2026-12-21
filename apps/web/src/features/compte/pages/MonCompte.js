@@ -83,7 +83,7 @@ function MonCompte() {
       <PageHeader
         eyebrow={role}
         title="Mon compte"
-        subtitle="Vos informations de connexion et votre mot de passe."
+        subtitle="Informations de connexion et sécurité de votre compte."
       />
 
       {obligatoire && (

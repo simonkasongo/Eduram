@@ -30,8 +30,9 @@
 }
 
 .btn-sm {
-  padding: 7px 12px;
-  font-size: 0.85rem;
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 0.8125rem;
   gap: 6px;
 }
 

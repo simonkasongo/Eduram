@@ -15,7 +15,7 @@
 .carte-facture-libelle {
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .carte-facture-echeance {
@@ -45,7 +45,7 @@
 .carte-facture-montants dd {
   margin: 0.15rem 0 0;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 

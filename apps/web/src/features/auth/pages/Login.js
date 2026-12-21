@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { CarteRdc } from '../../../shared/components/icons/CarteRdc';
 import './Login.css';
 
 /**
@@ -65,12 +66,22 @@ function Login() {
 
   return (
     <div className="login">
+      <div className="login-panneau">
+      <aside className="login-marque" aria-hidden="true">
+        <CarteRdc className="login-marque-carte" />
+        <div className="login-marque-texte">
+          <p className="login-marque-titre">L’espace numérique de votre établissement</p>
+          <ul>
+            <li>Cotes, bulletins et présences</li>
+            <li>Frais scolaires et reçus</li>
+            <li>Messages de l’école aux familles</li>
+          </ul>
+        </div>
+      </aside>
       <div className="login-card">
-        <p className="app-page-eyebrow">Espace sécurisé</p>
-        <h1 className="login-title">Connexion à Eduram</h1>
+        <h1 className="login-title">Se connecter</h1>
         <p className="login-subtitle">
-          Élèves, parents, professeurs et personnel : utilisez les identifiants
-          remis par votre école. Les établissements s&apos;inscrivent séparément.
+          Utilisez les identifiants remis par le secrétariat de votre établissement.
         </p>
 
         {motifFinSession === 'expiree' && !erreur && (
@@ -87,7 +98,7 @@ function Login() {
 
         <form className="login-form" onSubmit={gererEnvoi} noValidate>
           <label className="login-label" htmlFor="identifiant">
-            Adresse e-mail ou numéro de téléphone
+            Identifiant
           </label>
           <input
             id="identifiant"
@@ -96,14 +107,13 @@ function Login() {
             inputMode="email"
             autoComplete="username"
             className="login-input"
-            placeholder="directeur.boboto@eduram.cd ou 0812345678"
+            placeholder="nom@ecole.cd ou 0812345678"
             value={identifiants.identifiant}
             onChange={gererChangement}
             required
           />
           <p className="login-aide">
-            Les tuteurs sans adresse e-mail se connectent avec le numéro de
-            téléphone communiqué à l’école.
+            Adresse e-mail ou numéro de téléphone enregistré par l’école.
           </p>
 
           <label className="login-label" htmlFor="motDePasse">
@@ -128,7 +138,9 @@ function Login() {
 
         {AFFICHER_COMPTES_DEMO && (
           <div className="login-demo">
-            <p className="login-demo-titre">Comptes démo (mot de passe : Demo123!) :</p>
+            <p className="login-demo-titre">
+              Comptes de démonstration · mot de passe <code>Demo123!</code>
+            </p>
             <ul>
               <li><code>prefet.boboto@eduram.cd</code> - Préfet / Directeur des études</li>
               <li><code>directeur.boboto@eduram.cd</code> - Directeur</li>
@@ -138,22 +150,21 @@ function Login() {
               <li><code>eleve.boboto@eduram.cd</code> - Élève</li>
               <li><code>superadmin@eduram.cd</code> - Super admin</li>
             </ul>
-            <p>École riche en données : Collège Boboto</p>
+            <p>Données d’exemple les plus complètes : Collège Boboto.</p>
           </div>
         )}
 
-        <p className="login-footer-text">
-          Pas encore d&apos;identifiants ? Demandez-les à l&apos;administration de
-          votre école.
-        </p>
-        <p className="login-footer-text">
-          Vous représentez un établissement ?{' '}
-          <Link to="/ecole/inscription">Inscrivez votre école ici</Link>
-          {' '}(espace réservé aux écoles).
-        </p>
-        <Link to="/" className="login-back">
-          ← Retour à l’accueil
-        </Link>
+        <div className="login-pied">
+          <p className="login-footer-text">
+            Identifiants perdus ou pas encore reçus ? Adressez-vous au secrétariat de
+            votre établissement.
+          </p>
+          <p className="login-footer-text">
+            Nouvel établissement ?{' '}
+            <Link to="/ecole/inscription">Inscrire votre établissement</Link>
+          </p>
+        </div>
+      </div>
       </div>
     </div>
   );

@@ -118,10 +118,9 @@ function Agenda() {
     <div className="agenda-page app-page">
       <header className="app-page-header">
         <p className="app-page-eyebrow">Agenda</p>
-        <h1 className="app-page-title">Ma semaine</h1>
+        <h1 className="app-page-title">Emploi du temps</h1>
         <p className="app-page-subtitle">
-          Horaire de la classe, devoirs à remettre et évaluations publiées, positionnés
-          sur le bon jour.
+          Cours de la semaine, échéances des devoirs et évaluations prévues.
         </p>
       </header>
 
@@ -136,7 +135,7 @@ function Agenda() {
           </button>
           <button
             type="button"
-            className="btn btn-accent"
+            className="btn btn-primary"
             onClick={() => setDateReference(aujourdhuiIso())}
           >
             Aujourd’hui

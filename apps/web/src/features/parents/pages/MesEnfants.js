@@ -78,9 +78,9 @@ function MesEnfants() {
   return (
     <div className="mes-enfants-page app-page">
       <PageHeader
-        eyebrow="Mon espace tuteur"
+        eyebrow="Familles et finances"
         title="Mes enfants"
-        subtitle="Rattachez chaque enfant à votre compte pour suivre ses notes, ses absences et son état de compte."
+        subtitle="Rattachez chaque enfant à votre compte pour suivre ses résultats, ses absences et ses frais scolaires."
       />
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
