@@ -67,6 +67,8 @@ export const PERMISSIONS = Object.freeze({
   ETABLISSEMENT_MANAGE: 'etablissement:manage',
   MODULES_MANAGE: 'modules:manage',
   RESEAU_MANAGE: 'reseau:manage',
+  // Réservée à l'équipe Eduram : ouverture des espaces d'établissement.
+  PLATEFORME_MANAGE: 'plateforme:manage',
   USERS_MANAGE: 'users:manage',
 });
 

@@ -62,3 +62,24 @@ export function libelleStatutLegal(value) {
 export function libelleTypeEtablissement(value) {
   return TYPES_ETABLISSEMENT.find((t) => t.value === value)?.label || value;
 }
+
+/**
+ * Fonction de la personne qui demande l'ouverture d'un espace, et rôle du
+ * compte administrateur qui lui sera remis une fois la demande validée.
+ */
+export const FONCTIONS_RESPONSABLE = Object.freeze([
+  { value: 'prefet_etudes', label: 'Préfet des études', role: 'prefet_etudes' },
+  { value: 'directeur', label: 'Directeur d’école', role: 'directeur' },
+  { value: 'promoteur', label: 'Promoteur / gestionnaire du réseau', role: 'prefet_etudes' },
+  { value: 'gestionnaire', label: 'Gestionnaire / administrateur', role: 'prefet_etudes' },
+]);
+
+export function libelleFonctionResponsable(value) {
+  return FONCTIONS_RESPONSABLE.find((f) => f.value === value)?.label || value;
+}
+
+export const STATUTS_DEMANDE_OUVERTURE = Object.freeze({
+  en_attente: 'En cours d’examen',
+  validee: 'Validée',
+  refusee: 'Refusée',
+});

@@ -5,7 +5,6 @@ import {
   changerMotDePasse,
 } from './auth.service.js';
 import { authentifier } from '../../middleware/auth.js';
-import { inscrireEcole } from './registerEcole.service.js';
 
 const router = Router();
 
@@ -26,24 +25,6 @@ router.post('/login', async (req, res, next) => {
     return res.json({
       token: resultat.token,
       utilisateur: resultat.utilisateur,
-    });
-  } catch (err) {
-    return next(err);
-  }
-});
-
-/** Inscription publique réservée aux établissements (gratuit). */
-router.post('/register-ecole', async (req, res, next) => {
-  try {
-    const resultat = await inscrireEcole(req.body || {});
-    if (!resultat.succes) {
-      return res.status(400).json({ message: resultat.erreur });
-    }
-    return res.status(201).json({
-      message: 'École inscrite avec succès. Bienvenue sur Eduram.',
-      token: resultat.token,
-      utilisateur: resultat.utilisateur,
-      etablissementId: resultat.etablissementId,
     });
   } catch (err) {
     return next(err);

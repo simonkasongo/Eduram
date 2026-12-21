@@ -71,6 +71,7 @@ export const ACCES_ROUTES = Object.freeze({
     PERMISSIONS.ENSEIGNANTS_WRITE,
   ],
   '/administration/modules': [PERMISSIONS.MODULES_MANAGE],
+  '/administration/demandes': [PERMISSIONS.PLATEFORME_MANAGE],
   '/enseignants': [
     PERMISSIONS.ENSEIGNANTS_READ,
     PERMISSIONS.ENSEIGNANTS_WRITE,

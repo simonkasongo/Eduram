@@ -1,0 +1,387 @@
+/* Demande d'ouverture : même cadre que la connexion, élargi pour le formulaire. */
+
+.ouverture {
+  align-items: flex-start;
+}
+
+.ouverture-panneau {
+  max-width: 1120px;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+}
+
+.ouverture-marque {
+  justify-content: flex-start;
+}
+
+.ouverture-carte {
+  min-width: 0;
+}
+
+.ouverture-marque-intro {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(226, 234, 244, 0.86);
+}
+
+.login-marque .ouverture-processus {
+  counter-reset: etape;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: rgba(226, 234, 244, 0.82);
+}
+
+.login-marque .ouverture-processus li {
+  counter-increment: etape;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding-left: 40px;
+}
+
+.login-marque .ouverture-processus li::before {
+  content: counter(etape);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(224, 165, 38, 0.18);
+  border: 1px solid rgba(224, 165, 38, 0.65);
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ouverture-processus strong {
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.ouverture-processus span {
+  line-height: 1.5;
+}
+
+/* Étapes */
+.ouverture-etapes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 24px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.ouverture-etapes li {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 3px solid var(--color-border);
+  color: var(--color-text-subtle);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.ouverture-etape-numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ouverture-etapes .ouverture-etape-active {
+  border-top-color: var(--color-primary);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.ouverture-etape-active .ouverture-etape-numero {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.ouverture-etapes .ouverture-etape-faite {
+  border-top-color: var(--color-primary-mid);
+  color: var(--color-text-muted);
+}
+
+.ouverture-etape-faite .ouverture-etape-numero {
+  border-color: var(--color-primary-mid);
+  color: var(--color-primary-mid);
+}
+
+/* Formulaire */
+.ouverture-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 24px;
+}
+
+.ouverture-intro-etape {
+  margin-bottom: 20px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.ouverture-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.ouverture-champ {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ouverture-champ-pleine {
+  grid-column: 1 / -1;
+}
+
+.ouverture-champ .login-input {
+  width: 100%;
+}
+
+.ouverture-optionnel {
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}
+
+.ouverture-aide {
+  margin: -12px 0 18px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.ouverture-textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.ouverture-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Récapitulatif */
+.ouverture-recap {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+
+.ouverture-recap-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.ouverture-recap h2 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ouverture-modifier {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-primary-mid);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ouverture-modifier:hover {
+  text-decoration: underline;
+}
+
+.ouverture-recap dl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.ouverture-recap-ligne {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 0.88rem;
+}
+
+.ouverture-recap dt {
+  color: var(--color-text-muted);
+}
+
+.ouverture-recap dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.ouverture-certification {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 16px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.ouverture-certification input {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+.ouverture-piege {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Confirmation */
+.ouverture-confirmation {
+  display: flex;
+  flex-direction: column;
+}
+
+.ouverture-confirmation-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--color-success-soft, #e6f4ea);
+  color: var(--color-success, #1e7b3a);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.ouverture-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 22px 0 8px;
+  padding: 14px 18px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+
+.ouverture-reference span {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.ouverture-reference strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+}
+
+.ouverture-sous-titre {
+  margin: 20px 0 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.ouverture-suite {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding-left: 20px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.ouverture-retour-accueil {
+  align-self: flex-start;
+  margin-top: 20px;
+}
+
+.ouverture-etape-titre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .ouverture-panneau {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ouverture-marque .ouverture-marque-intro,
+  .ouverture-marque .ouverture-processus {
+    display: none;
+  }
+
+  .ouverture-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .ouverture-etape-titre {
+    font-size: 0.78rem;
+  }
+
+  .ouverture-etapes {
+    display: flex;
+  }
+
+  .ouverture-etapes li {
+    flex: 0 0 56px;
+  }
+
+  .ouverture-etapes .ouverture-etape-active {
+    flex: 1 1 auto;
+  }
+
+  .ouverture-etapes li:not(.ouverture-etape-active) .ouverture-etape-titre {
+    display: none;
+  }
+
+  .ouverture-recap-ligne {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

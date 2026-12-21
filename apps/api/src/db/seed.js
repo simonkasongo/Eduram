@@ -885,6 +885,34 @@ async function seed() {
   await seedEcoleLegere(ECOLES_LEGERES[0], hash, counts, reseaux.protestantId);
   await seedEcoleLegere(ECOLES_LEGERES[1], hash, counts, reseaux.catholiqueId);
 
+  // Demandes d'ouverture reçues par l'équipe Eduram, à examiner.
+  const demandes = [
+    ['DEM-2026-K7Q3X', 'Complexe Scolaire La Colombe', 'CSLC', 'complexe_scolaire', 'prive', 'SE/KIN/LMB/2016/0231',
+      'Lemba', 'Av. de la Libération 14', 640, 'Mulamba', 'Kasongo', 'Jeanne', 'directeur',
+      'direction@lacolombe.cd', '+243 812 450 117', 'Nous souhaitons démarrer au 2e trimestre.', 'en_attente', null, 2],
+    ['DEM-2026-P4M8T', 'Institut Mwinda', 'IMW', 'institut', 'conventionne_protestant', 'SE/KIN/KAL/2009/0145',
+      'Kalamu', 'Rue Kasa-Vubu 220', 910, 'Ngoy', null, 'Patrick', 'prefet_etudes',
+      'prefet@institutmwinda.cd', '+243 997 301 552', null, 'en_attente', null, 5],
+    ['DEM-2026-Z2R9C', 'École Les Petits Génies', 'EPG', 'ecole_primaire', 'prive', 'SE/KIN/NGL/2020/0310',
+      'Ngaliema', null, 180, 'Tshibangu', null, 'Aline', 'promoteur',
+      'contact@petitsgenies.cd', '+243 851 220 904', null, 'refusee',
+      'Numéro d’agrément introuvable auprès de la sous-division. Merci de joindre l’arrêté d’agrément.', 9],
+  ];
+  for (const d of demandes) {
+    await query(
+      `INSERT INTO dbo.DemandeOuverture
+        (Reference, Nom, Sigle, Type, StatutLegal, NumeroMinistere, Province, Ville, Commune, Adresse,
+         EffectifEleves, ResponsableNom, ResponsablePostnom, ResponsablePrenom, ResponsableFonction,
+         ResponsableEmail, ResponsableTelephone, Message, Statut, MotifRefus, DateDemande, DateTraitement)
+       VALUES (?, ?, ?, ?, ?, ?, N'Kinshasa', N'Kinshasa', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        ...d.slice(0, -1),
+        new Date(Date.now() - d.at(-1) * 86_400_000),
+        d[16] === 'refusee' ? new Date(Date.now() - 86_400_000) : null,
+      ]
+    );
+  }
+
   console.log('\n========== Seed terminé ==========');
   console.log(`Établissements     : ${counts.etablissements}`);
   console.log(`Utilisateurs       : ${counts.utilisateurs}`);

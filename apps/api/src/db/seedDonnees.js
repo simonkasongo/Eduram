@@ -62,6 +62,7 @@ export async function nettoyerBase() {
   }
 
   await query(`
+    DELETE FROM dbo.DemandeOuverture;
     DELETE FROM dbo.FileSynchronisation;
     DELETE FROM dbo.MessageSortant;
     DELETE FROM dbo.TauxChange;

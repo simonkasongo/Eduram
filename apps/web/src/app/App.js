@@ -10,7 +10,7 @@ import { ToastProvider } from '../shared/components/ui';
 import BandeauHorsLigne from '../shared/offline/BandeauHorsLigne';
 import Home from '../features/home/pages/Home';
 import Login from '../features/auth/pages/Login';
-import InscriptionEcole from '../features/ecole/pages/InscriptionEcole';
+import DemandeOuverture from '../features/ecole/pages/DemandeOuverture';
 import Dashboard from '../features/dashboard/pages/Dashboard';
 import MonCompte from '../features/compte/pages/MonCompte';
 import Notes from '../features/notes/pages/Notes';
@@ -20,6 +20,7 @@ import Communication from '../features/communication/pages/Communication';
 import Finances from '../features/finances/pages/Finances';
 import Comptes from '../features/administration/pages/Comptes';
 import ModulesEtablissement from '../features/administration/pages/ModulesEtablissement';
+import DemandesOuverture from '../features/administration/pages/DemandesOuverture';
 import Enseignants from '../features/enseignants/pages/Enseignants';
 import MesEnfants from '../features/parents/pages/MesEnfants';
 import Absences from '../features/absences/pages/Absences';
@@ -32,7 +33,7 @@ import NotFound from '../features/not-found/pages/NotFound';
 import './App.css';
 
 /** Pages du site public : barre de navigation vitrine + pied de page. */
-const ROUTES_PUBLIQUES = ['/', '/connexion', '/ecole/inscription'];
+const ROUTES_PUBLIQUES = ['/', '/connexion', '/demande-ouverture'];
 
 /**
  * Choisit la mise en page : site vitrine pour les visiteurs (et pour les pages
@@ -70,14 +71,15 @@ function App() {
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/connexion" element={<Login />} />
+                <Route path="/demande-ouverture" element={<DemandeOuverture />} />
+                {/* Anciennes adresses d’inscription : redirigées vers la demande d’ouverture */}
                 <Route
                   path="/ecole/inscription"
-                  element={<InscriptionEcole />}
+                  element={<Navigate to="/demande-ouverture" replace />}
                 />
-                {/* Ancienne inscription multi-rôles : redirigée vers l’espace école */}
                 <Route
                   path="/rejoindre"
-                  element={<Navigate to="/ecole/inscription" replace />}
+                  element={<Navigate to="/demande-ouverture" replace />}
                 />
                 <Route
                   path="/tableau-de-bord"
@@ -204,6 +206,14 @@ function App() {
                   element={
                     <RouteProtegee>
                       <ModulesEtablissement />
+                    </RouteProtegee>
+                  }
+                />
+                <Route
+                  path="/administration/demandes"
+                  element={
+                    <RouteProtegee>
+                      <DemandesOuverture />
                     </RouteProtegee>
                   }
                 />

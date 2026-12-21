@@ -19,6 +19,7 @@ import {
   IconEnseignants,
   IconEleves,
   IconModules,
+  IconEcole,
 } from '../icons/Icons';
 
 /**
@@ -71,6 +72,7 @@ export const GROUPES_NAVIGATION = [
       { to: '/enseignants', label: 'Enseignants', Icon: IconEnseignants },
       { to: '/administration/comptes', label: 'Utilisateurs', Icon: IconEleves },
       { to: '/administration/modules', label: 'Paramètres', Icon: IconModules },
+      { to: '/administration/demandes', label: 'Demandes d’ouverture', Icon: IconEcole },
     ],
   },
 ];

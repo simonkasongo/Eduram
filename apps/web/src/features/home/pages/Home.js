@@ -144,7 +144,7 @@ function Home() {
     }
   }, [hash]);
 
-  const lienPrincipal = estConnecte ? '/tableau-de-bord' : '/ecole/inscription';
+  const lienPrincipal = estConnecte ? '/tableau-de-bord' : '/demande-ouverture';
 
   return (
     <div className="home">
@@ -168,7 +168,7 @@ function Home() {
               </p>
               <div className="hero-actions">
                 <Link to={lienPrincipal} className="btn btn-accent btn-lg">
-                  {estConnecte ? 'Accéder à mon espace' : 'Inscrire mon établissement'}
+                  {estConnecte ? 'Accéder à mon espace' : 'Demander l’ouverture'}
                 </Link>
                 {!estConnecte ? (
                   <Link to="/connexion" className="btn btn-hero-secondaire btn-lg">
@@ -212,17 +212,17 @@ function Home() {
             <p className="home-surtitre">Mise en service</p>
             <h2 className="section-title">Opérationnel en trois étapes</h2>
             <p className="section-subtitle">
-              Les comptes sont créés par l’établissement : personne ne s’inscrit seul, et
-              chaque accès est rattaché à une fonction précise.
+              Chaque espace est vérifié avant son ouverture, puis les comptes sont créés par
+              l’établissement : chaque accès est rattaché à une fonction précise.
             </p>
           </div>
           <ol className="steps-list">
             <li>
               <span className="steps-num">1</span>
-              <h3>Inscription de l’établissement</h3>
+              <h3>Ouverture de l’espace</h3>
               <p>
-                La direction enregistre l’école avec ses informations officielles et ouvre
-                l’année scolaire.
+                La direction dépose une demande ; l’équipe Eduram vérifie l’agrément et remet
+                les accès au chef d’établissement.
               </p>
             </li>
             <li>
@@ -285,13 +285,14 @@ function Home() {
         <div className="cta-banner-contenu">
           <h2>Équipez votre établissement dès cette année scolaire.</h2>
           <p>
-            L’inscription est gratuite et ne prend que quelques minutes. Pour une démonstration
-            ou une question, écrivez-nous à{' '}
+            Déposez une demande d’ouverture : notre équipe vérifie l’établissement, puis remet
+            ses accès au chef d’établissement. Pour une démonstration ou une question,
+            écrivez-nous à{' '}
             <a href="mailto:contact@eduram.cd">contact@eduram.cd</a>.
           </p>
         </div>
         <Link to={lienPrincipal} className="btn btn-accent btn-lg">
-          {estConnecte ? 'Accéder à mon espace' : 'Inscrire mon établissement'}
+          {estConnecte ? 'Accéder à mon espace' : 'Demander l’ouverture d’un espace'}
         </Link>
       </section>
     </div>

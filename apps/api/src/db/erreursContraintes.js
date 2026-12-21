@@ -24,6 +24,8 @@ const MESSAGES = {
   UX_Paiement_Recu: 'Ce numéro de reçu est déjà utilisé.',
   UX_Utilisateur_Email: 'Cette adresse e-mail est déjà utilisée.',
   UX_Utilisateur_Telephone: 'Ce numéro de téléphone est déjà utilisé.',
+  UX_DemOuv_EnAttente: 'Une demande d’ouverture est déjà en cours d’examen pour ce numéro d’agrément.',
+  UQ_DemOuv_Reference: 'Référence de demande déjà attribuée, réessayez.',
 };
 
 const CONTRAINTE_SQL_SERVER = /(?:constraint|index) '([A-Za-z_]+)'/i;

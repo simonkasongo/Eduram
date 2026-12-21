@@ -3,6 +3,7 @@ SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+IF OBJECT_ID('dbo.DemandeOuverture', 'U') IS NOT NULL DROP TABLE dbo.DemandeOuverture;
 IF OBJECT_ID('dbo.FileSynchronisation', 'U') IS NOT NULL DROP TABLE dbo.FileSynchronisation;
 IF OBJECT_ID('dbo.MessageSortant', 'U') IS NOT NULL DROP TABLE dbo.MessageSortant;
 IF OBJECT_ID('dbo.TauxChange', 'U') IS NOT NULL DROP TABLE dbo.TauxChange;
@@ -112,6 +113,45 @@ CREATE TABLE dbo.Utilisateur (
   DateCreation      DATE          NOT NULL CONSTRAINT DF_User_Date DEFAULT (CONVERT(date, GETDATE())),
   CONSTRAINT CK_User_Role CHECK (Role IN (N'eleve', N'parent', N'enseignant', N'secretaire', N'econome', N'prefet_etudes', N'directeur_discipline', N'directeur', N'super_admin')),
   CONSTRAINT CK_User_Canal CHECK (CanalPrefere IN (N'sms', N'whatsapp', N'email'))
+);
+
+/* Demande d'ouverture d'un espace, déposée depuis le site public. Elle est
+   vérifiée par l'équipe Eduram (numéro d'agrément, identité du demandeur)
+   avant la création de l'établissement et du compte de son responsable. */
+CREATE TABLE dbo.DemandeOuverture (
+  Id                  INT IDENTITY(1,1) PRIMARY KEY,
+  Reference           NVARCHAR(30)  NOT NULL,
+  Nom                 NVARCHAR(200) NOT NULL,
+  Sigle               NVARCHAR(40)  NOT NULL,
+  Type                NVARCHAR(60)  NOT NULL,
+  StatutLegal         NVARCHAR(60)  NOT NULL,
+  NumeroMinistere     NVARCHAR(80)  NOT NULL,
+  Province            NVARCHAR(80)  NOT NULL,
+  Ville               NVARCHAR(80)  NOT NULL,
+  Commune             NVARCHAR(80)  NULL,
+  Adresse             NVARCHAR(250) NULL,
+  TelephoneEcole      NVARCHAR(40)  NULL,
+  EmailEcole          NVARCHAR(150) NULL,
+  EffectifEleves      INT           NULL,
+  ResponsableNom      NVARCHAR(80)  NOT NULL,
+  ResponsablePostnom  NVARCHAR(80)  NULL,
+  ResponsablePrenom   NVARCHAR(80)  NOT NULL,
+  ResponsableFonction NVARCHAR(40)  NOT NULL,
+  ResponsableEmail    NVARCHAR(150) NOT NULL,
+  ResponsableTelephone NVARCHAR(40) NOT NULL,
+  Message             NVARCHAR(1000) NULL,
+  Statut              NVARCHAR(20)  NOT NULL CONSTRAINT DF_DemOuv_Statut DEFAULT ('en_attente'),
+  MotifRefus          NVARCHAR(500) NULL,
+  DateDemande         DATETIME2     NOT NULL CONSTRAINT DF_DemOuv_Date DEFAULT (SYSUTCDATETIME()),
+  DateTraitement      DATETIME2     NULL,
+  TraiteParId         INT           NULL REFERENCES dbo.Utilisateur(Id),
+  EtablissementId     INT           NULL REFERENCES dbo.Etablissement(Id),
+  CONSTRAINT UQ_DemOuv_Reference UNIQUE (Reference),
+  CONSTRAINT CK_DemOuv_Statut CHECK (Statut IN (N'en_attente', N'validee', N'refusee')),
+  CONSTRAINT CK_DemOuv_Fonction CHECK (ResponsableFonction IN (N'prefet_etudes', N'directeur', N'promoteur', N'gestionnaire')),
+  CONSTRAINT CK_DemOuv_Effectif CHECK (EffectifEleves IS NULL OR EffectifEleves > 0),
+  CONSTRAINT CK_DemOuv_Traitement CHECK ((Statut = N'en_attente') OR DateTraitement IS NOT NULL),
+  CONSTRAINT CK_DemOuv_Refus CHECK (Statut <> N'refusee' OR MotifRefus IS NOT NULL)
 );
 
 CREATE TABLE dbo.JournalActivite (
@@ -751,6 +791,10 @@ CREATE UNIQUE INDEX UX_Utilisateur_Email
   ON dbo.Utilisateur(Email) WHERE Email IS NOT NULL;
 CREATE UNIQUE INDEX UX_Utilisateur_Telephone
   ON dbo.Utilisateur(Telephone) WHERE Telephone IS NOT NULL;
+
+/* Une seule demande d'ouverture en cours par numéro d'agrément. */
+CREATE UNIQUE INDEX UX_DemOuv_EnAttente
+  ON dbo.DemandeOuverture(NumeroMinistere) WHERE Statut = N'en_attente';
 
 CREATE INDEX IX_Eleve_Matricule ON dbo.ProfilEleve(Matricule);
 /* Un seul appel par élève et par jour ; un seul relevé par cours et par jour. */

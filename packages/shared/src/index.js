@@ -26,6 +26,9 @@ export {
   CATALOGUE_COURS,
   libelleStatutLegal,
   libelleTypeEtablissement,
+  FONCTIONS_RESPONSABLE,
+  libelleFonctionResponsable,
+  STATUTS_DEMANDE_OUVERTURE,
 } from './etablissement.js';
 
 export {

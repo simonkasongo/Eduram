@@ -490,30 +490,94 @@ test('un cours ne peut pas être attribué deux fois dans la même classe', asyn
   assert.match(doublon.body.message, /déjà attribué/);
 });
 
-test('une nouvelle école s’inscrit malgré les contraintes du schéma', async () => {
+test('ouverture d’un espace : demande publique, puis validation par l’équipe Eduram', async () => {
   const id = unique();
-  const res = await fetch(`http://127.0.0.1:${server.address().port}/api/auth/register-ecole`, {
+  const port = server.address().port;
+  const demande = {
+    etablissement: {
+      nom: `Complexe Scolaire Essai ${id}`,
+      sigle: `cse${id.slice(-4)}`,
+      type: 'complexe_scolaire',
+      statutLegal: 'prive',
+      numeroMinistere: `MIN-${id}`,
+      province: 'Kinshasa',
+      ville: 'Kinshasa',
+      effectif: 420,
+    },
+    responsable: {
+      nom: 'Essai',
+      prenom: 'Responsable',
+      fonction: 'directeur',
+      telephone: `+24399${id.slice(-7)}`,
+      email: `direction.${id}@eduram.cd`,
+    },
+    certification: true,
+  };
+  const deposer = (corps) =>
+    fetch(`http://127.0.0.1:${port}/api/ouverture/demandes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps),
+    });
+
+  const sansCertification = await deposer({ ...demande, certification: false });
+  assert.equal(sansCertification.status, 400);
+
+  const depot = await deposer(demande);
+  const recu = await depot.json();
+  assert.equal(depot.status, 201, recu.message);
+  assert.match(recu.reference, /^DEM-\d{4}-[A-Z0-9]{5}$/);
+
+  // Une seule demande en cours par numéro d'agrément.
+  const doublon = await deposer({
+    ...demande,
+    responsable: { ...demande.responsable, email: `autre.${id}@eduram.cd` },
+  });
+  assert.equal(doublon.status, 409);
+
+  // Le personnel d'une école ne voit pas les demandes des autres.
+  const directeur = await login(server, 'directeur.boboto@eduram.cd');
+  assert.equal((await getAvecToken(server, '/api/ouverture/demandes', directeur.body.token)).status, 403);
+
+  const admin = await login(server, 'superadmin@eduram.cd');
+  const liste = await getAvecToken(server, '/api/ouverture/demandes', admin.body.token);
+  const enAttente = liste.body.find((d) => d.Reference === recu.reference);
+  assert.equal(enAttente.Statut, 'en_attente');
+  assert.equal(enAttente.Sigle, demande.etablissement.sigle.toUpperCase());
+
+  const validation = await postAvecToken(
+    server,
+    `/api/ouverture/demandes/${enAttente.Id}/valider`,
+    admin.body.token,
+    {}
+  );
+  assert.equal(validation.status, 200, validation.body?.message);
+  const encore = await postAvecToken(
+    server,
+    `/api/ouverture/demandes/${enAttente.Id}/valider`,
+    admin.body.token,
+    {}
+  );
+  assert.equal(encore.status, 409);
+
+  // Le responsable se connecte avec ses identifiants provisoires, à changer.
+  const connexion = await fetch(`http://127.0.0.1:${port}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      etablissement: {
-        nom: `Complexe Scolaire Essai ${id}`,
-        sigle: `CSE${id.slice(-4)}`,
-        ville: 'Kinshasa',
-        province: 'Kinshasa',
-        numeroMinistere: `MIN-${id}`,
-        statutLegal: 'prive',
-        type: 'complexe_scolaire',
-      },
-      prefet: {
-        nom: 'Essai',
-        prenom: 'Préfet',
-        telephone: `+24399${id.slice(-7)}`,
-        email: `prefet.${id}@eduram.cd`,
-        motDePasse: 'une phrase solide',
-      },
+      identifiant: demande.responsable.email,
+      motDePasse: validation.body.motDePasseTemporaire,
     }),
   });
-  const corps = await res.json();
-  assert.equal(res.status, 201, corps.message);
+  const session = await connexion.json();
+  assert.equal(connexion.status, 200);
+  assert.equal(session.utilisateur.role, ROLES.DIRECTEUR);
+  assert.equal(session.utilisateur.doitChangerMotDePasse, true);
+
+  // Un établissement déjà ouvert ne peut pas redemander d'espace.
+  const rejoue = await deposer({
+    ...demande,
+    responsable: { ...demande.responsable, email: `encore.${id}@eduram.cd`, telephone: '+243970000001' },
+  });
+  assert.equal(rejoue.status, 409);
 });

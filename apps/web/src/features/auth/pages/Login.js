@@ -161,7 +161,7 @@ function Login() {
           </p>
           <p className="login-footer-text">
             Nouvel établissement ?{' '}
-            <Link to="/ecole/inscription">Inscrire votre établissement</Link>
+            <Link to="/demande-ouverture">Demander l’ouverture d’un espace</Link>
           </p>
         </div>
       </div>

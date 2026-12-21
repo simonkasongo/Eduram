@@ -23,6 +23,7 @@ import reinscriptionRoutes from './modules/reinscription/reinscription.routes.js
 import configurationRoutes from './modules/configuration/configuration.routes.js';
 import notificationsRoutes from './modules/notifications/notifications.routes.js';
 import syncRoutes from './modules/sync/sync.routes.js';
+import ouvertureRoutes from './modules/ouverture/ouverture.routes.js';
 
 export function createApp() {
   const app = express();
@@ -67,6 +68,7 @@ export function createApp() {
   app.use('/api/configuration', configurationRoutes);
   app.use('/api/notifications', notificationsRoutes);
   app.use('/api/sync', syncRoutes);
+  app.use('/api/ouverture', ouvertureRoutes);
 
   app.use(errorHandler);
   return app;

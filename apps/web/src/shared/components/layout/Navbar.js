@@ -5,7 +5,7 @@ import { IconLogo, IconMenu, IconFermer } from '../icons/Icons';
 import './Navbar.css';
 
 /**
- * Barre du site public (accueil, connexion, inscription d'une école).
+ * Barre du site public (accueil, connexion, demande d'ouverture).
  * L'espace connecté utilise sa propre mise en page (voir AppLayout).
  */
 const LIENS_PUBLIC = [
@@ -63,8 +63,8 @@ function Navbar() {
       <NavLink to="/connexion" className="navbar-link-login">
         Se connecter
       </NavLink>
-      <NavLink to="/ecole/inscription" className="navbar-cta">
-        Inscrire un établissement
+      <NavLink to="/demande-ouverture" className="navbar-cta">
+        Ouvrir un espace
       </NavLink>
     </>
   );

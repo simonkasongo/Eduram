@@ -29,12 +29,21 @@ export const eduramApi = {
       body: JSON.stringify({ motDePasseActuel, nouveauMotDePasse }),
     }),
 
-  /** Inscription publique : école uniquement. */
-  inscrireEcole: (payload) =>
-    apiFetch('/auth/register-ecole', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+  /**
+   * Ouverture d'un espace : l'établissement dépose une demande publique,
+   * l'équipe Eduram la vérifie puis la valide ou la refuse.
+   */
+  ouverture: {
+    deposer: (demande) =>
+      apiFetch('/ouverture/demandes', { method: 'POST', body: JSON.stringify(demande) }),
+    lister: () => apiFetch('/ouverture/demandes'),
+    valider: (id) => apiFetch(`/ouverture/demandes/${id}/valider`, { method: 'POST' }),
+    refuser: (id, motif) =>
+      apiFetch(`/ouverture/demandes/${id}/refuser`, {
+        method: 'POST',
+        body: JSON.stringify({ motif }),
+      }),
+  },
 
   etablissementCourant: () => apiFetch('/etablissements/courant'),
   tableauDeBord: () => apiFetch('/etablissements/tableau-de-bord'),
@@ -646,5 +655,38 @@ export function mapMessageSortant(row) {
     dateCreation: row.DateCreation,
     dateEnvoi: row.DateEnvoi,
     destinataireNom: nomComplet(row.UtilisateurPrenom, row.UtilisateurNom),
+  };
+}
+
+export function mapDemandeOuverture(row) {
+  return {
+    id: row.Id,
+    reference: row.Reference,
+    statut: row.Statut,
+    dateDemande: row.DateDemande,
+    dateTraitement: row.DateTraitement || null,
+    motifRefus: row.MotifRefus || null,
+    traitePar: [row.TraiteParPrenom, row.TraiteParNom].filter(Boolean).join(' ') || null,
+    etablissement: {
+      nom: row.Nom,
+      sigle: row.Sigle,
+      type: row.Type,
+      statutLegal: row.StatutLegal,
+      numeroMinistere: row.NumeroMinistere,
+      province: row.Province,
+      ville: row.Ville,
+      commune: row.Commune || null,
+      adresse: row.Adresse || null,
+      telephone: row.TelephoneEcole || null,
+      email: row.EmailEcole || null,
+      effectif: row.EffectifEleves ?? null,
+    },
+    responsable: {
+      nom: [row.ResponsablePrenom, row.ResponsablePostnom, row.ResponsableNom].filter(Boolean).join(' '),
+      fonction: row.ResponsableFonction,
+      email: row.ResponsableEmail,
+      telephone: row.ResponsableTelephone,
+    },
+    message: row.Message || null,
   };
 }

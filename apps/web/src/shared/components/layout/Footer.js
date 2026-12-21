@@ -31,7 +31,7 @@ function Footer() {
           <div className="footer-column">
             <h4>Accès</h4>
             <Link to="/connexion">Se connecter</Link>
-            <Link to="/ecole/inscription">Inscrire un établissement</Link>
+            <Link to="/demande-ouverture">Demander l’ouverture d’un espace</Link>
           </div>
           <div className="footer-column">
             <h4>Contact</h4>
