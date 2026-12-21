@@ -19,6 +19,19 @@ import {
   TAUX_USD_CDF_PAR_DEFAUT,
 } from '@eduram/shared';
 import { notifierTuteursEleve } from '../../services/notificationsSortantes.js';
+import { estDoublon } from '../../db/erreursContraintes.js';
+
+/** Numéro de reçu suivant de l'école pour l'année : EDU-2026-000042. */
+async function prochainNumeroRecu(etablissementId, annee) {
+  const prefixe = numeroRecu(annee, 0).slice(0, -6);
+  const r = await query(
+    `SELECT MAX(RecuNumero) AS Dernier FROM dbo.Paiement
+     WHERE EtablissementId = ? AND RecuNumero LIKE ?`,
+    [etablissementId, `${prefixe}%`]
+  );
+  const dernier = Number(String(r.recordset[0]?.Dernier || '').slice(prefixe.length)) || 0;
+  return numeroRecu(annee, dernier + 1);
+}
 
 const router = Router();
 router.use(authentifier);
@@ -498,54 +511,76 @@ router.post(
         });
       }
 
-      const annee = new Date().getFullYear();
-      const sequenceRes = await query(
-        `SELECT COUNT(*) AS Total
-         FROM dbo.Paiement p
-         JOIN dbo.Facture f ON f.Id = p.FactureId
-         JOIN dbo.FraisScolaire fs ON fs.Id = f.FraisScolaireId
-         WHERE fs.EtablissementId = ? AND YEAR(p.DatePaiement) = ?`,
-        [req.utilisateur.etablissementId, annee]
+      // Le solde est débité en base, en une seule instruction et seulement s'il
+      // couvre encore le montant : deux encaissements simultanés ne peuvent ni
+      // s'écraser ni dépasser le solde.
+      const debit = await query(
+        `UPDATE dbo.Facture
+         SET MontantPaye = MontantPaye + ?, Solde = Solde - ?
+         OUTPUT INSERTED.Id
+         WHERE Id = ? AND Solde >= ?`,
+        [montantImpute, montantImpute, facture.Id, montantImpute]
       );
-      const recu = numeroRecu(annee, Number(sequenceRes.recordset[0]?.Total || 0) + 1);
+      if (!debit.recordset[0]) {
+        return res.status(409).json({
+          message: 'Le solde de cette facture vient de changer. Rechargez la page puis réessayez.',
+        });
+      }
+      const recrediter = () =>
+        query(
+          `UPDATE dbo.Facture SET MontantPaye = MontantPaye - ?, Solde = Solde + ? WHERE Id = ?`,
+          [montantImpute, montantImpute, facture.Id]
+        );
 
-      const paiementRes = await query(
-        `INSERT INTO dbo.Paiement
-           (FactureId, Montant, Devise, TauxApplique, MontantEquivalent, Methode, Operateur,
-            NumeroPayeur, Reference, RecuNumero, Statut, EncaisseParId, DatePaiement)
-         OUTPUT INSERTED.*
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, N'confirme', ?, CONVERT(date, GETDATE()))`,
-        [
-          facture.Id,
-          arrondirMontant(montantSaisi, deviseSaisie),
-          deviseSaisie,
-          tauxApplique,
-          montantImpute,
-          methodeChoisie,
-          operateur || null,
-          payeur,
-          reference ? String(reference).trim() : `REF-${Date.now()}`,
-          recu,
-          req.utilisateur.id,
-        ]
-      );
+      const annee = new Date().getFullYear();
+      const insererPaiement = async (recu) =>
+        query(
+          `INSERT INTO dbo.Paiement
+             (EtablissementId, FactureId, Montant, Devise, TauxApplique, MontantEquivalent, Methode,
+              Operateur, NumeroPayeur, Reference, RecuNumero, Statut, EncaisseParId, DatePaiement)
+           OUTPUT INSERTED.*
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, N'confirme', ?, CONVERT(date, GETDATE()))`,
+          [
+            req.utilisateur.etablissementId,
+            facture.Id,
+            arrondirMontant(montantSaisi, deviseSaisie),
+            deviseSaisie,
+            tauxApplique,
+            montantImpute,
+            methodeChoisie,
+            operateur || null,
+            payeur,
+            reference ? String(reference).trim() : `REF-${Date.now()}`,
+            recu,
+            req.utilisateur.id,
+          ]
+        );
+
+      // Deux encaissements simultanés peuvent viser le même numéro : l'index
+      // unique en refuse un, qui reprend avec le numéro suivant.
+      let paiementRes;
+      for (let essai = 0; !paiementRes; essai += 1) {
+        const recu = await prochainNumeroRecu(req.utilisateur.etablissementId, annee);
+        try {
+          paiementRes = await insererPaiement(recu);
+        } catch (err) {
+          if (essai >= 2 || !estDoublon(err, 'UX_Paiement_Recu')) {
+            // Sans reçu, pas d'encaissement : le solde débité est rendu.
+            await recrediter();
+            throw err;
+          }
+        }
+      }
       const paiement = paiementRes.recordset[0];
 
-      const montantPaye = arrondirMontant(
-        Number(facture.MontantPaye || 0) + montantImpute,
-        deviseFacture
-      );
-      const solde = Math.max(
-        arrondirMontant(Number(facture.MontantDu || 0) - montantPaye, deviseFacture),
-        0
-      );
-      const statut = solde === 0 ? 'paye' : montantPaye > 0 ? 'partiel' : 'impaye';
-
       const factureRes2 = await query(
-        `UPDATE dbo.Facture SET MontantPaye = ?, Solde = ?, Statut = ?
+        `UPDATE dbo.Facture
+         SET Statut = CASE WHEN Solde <= 0 THEN N'solde'
+                           WHEN MontantPaye > 0 THEN N'partiel'
+                           ELSE N'impaye' END
          OUTPUT INSERTED.*
          WHERE Id = ?`,
-        [montantPaye, solde, statut, facture.Id]
+        [facture.Id]
       );
 
       const etablissement = await query(`SELECT Nom FROM dbo.Etablissement WHERE Id = ?`, [
@@ -554,7 +589,7 @@ router.post(
 
       await notifierTuteursEleve(facture.EleveId, GABARITS.PAIEMENT_RECU, {
         montant: formaterMontant(montantSaisi, deviseSaisie),
-        recu,
+        recu: paiement.RecuNumero,
         ecole: etablissement.recordset[0]?.Nom || 'Eduram',
         lienAction: '/finances',
       });

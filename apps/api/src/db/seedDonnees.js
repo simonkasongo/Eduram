@@ -249,8 +249,9 @@ export async function enrichirBoboto({
         `INSERT INTO dbo.Devoir
           (AttributionCoursId, Titre, Description, Type, DatePublication, DateLimite, NoteSur)
          OUTPUT INSERTED.Id
-         VALUES (?, ?, N'Travail à remettre.', N'devoir', CONVERT(date, GETDATE()), ?, 20)`,
-        [attr.id, `Devoir ${d + 1} — ${classe.nom}`, isoRelatif(d * 4 - 3)]
+         VALUES (?, ?, N'Travail à remettre.', N'devoir', ?, ?, 20)`,
+        // Publié une semaine avant l'échéance : un échu, deux en cours.
+        [attr.id, `Devoir ${d + 1} — ${classe.nom}`, isoRelatif(d * 4 - 10), isoRelatif(d * 4 - 3)]
       );
       counts.devoirs = (counts.devoirs || 0) + 1;
       const elevesClasse = eleves.filter((e) => e.classeId === classe.id).slice(0, 6);

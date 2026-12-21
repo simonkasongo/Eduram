@@ -85,7 +85,9 @@ CREATE TABLE dbo.Etablissement (
   CanalNotification NVARCHAR(40)  NOT NULL CONSTRAINT DF_Etab_Canal DEFAULT ('sms'),
   PlanAbonnement    NVARCHAR(40)  NOT NULL CONSTRAINT DF_Etab_Plan DEFAULT ('essai'),
   Statut            NVARCHAR(40)  NOT NULL CONSTRAINT DF_Etab_Statut DEFAULT ('actif'),
-  DateCreation      DATE          NOT NULL CONSTRAINT DF_Etab_Date DEFAULT (CONVERT(date, GETDATE()))
+  DateCreation      DATE          NOT NULL CONSTRAINT DF_Etab_Date DEFAULT (CONVERT(date, GETDATE())),
+  CONSTRAINT CK_Etab_Devise CHECK (DeviseReference IN (N'USD', N'CDF') AND (DeviseSecondaire IS NULL OR DeviseSecondaire IN (N'USD', N'CDF'))),
+  CONSTRAINT CK_Etab_Canal CHECK (CanalNotification IN (N'sms', N'whatsapp', N'email'))
 );
 
 /* Email et Telephone sont tous deux des identifiants de connexion possibles.
@@ -107,7 +109,9 @@ CREATE TABLE dbo.Utilisateur (
   StatutCompte      NVARCHAR(40)  NOT NULL CONSTRAINT DF_User_Statut DEFAULT ('actif'),
   DoitChangerMotDePasse BIT       NOT NULL CONSTRAINT DF_User_ChgMdp DEFAULT (0),
   DerniereConnexion DATETIME2     NULL,
-  DateCreation      DATE          NOT NULL CONSTRAINT DF_User_Date DEFAULT (CONVERT(date, GETDATE()))
+  DateCreation      DATE          NOT NULL CONSTRAINT DF_User_Date DEFAULT (CONVERT(date, GETDATE())),
+  CONSTRAINT CK_User_Role CHECK (Role IN (N'eleve', N'parent', N'enseignant', N'secretaire', N'econome', N'prefet_etudes', N'directeur_discipline', N'directeur', N'super_admin')),
+  CONSTRAINT CK_User_Canal CHECK (CanalPrefere IN (N'sms', N'whatsapp', N'email'))
 );
 
 CREATE TABLE dbo.JournalActivite (
@@ -126,7 +130,10 @@ CREATE TABLE dbo.AnneeScolaire (
   Libelle           NVARCHAR(20) NOT NULL,
   DateDebut         DATE NOT NULL,
   DateFin           DATE NOT NULL,
-  Statut            NVARCHAR(40) NOT NULL CONSTRAINT DF_Annee_Statut DEFAULT ('en_cours')
+  Statut            NVARCHAR(40) NOT NULL CONSTRAINT DF_Annee_Statut DEFAULT ('en_cours'),
+  CONSTRAINT CK_Annee_Dates CHECK (DateFin > DateDebut),
+  CONSTRAINT CK_Annee_Statut CHECK (Statut IN (N'planifiee', N'en_cours', N'cloturee')),
+  CONSTRAINT UQ_Annee UNIQUE (EtablissementId, Libelle)
 );
 
 CREATE TABLE dbo.Periode (
@@ -139,14 +146,19 @@ CREATE TABLE dbo.Periode (
   DateProclamation    DATE NULL,
   /* Maximum général de la période, au sens du bulletin EPST. */
   MaximaTotal         INT  NULL,
-  Cloturee            BIT  NOT NULL CONSTRAINT DF_Periode_Cloture DEFAULT (0)
+  Cloturee            BIT  NOT NULL CONSTRAINT DF_Periode_Cloture DEFAULT (0),
+  CONSTRAINT CK_Periode_Dates CHECK (DateFin >= DateDebut),
+  CONSTRAINT CK_Periode_Type CHECK (Type IN (N'trimestre', N'semestre', N'examen')),
+  CONSTRAINT CK_Periode_Maxima CHECK (MaximaTotal IS NULL OR MaximaTotal > 0),
+  CONSTRAINT UQ_Periode UNIQUE (AnneeScolaireId, Type, Numero)
 );
 
 CREATE TABLE dbo.SectionOption (
   Id                INT IDENTITY(1,1) PRIMARY KEY,
   EtablissementId   INT NOT NULL REFERENCES dbo.Etablissement(Id),
   Nom               NVARCHAR(100) NOT NULL,
-  Cycle             NVARCHAR(40) NOT NULL
+  Cycle             NVARCHAR(40) NOT NULL,
+  CONSTRAINT UQ_Section UNIQUE (EtablissementId, Cycle, Nom)
 );
 
 CREATE TABLE dbo.Classe (
@@ -158,7 +170,9 @@ CREATE TABLE dbo.Classe (
   Nom               NVARCHAR(100) NOT NULL,
   TitulaireId       INT NULL REFERENCES dbo.Utilisateur(Id),
   CapaciteMax       INT NULL,
-  Salle             NVARCHAR(40) NULL
+  Salle             NVARCHAR(40) NULL,
+  CONSTRAINT CK_Classe_Capacite CHECK (CapaciteMax IS NULL OR CapaciteMax > 0),
+  CONSTRAINT UQ_Classe UNIQUE (AnneeScolaireId, Nom)
 );
 
 CREATE TABLE dbo.Cours (
@@ -171,11 +185,16 @@ CREATE TABLE dbo.Cours (
   Categorie         NVARCHAR(60)  NULL,
   /* Maximum de points attribué à la branche pour une période. */
   MaximaPeriode     INT NOT NULL CONSTRAINT DF_Cours_Maxima DEFAULT (20),
-  OrdreBulletin     INT NULL
+  OrdreBulletin     INT NULL,
+  CONSTRAINT CK_Cours_Categorie CHECK (Categorie IS NULL OR Categorie IN (N'principale', N'secondaire', N'pratique', N'conduite')),
+  CONSTRAINT CK_Cours_Maxima CHECK (MaximaPeriode > 0),
+  CONSTRAINT UQ_Cours_Code UNIQUE (EtablissementId, Code)
 );
 
 CREATE TABLE dbo.ProfilEleve (
   UtilisateurId       INT PRIMARY KEY REFERENCES dbo.Utilisateur(Id),
+  /* Copie de l'école de l'élève : chaque école numérote ses matricules. */
+  EtablissementId     INT NOT NULL REFERENCES dbo.Etablissement(Id),
   Matricule           NVARCHAR(40) NOT NULL,
   DateNaissance       DATE NULL,
   LieuNaissance       NVARCHAR(100) NULL,
@@ -191,23 +210,29 @@ CREATE TABLE dbo.ProfilEleve (
   TuteurEmail         NVARCHAR(150) NULL,
   TuteurProfession    NVARCHAR(100) NULL,
   TuteurAdresse       NVARCHAR(250) NULL,
-  TuteurLienParente   NVARCHAR(60) NULL
+  TuteurLienParente   NVARCHAR(60) NULL,
+  CONSTRAINT CK_Eleve_Sexe CHECK (Sexe IS NULL OR Sexe IN ('M', 'F')),
+  CONSTRAINT UQ_Eleve_Matricule UNIQUE (EtablissementId, Matricule)
 );
 
 CREATE TABLE dbo.ProfilParent (
   UtilisateurId   INT PRIMARY KEY REFERENCES dbo.Utilisateur(Id),
   Profession      NVARCHAR(100) NULL,
   Adresse         NVARCHAR(250) NULL,
-  CanalPrefere    NVARCHAR(40) NULL
+  CanalPrefere    NVARCHAR(40) NULL,
+  CONSTRAINT CK_Parent_Canal CHECK (CanalPrefere IS NULL OR CanalPrefere IN (N'sms', N'whatsapp', N'email'))
 );
 
 CREATE TABLE dbo.ProfilEnseignant (
   UtilisateurId   INT PRIMARY KEY REFERENCES dbo.Utilisateur(Id),
+  EtablissementId INT NOT NULL REFERENCES dbo.Etablissement(Id),
   Matricule       NVARCHAR(40) NOT NULL,
   Diplome         NVARCHAR(150) NULL,
   Specialite      NVARCHAR(100) NULL,
   DateEmbauche    DATE NULL,
-  StatutEmploi    NVARCHAR(40) NOT NULL CONSTRAINT DF_Ens_Statut DEFAULT ('actif')
+  StatutEmploi    NVARCHAR(40) NOT NULL CONSTRAINT DF_Ens_Statut DEFAULT ('actif'),
+  CONSTRAINT CK_Ens_Statut CHECK (StatutEmploi IN (N'actif', N'conge', N'suspendu', N'parti')),
+  CONSTRAINT UQ_Ens_Matricule UNIQUE (EtablissementId, Matricule)
 );
 
 CREATE TABLE dbo.ParentEleve (
@@ -224,7 +249,9 @@ CREATE TABLE dbo.Inscription (
   AnneeScolaireId   INT NOT NULL REFERENCES dbo.AnneeScolaire(Id),
   DateInscription   DATE NOT NULL,
   Statut            NVARCHAR(40) NOT NULL CONSTRAINT DF_Insc_Statut DEFAULT ('inscrit'),
-  FraisTotalDus     DECIMAL(12,2) NULL
+  FraisTotalDus     DECIMAL(12,2) NULL,
+  CONSTRAINT CK_Insc_Frais CHECK (FraisTotalDus IS NULL OR FraisTotalDus >= 0),
+  CONSTRAINT UQ_Inscription UNIQUE (EleveId, AnneeScolaireId)
 );
 
 CREATE TABLE dbo.AttributionCours (
@@ -234,7 +261,10 @@ CREATE TABLE dbo.AttributionCours (
   ClasseId          INT NOT NULL REFERENCES dbo.Classe(Id),
   AnneeScolaireId   INT NOT NULL REFERENCES dbo.AnneeScolaire(Id),
   Coefficient       DECIMAL(5,2) NOT NULL CONSTRAINT DF_Attr_Coef DEFAULT (1),
-  VolumeHoraireHebdo INT NULL
+  VolumeHoraireHebdo INT NULL,
+  CONSTRAINT CK_Attr_Coef CHECK (Coefficient > 0),
+  CONSTRAINT CK_Attr_Volume CHECK (VolumeHoraireHebdo IS NULL OR VolumeHoraireHebdo >= 0),
+  CONSTRAINT UQ_Attribution UNIQUE (CoursId, ClasseId, AnneeScolaireId)
 );
 
 CREATE TABLE dbo.EmploiDuTemps (
@@ -244,7 +274,9 @@ CREATE TABLE dbo.EmploiDuTemps (
   JourSemaine         NVARCHAR(20) NOT NULL,
   HeureDebut          TIME NOT NULL,
   HeureFin            TIME NOT NULL,
-  Salle               NVARCHAR(40) NULL
+  Salle               NVARCHAR(40) NULL,
+  CONSTRAINT CK_Edt_Jour CHECK (JourSemaine IN (N'lundi', N'mardi', N'mercredi', N'jeudi', N'vendredi', N'samedi', N'dimanche')),
+  CONSTRAINT CK_Edt_Heures CHECK (HeureFin > HeureDebut)
 );
 
 CREATE TABLE dbo.Evaluation (
@@ -258,7 +290,11 @@ CREATE TABLE dbo.Evaluation (
   PointsMax           DECIMAL(8,2) NOT NULL,
   DateEvaluation      DATE NOT NULL,
   Publie              BIT NOT NULL CONSTRAINT DF_Eval_Publie DEFAULT (1),
-  SaisiParId          INT NOT NULL REFERENCES dbo.Utilisateur(Id)
+  SaisiParId          INT NOT NULL REFERENCES dbo.Utilisateur(Id),
+  /* Moment réel de la saisie, distinct de la date de l'épreuve. */
+  DateCreation        DATETIME2 NOT NULL CONSTRAINT DF_Eval_Creation DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT CK_Eval_Type CHECK (Type IN (N'interrogation', N'devoir', N'tp', N'examen')),
+  CONSTRAINT CK_Eval_Points CHECK (PointsMax > 0 AND PointsObtenus >= 0 AND PointsObtenus <= PointsMax)
 );
 
 CREATE TABLE dbo.Devoir (
@@ -269,7 +305,10 @@ CREATE TABLE dbo.Devoir (
   Type                NVARCHAR(40) NOT NULL,
   DatePublication     DATE NOT NULL,
   DateLimite          DATE NOT NULL,
-  NoteSur             DECIMAL(8,2) NULL
+  NoteSur             DECIMAL(8,2) NULL,
+  CONSTRAINT CK_Devoir_Type CHECK (Type IN (N'devoir', N'exercices', N'projet', N'lecture')),
+  CONSTRAINT CK_Devoir_Dates CHECK (DateLimite >= DatePublication),
+  CONSTRAINT CK_Devoir_Note CHECK (NoteSur IS NULL OR NoteSur > 0)
 );
 
 CREATE TABLE dbo.SoumissionDevoir (
@@ -279,7 +318,9 @@ CREATE TABLE dbo.SoumissionDevoir (
   DateSoumission  DATE NULL,
   FichierUrl      NVARCHAR(300) NULL,
   Statut          NVARCHAR(40) NOT NULL,
-  NoteObtenue     DECIMAL(8,2) NULL
+  NoteObtenue     DECIMAL(8,2) NULL,
+  CONSTRAINT CK_Soum_Statut CHECK (Statut IN (N'remis', N'non_remis', N'en_retard')),
+  CONSTRAINT UQ_Soumission UNIQUE (DevoirId, EleveId)
 );
 
 CREATE TABLE dbo.Presence (
@@ -294,7 +335,9 @@ CREATE TABLE dbo.Presence (
   StatutJustification NVARCHAR(40) NULL,
   JustifieeParId      INT NULL REFERENCES dbo.Utilisateur(Id),
   DateJustification   DATETIME2 NULL,
-  SaisiParId          INT NOT NULL REFERENCES dbo.Utilisateur(Id)
+  SaisiParId          INT NOT NULL REFERENCES dbo.Utilisateur(Id),
+  CONSTRAINT CK_Presence_Statut CHECK (Statut IN (N'present', N'retard', N'absent', N'absent_justifie')),
+  CONSTRAINT CK_Presence_Justif CHECK (StatutJustification IS NULL OR StatutJustification IN (N'en_attente', N'acceptee', N'refusee'))
 );
 
 CREATE TABLE dbo.Annonce (
@@ -329,7 +372,8 @@ CREATE TABLE dbo.Notification (
   LienAction      NVARCHAR(200) NULL,
   Canal           NVARCHAR(40) NOT NULL,
   Lu              BIT NOT NULL CONSTRAINT DF_Notif_Lu DEFAULT (0),
-  DateCreation    DATETIME2 NOT NULL CONSTRAINT DF_Notif_Date DEFAULT (SYSUTCDATETIME())
+  DateCreation    DATETIME2 NOT NULL CONSTRAINT DF_Notif_Date DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT CK_Notif_Canal CHECK (Canal IN (N'application', N'sms', N'whatsapp', N'email'))
 );
 
 CREATE TABLE dbo.FraisScolaire (
@@ -341,7 +385,9 @@ CREATE TABLE dbo.FraisScolaire (
   Devise            NVARCHAR(10) NOT NULL CONSTRAINT DF_Frais_Devise DEFAULT ('USD'),
   NiveauCible       NVARCHAR(80) NULL,
   ClasseId          INT NULL REFERENCES dbo.Classe(Id),
-  Echeance          DATE NULL
+  Echeance          DATE NULL,
+  CONSTRAINT CK_Frais_Montant CHECK (Montant > 0),
+  CONSTRAINT CK_Frais_Devise CHECK (Devise IN (N'USD', N'CDF'))
 );
 
 CREATE TABLE dbo.Facture (
@@ -354,11 +400,17 @@ CREATE TABLE dbo.Facture (
   Solde             DECIMAL(12,2) NOT NULL,
   Devise            NVARCHAR(10) NOT NULL CONSTRAINT DF_Fact_Devise DEFAULT ('USD'),
   Statut            NVARCHAR(40) NOT NULL,
-  DateEcheance      DATE NULL
+  DateEcheance      DATE NULL,
+  CONSTRAINT CK_Facture_Montants CHECK (MontantDu >= 0 AND MontantPaye >= 0 AND Solde >= 0),
+  CONSTRAINT CK_Facture_Devise CHECK (Devise IN (N'USD', N'CDF')),
+  CONSTRAINT CK_Facture_Statut CHECK (Statut IN (N'impaye', N'partiel', N'solde')),
+  CONSTRAINT UQ_Facture UNIQUE (EleveId, FraisScolaireId)
 );
 
 CREATE TABLE dbo.Paiement (
   Id          INT IDENTITY(1,1) PRIMARY KEY,
+  /* Copie de l'école de la facture : porte l'unicité des numéros de reçu. */
+  EtablissementId INT NOT NULL REFERENCES dbo.Etablissement(Id),
   FactureId   INT NOT NULL REFERENCES dbo.Facture(Id),
   Montant     DECIMAL(12,2) NOT NULL,
   Devise      NVARCHAR(10) NOT NULL,
@@ -374,7 +426,14 @@ CREATE TABLE dbo.Paiement (
   RecuUrl     NVARCHAR(300) NULL,
   Statut      NVARCHAR(40) NOT NULL,
   EncaisseParId INT NULL REFERENCES dbo.Utilisateur(Id),
-  DatePaiement DATE NOT NULL
+  DatePaiement DATE NOT NULL,
+  /* Moment réel de l'enregistrement, pour le contrôle de caisse. */
+  DateCreation DATETIME2 NOT NULL CONSTRAINT DF_Paiement_Creation DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT CK_Paiement_Montant CHECK (Montant > 0),
+  CONSTRAINT CK_Paiement_Devise CHECK (Devise IN (N'USD', N'CDF')),
+  CONSTRAINT CK_Paiement_Taux CHECK (TauxApplique IS NULL OR TauxApplique > 0),
+  CONSTRAINT CK_Paiement_Statut CHECK (Statut IN (N'en_attente', N'confirme', N'echoue', N'annule')),
+  CONSTRAINT CK_Paiement_Methode CHECK (Methode IN (N'mobile_money', N'especes', N'virement', N'cheque', N'm_pesa', N'orange_money', N'airtel_money', N'afrimoney'))
 );
 
 CREATE TABLE dbo.TauxChange (
@@ -384,7 +443,9 @@ CREATE TABLE dbo.TauxChange (
   DeviseCible     NVARCHAR(10) NOT NULL,
   Taux            DECIMAL(12,4) NOT NULL,
   DateEffet       DATE NOT NULL,
-  DefiniParId     INT NULL REFERENCES dbo.Utilisateur(Id)
+  DefiniParId     INT NULL REFERENCES dbo.Utilisateur(Id),
+  CONSTRAINT CK_Taux_Devises CHECK (DeviseSource IN (N'USD', N'CDF') AND DeviseCible IN (N'USD', N'CDF') AND DeviseSource <> DeviseCible),
+  CONSTRAINT CK_Taux_Valeur CHECK (Taux > 0)
 );
 
 CREATE TABLE dbo.OperateurPaiement (
@@ -395,7 +456,8 @@ CREATE TABLE dbo.OperateurPaiement (
   NumeroMarchand  NVARCHAR(40)  NULL,
   Devises         NVARCHAR(40)  NOT NULL CONSTRAINT DF_Operateur_Devises DEFAULT ('CDF,USD'),
   Actif           BIT           NOT NULL CONSTRAINT DF_Operateur_Actif DEFAULT (1),
-  Ordre           INT           NULL
+  Ordre           INT           NULL,
+  CONSTRAINT UQ_Operateur UNIQUE (EtablissementId, Cle)
 );
 
 CREATE TABLE dbo.AbonnementPlateforme (
@@ -439,7 +501,9 @@ CREATE TABLE dbo.DescripteurSOI (
   Libelle         NVARCHAR(200) NOT NULL,
   /* 1 = comportement positif … 4 = comportement grave. */
   Gravite         INT NOT NULL CONSTRAINT DF_Desc_Gravite DEFAULT (1),
-  Actif           BIT NOT NULL CONSTRAINT DF_Desc_Actif DEFAULT (1)
+  Actif           BIT NOT NULL CONSTRAINT DF_Desc_Actif DEFAULT (1),
+  CONSTRAINT CK_Desc_Categorie CHECK (Categorie IN (N'positif', N'a_surveiller', N'a_modifier', N'grave')),
+  CONSTRAINT CK_Desc_Gravite CHECK (Gravite BETWEEN 1 AND 4)
 );
 
 CREATE TABLE dbo.Observation (
@@ -484,7 +548,8 @@ CREATE TABLE dbo.ProtocoleAlerte (
   RolesNotifies       NVARCHAR(200) NOT NULL,
   NotifierTuteur      BIT NOT NULL CONSTRAINT DF_Proto_Tuteur DEFAULT (0),
   Actif               BIT NOT NULL CONSTRAINT DF_Proto_Actif DEFAULT (1),
-  CreeParId           INT NULL REFERENCES dbo.Utilisateur(Id)
+  CreeParId           INT NULL REFERENCES dbo.Utilisateur(Id),
+  CONSTRAINT CK_Proto_Valeurs CHECK (GraviteMinimale BETWEEN 1 AND 4 AND SeuilOccurrences > 0 AND FenetreJours > 0)
 );
 
 CREATE TABLE dbo.DeclenchementProtocole (
@@ -512,7 +577,8 @@ CREATE TABLE dbo.DossierRessource (
   ParentDossierId INT NULL REFERENCES dbo.DossierRessource(Id),
   /* etablissement | cours */
   Portee          NVARCHAR(40) NOT NULL CONSTRAINT DF_Dossier_Portee DEFAULT ('cours'),
-  DateCreation    DATETIME2 NOT NULL CONSTRAINT DF_Dossier_Date DEFAULT (SYSUTCDATETIME())
+  DateCreation    DATETIME2 NOT NULL CONSTRAINT DF_Dossier_Date DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT CK_Dossier_Portee CHECK (Portee IN (N'etablissement', N'cours'))
 );
 
 CREATE TABLE dbo.Ressource (
@@ -527,7 +593,8 @@ CREATE TABLE dbo.Ressource (
   Url                 NVARCHAR(500) NULL,
   TailleKo            INT NULL,
   Note                NVARCHAR(MAX) NULL,
-  DateCreation        DATETIME2 NOT NULL CONSTRAINT DF_Ress_Date DEFAULT (SYSUTCDATETIME())
+  DateCreation        DATETIME2 NOT NULL CONSTRAINT DF_Ress_Date DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT CK_Ress_Type CHECK (Type IN (N'lien', N'fichier', N'video'))
 );
 
 /* Partage d'une ressource vers une classe, avec choix du public. */
@@ -554,7 +621,8 @@ CREATE TABLE dbo.CampagneReinscription (
   DateFermeture           DATE NOT NULL,
   MessageAccueil          NVARCHAR(MAX) NULL,
   Statut                  NVARCHAR(40) NOT NULL CONSTRAINT DF_Campagne_Statut DEFAULT ('ouverte'),
-  CreeParId               INT NULL REFERENCES dbo.Utilisateur(Id)
+  CreeParId               INT NULL REFERENCES dbo.Utilisateur(Id),
+  CONSTRAINT CK_Campagne_Dates CHECK (DateFermeture >= DateOuverture)
 );
 
 CREATE TABLE dbo.DemandeReinscription (
@@ -574,7 +642,8 @@ CREATE TABLE dbo.DemandeReinscription (
   TraiteParId         INT NULL REFERENCES dbo.Utilisateur(Id),
   DateTraitement      DATETIME2 NULL,
   InscriptionId       INT NULL REFERENCES dbo.Inscription(Id),
-  CONSTRAINT UQ_DemRe UNIQUE (CampagneId, EleveId)
+  CONSTRAINT UQ_DemRe UNIQUE (CampagneId, EleveId),
+  CONSTRAINT CK_DemRe_Statut CHECK (Statut IN (N'en_attente', N'confirmee', N'validee', N'refusee', N'abandon'))
 );
 
 /* ------------------------------------------------------------------ */
@@ -598,7 +667,10 @@ CREATE TABLE dbo.DemandeJustification (
   CommentaireEcole  NVARCHAR(MAX) NULL,
   TraiteParId       INT NULL REFERENCES dbo.Utilisateur(Id),
   DateTraitement    DATETIME2 NULL,
-  DateDemande       DATETIME2 NOT NULL CONSTRAINT DF_DemJust_Date DEFAULT (SYSUTCDATETIME())
+  DateDemande       DATETIME2 NOT NULL CONSTRAINT DF_DemJust_Date DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT CK_DemJust_Statut CHECK (Statut IN (N'en_attente', N'acceptee', N'refusee')),
+  CONSTRAINT CK_DemJust_Categorie CHECK (Categorie IN (N'maladie', N'deuil', N'voyage', N'rendez_vous', N'obligation_familiale', N'transport', N'autre')),
+  CONSTRAINT CK_DemJust_Dates CHECK (DateFin >= DateDebut)
 );
 
 /* ------------------------------------------------------------------ */
@@ -646,7 +718,9 @@ CREATE TABLE dbo.MessageSortant (
   DerniereErreur    NVARCHAR(300) NULL,
   ReferenceExterne  NVARCHAR(80) NULL,
   DateCreation      DATETIME2 NOT NULL CONSTRAINT DF_MsgSort_Date DEFAULT (SYSUTCDATETIME()),
-  DateEnvoi         DATETIME2 NULL
+  DateEnvoi         DATETIME2 NULL,
+  CONSTRAINT CK_MsgSort_Canal CHECK (Canal IN (N'sms', N'whatsapp', N'email')),
+  CONSTRAINT CK_MsgSort_Statut CHECK (Statut IN (N'en_file', N'envoye', N'echec', N'abandonne'))
 );
 
 /* Idempotence des saisies faites hors ligne : CleLocale est l'identifiant
@@ -679,6 +753,26 @@ CREATE UNIQUE INDEX UX_Utilisateur_Telephone
   ON dbo.Utilisateur(Telephone) WHERE Telephone IS NOT NULL;
 
 CREATE INDEX IX_Eleve_Matricule ON dbo.ProfilEleve(Matricule);
+/* Un seul appel par élève et par jour ; un seul relevé par cours et par jour. */
+CREATE UNIQUE INDEX UX_Presence_Jour
+  ON dbo.Presence(EleveId, DatePresence) WHERE AttributionCoursId IS NULL;
+CREATE UNIQUE INDEX UX_Presence_Cours
+  ON dbo.Presence(EleveId, DatePresence, AttributionCoursId) WHERE AttributionCoursId IS NOT NULL;
+/* Un bulletin par élève et par période, plus un bulletin annuel (PeriodeId NULL). */
+CREATE UNIQUE INDEX UX_Bulletin_Periode
+  ON dbo.Bulletin(EleveId, AnneeScolaireId, PeriodeId) WHERE PeriodeId IS NOT NULL;
+CREATE UNIQUE INDEX UX_Bulletin_Annuel
+  ON dbo.Bulletin(EleveId, AnneeScolaireId) WHERE PeriodeId IS NULL;
+CREATE UNIQUE INDEX UX_Paiement_Recu
+  ON dbo.Paiement(EtablissementId, RecuNumero) WHERE RecuNumero IS NOT NULL;
+/* Index des recherches les plus fréquentes. */
+CREATE INDEX IX_Presence_Classe ON dbo.Presence(ClasseId, DatePresence);
+CREATE INDEX IX_Evaluation_Attribution ON dbo.Evaluation(AttributionCoursId, PeriodeId);
+CREATE INDEX IX_Notification_Utilisateur ON dbo.Notification(UtilisateurId, Lu);
+CREATE INDEX IX_Message_Destinataire ON dbo.Message(DestinataireId, Lu);
+CREATE INDEX IX_Paiement_Facture ON dbo.Paiement(FactureId);
+CREATE INDEX IX_ParentEleve_Eleve ON dbo.ParentEleve(EleveId);
+CREATE INDEX IX_Attribution_Enseignant ON dbo.AttributionCours(EnseignantId, AnneeScolaireId);
 CREATE INDEX IX_Observation_Eleve ON dbo.Observation(EleveId, DateObservation);
 CREATE INDEX IX_Intervention_Eleve ON dbo.Intervention(EleveId, DateIntervention);
 CREATE INDEX IX_Ressource_Attribution ON dbo.Ressource(AttributionCoursId);

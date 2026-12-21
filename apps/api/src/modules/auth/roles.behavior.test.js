@@ -446,3 +446,120 @@ test('les compteurs de non-lus suivent la lecture', async () => {
   const apres = await getAvecToken(server, '/api/communication/non-lus', parent.body.token);
   assert.equal(apres.body.notifications, 0);
 });
+
+const unique = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+
+async function creerEleveTest(token, classeId, matricule) {
+  return postAvecToken(server, '/api/users/eleves', token, {
+    matricule,
+    nom: 'Test',
+    prenom: 'Contrainte',
+    email: `eleve.${unique()}@eduram.cd`,
+    classeId,
+    tuteur: { nom: 'Tuteur', prenom: 'Test', telephone: `+24381${unique().slice(-7)}` },
+  });
+}
+
+test('un matricule est unique dans une école, pas entre écoles', async () => {
+  const boboto = await login(server, 'prefet.boboto@eduram.cd');
+  const malula = await login(server, 'prefet.malula@eduram.cd');
+  const classeBoboto = (await getAvecToken(server, '/api/etablissements/classes', boboto.body.token)).body[0];
+  const classeMalula = (await getAvecToken(server, '/api/etablissements/classes', malula.body.token)).body[0];
+
+  const matricule = `MAT-${unique()}`;
+  assert.equal((await creerEleveTest(boboto.body.token, classeBoboto.Id, matricule)).status, 201);
+  const doublon = await creerEleveTest(boboto.body.token, classeBoboto.Id, matricule);
+  assert.equal(doublon.status, 409);
+  assert.match(doublon.body.message, /matricule/);
+  // Une autre école numérote librement ses élèves.
+  assert.equal((await creerEleveTest(malula.body.token, classeMalula.Id, matricule)).status, 201);
+});
+
+test('un cours ne peut pas être attribué deux fois dans la même classe', async () => {
+  const directeur = await login(server, 'directeur.boboto@eduram.cd');
+  const prof = await login(server, 'prof1.boboto@eduram.cd');
+  const liste = await getAvecToken(server, '/api/enseignants', directeur.body.token);
+  const fiche = liste.body.find((e) => e.Id === prof.body.utilisateur.id);
+  const existante = fiche.attributions[0];
+  assert.ok(existante, 'prof1 a au moins une attribution');
+  const doublon = await postAvecToken(
+    server,
+    `/api/enseignants/${fiche.Id}/attributions`,
+    directeur.body.token,
+    { coursId: existante.CoursId, classeId: existante.ClasseId, volumeHoraireHebdo: 2 }
+  );
+  assert.equal(doublon.status, 409);
+  assert.match(doublon.body.message, /déjà attribué/);
+});
+
+test('des encaissements simultanés gardent un solde juste et des reçus distincts', async () => {
+  const { body } = await login(server, 'econome.boboto@eduram.cd');
+  const etats = await getAvecToken(server, '/api/finances/etat-comptes', body.token);
+  const eleve = etats.body.find((e) => Number(e.Solde) >= 10);
+  const factures = await getAvecToken(server, `/api/finances/factures?eleveId=${eleve.EleveId}`, body.token);
+  const facture = factures.body.find((f) => Number(f.Solde) >= 10);
+
+  const reponses = await Promise.all(
+    [1, 2, 3].map(() =>
+      postAvecToken(server, '/api/finances/paiements', body.token, {
+        factureId: facture.Id,
+        montant: 1,
+        devise: facture.Devise,
+        methode: 'especes',
+      })
+    )
+  );
+  assert.deepEqual(reponses.map((r) => r.status), [201, 201, 201]);
+  const recus = reponses.map((r) => r.body.paiement.RecuNumero);
+  assert.equal(new Set(recus).size, 3);
+
+  const apres = await getAvecToken(server, `/api/finances/factures?eleveId=${eleve.EleveId}`, body.token);
+  const finale = apres.body.find((f) => f.Id === facture.Id);
+  assert.equal(Number(finale.Solde), Number(facture.Solde) - 3);
+  assert.equal(Number(finale.MontantPaye), Number(facture.MontantPaye) + 3);
+});
+
+test('une facture entièrement réglée passe au statut « solde »', async () => {
+  const { body } = await login(server, 'econome.boboto@eduram.cd');
+  const etats = await getAvecToken(server, '/api/finances/etat-comptes', body.token);
+  const eleve = etats.body.find((e) => Number(e.Solde) > 0 && e.Devise === 'USD');
+  const factures = await getAvecToken(server, `/api/finances/factures?eleveId=${eleve.EleveId}`, body.token);
+  const facture = factures.body.find((f) => Number(f.Solde) > 0);
+  const r = await postAvecToken(server, '/api/finances/paiements', body.token, {
+    factureId: facture.Id,
+    montant: Number(facture.Solde),
+    devise: facture.Devise,
+    methode: 'especes',
+  });
+  assert.equal(r.status, 201);
+  assert.equal(r.body.facture.Statut, 'solde');
+  assert.equal(Number(r.body.facture.Solde), 0);
+});
+
+test('une nouvelle école s’inscrit malgré les contraintes du schéma', async () => {
+  const id = unique();
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/api/auth/register-ecole`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      etablissement: {
+        nom: `Complexe Scolaire Essai ${id}`,
+        sigle: `CSE${id.slice(-4)}`,
+        ville: 'Kinshasa',
+        province: 'Kinshasa',
+        numeroMinistere: `MIN-${id}`,
+        statutLegal: 'prive',
+        type: 'complexe_scolaire',
+      },
+      prefet: {
+        nom: 'Essai',
+        prenom: 'Préfet',
+        telephone: `+24399${id.slice(-7)}`,
+        email: `prefet.${id}@eduram.cd`,
+        motDePasse: 'une phrase solide',
+      },
+    }),
+  });
+  const corps = await res.json();
+  assert.equal(res.status, 201, corps.message);
+});

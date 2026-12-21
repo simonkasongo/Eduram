@@ -237,6 +237,7 @@ function statutFacture(i) {
 }
 
 async function creerFacturesEleve({
+  etablissementId,
   eleveId,
   anneeId,
   fraisInscId,
@@ -274,10 +275,11 @@ async function creerFacturesEleve({
     const enCdf = index % 4 === 0;
     await query(
       `INSERT INTO dbo.Paiement
-        (FactureId, Montant, Devise, TauxApplique, MontantEquivalent, Methode, Operateur,
-         Reference, RecuNumero, Statut, DatePaiement)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, N'confirme', '2025-09-03')`,
+        (EtablissementId, FactureId, Montant, Devise, TauxApplique, MontantEquivalent, Methode,
+         Operateur, Reference, RecuNumero, Statut, DatePaiement)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, N'confirme', '2025-09-03')`,
       [
+        etablissementId,
         factInsc.recordset[0].Id,
         enCdf ? inscPaye * 2800 : inscPaye,
         enCdf ? 'CDF' : 'USD',
@@ -294,9 +296,11 @@ async function creerFacturesEleve({
   if (minPaye > 0) {
     await query(
       `INSERT INTO dbo.Paiement
-        (FactureId, Montant, Devise, Methode, Operateur, Reference, RecuNumero, Statut, DatePaiement)
-       VALUES (?, ?, N'USD', ?, ?, ?, ?, N'confirme', '2025-10-15')`,
+        (EtablissementId, FactureId, Montant, Devise, Methode, Operateur, Reference, RecuNumero,
+         Statut, DatePaiement)
+       VALUES (?, ?, ?, N'USD', ?, ?, ?, ?, N'confirme', '2025-10-15')`,
       [
+        etablissementId,
         factMin.recordset[0].Id,
         minPaye,
         pick(methodes, index + 1),
@@ -381,9 +385,9 @@ async function seedBoboto(hash, counts, reseauId) {
       telephone: `+243 820 200 ${String(10 + i).padStart(3, '0')}`,
     });
     await query(
-      `INSERT INTO dbo.ProfilEnseignant (UtilisateurId, Matricule, Diplome, Specialite, DateEmbauche, StatutEmploi)
-       VALUES (?, ?, N'Licence', ?, ?, N'actif')`,
-      [id, `ENS-BOBOTO-${String(i + 1).padStart(3, '0')}`, e.specialite, `201${i % 8}-09-01`]
+      `INSERT INTO dbo.ProfilEnseignant (UtilisateurId, EtablissementId, Matricule, Diplome, Specialite, DateEmbauche, StatutEmploi)
+       VALUES (?, ?, ?, N'Licence', ?, ?, N'actif')`,
+      [id, etablissementId, `ENS-BOBOTO-${String(i + 1).padStart(3, '0')}`, e.specialite, `201${i % 8}-09-01`]
     );
     enseignantIds.push({ id, code: e.code });
     counts.utilisateurs += 1;
@@ -521,14 +525,15 @@ async function seedBoboto(hash, counts, reseauId) {
 
       await query(
         `INSERT INTO dbo.ProfilEleve
-          (UtilisateurId, Matricule, DateNaissance, LieuNaissance, Sexe, Adresse, OptionScolaire,
-           ClasseActuelleId, StatutScolaire,
+          (UtilisateurId, EtablissementId, Matricule, DateNaissance, LieuNaissance, Sexe, Adresse,
+           OptionScolaire, ClasseActuelleId, StatutScolaire,
            TuteurNom, TuteurPostnom, TuteurPrenom, TuteurTelephone, TuteurEmail,
            TuteurProfession, TuteurAdresse, TuteurLienParente)
-         VALUES (?, ?, ?, N'Kinshasa', ?, ?, ?, ?, N'actif',
+         VALUES (?, ?, ?, ?, N'Kinshasa', ?, ?, ?, ?, N'actif',
                  ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           eleveId,
+          etablissementId,
           `ELV-BOBOTO-${String(i + 1).padStart(3, '0')}`,
           dateNaissancePourNiveau(classe.niveau, i),
           sexe,
@@ -553,6 +558,7 @@ async function seedBoboto(hash, counts, reseauId) {
       );
 
       const fin = await creerFacturesEleve({
+        etablissementId,
         eleveId,
         anneeId,
         fraisInscId,
@@ -739,9 +745,9 @@ async function seedEcoleLegere(ecole, hash, counts, reseauId) {
     telephone: `+243 810 ${prefixTel} 003`,
   });
   await query(
-    `INSERT INTO dbo.ProfilEnseignant (UtilisateurId, Matricule, Diplome, Specialite, DateEmbauche, StatutEmploi)
-     VALUES (?, ?, N'Licence', N'Mathématiques', '2019-09-01', N'actif')`,
-    [ensId, `ENS-${ecole.sigle}-001`]
+    `INSERT INTO dbo.ProfilEnseignant (UtilisateurId, EtablissementId, Matricule, Diplome, Specialite, DateEmbauche, StatutEmploi)
+     VALUES (?, ?, ?, N'Licence', N'Mathématiques', '2019-09-01', N'actif')`,
+    [ensId, etablissementId, `ENS-${ecole.sigle}-001`]
   );
   counts.utilisateurs += 1;
   counts.enseignants += 1;
@@ -798,10 +804,10 @@ async function seedEcoleLegere(ecole, hash, counts, reseauId) {
       });
       await query(
         `INSERT INTO dbo.ProfilEleve
-          (UtilisateurId, Matricule, DateNaissance, LieuNaissance, Sexe, Adresse,
+          (UtilisateurId, EtablissementId, Matricule, DateNaissance, LieuNaissance, Sexe, Adresse,
            ClasseActuelleId, StatutScolaire, TuteurNom, TuteurPrenom, TuteurTelephone, TuteurLienParente)
-         VALUES (?, ?, '2012-05-10', N'Kinshasa', ?, ?, ?, N'actif', N'Kasongo', N'David', N'+243 810 200 001', N'père')`,
-        [eleveId, `ELV-${ecole.sigle}-${String(i + 1).padStart(3, '0')}`, sexe, adresseKin(i), classeId]
+         VALUES (?, ?, ?, '2012-05-10', N'Kinshasa', ?, ?, ?, N'actif', N'Kasongo', N'David', N'+243 810 200 001', N'père')`,
+        [eleveId, etablissementId, `ELV-${ecole.sigle}-${String(i + 1).padStart(3, '0')}`, sexe, adresseKin(i), classeId]
       );
       await query(
         `INSERT INTO dbo.Inscription (EleveId, ClasseId, AnneeScolaireId, DateInscription, Statut, FraisTotalDus)

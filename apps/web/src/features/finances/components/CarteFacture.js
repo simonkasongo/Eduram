@@ -6,7 +6,6 @@ import { formaterDate } from '../../../shared/utils/dates';
 import './CarteFacture.css';
 
 const STATUTS = {
-  paye: { libelle: 'Soldée', ton: 'success' },
   solde: { libelle: 'Soldée', ton: 'success' },
   partiel: { libelle: 'Paiement partiel', ton: 'warning' },
   impaye: { libelle: 'Impayée', ton: 'danger' },

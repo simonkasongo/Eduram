@@ -156,12 +156,13 @@ export async function creerEleve(etablissementId, data) {
 
   await query(
     `INSERT INTO dbo.ProfilEleve
-      (UtilisateurId, Matricule, DateNaissance, LieuNaissance, Sexe, Adresse, OptionScolaire,
-       ClasseActuelleId, StatutScolaire, TuteurNom, TuteurPostnom, TuteurPrenom, TuteurTelephone,
-       TuteurEmail, TuteurProfession, TuteurAdresse, TuteurLienParente)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, N'actif', ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (UtilisateurId, EtablissementId, Matricule, DateNaissance, LieuNaissance, Sexe, Adresse,
+       OptionScolaire, ClasseActuelleId, StatutScolaire, TuteurNom, TuteurPostnom, TuteurPrenom,
+       TuteurTelephone, TuteurEmail, TuteurProfession, TuteurAdresse, TuteurLienParente)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, N'actif', ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       utilisateur.Id,
+      etablissementId,
       matricule.trim(),
       dateNaissance || null,
       lieuNaissance || null,
@@ -226,10 +227,11 @@ export async function creerEnseignant(etablissementId, data) {
 
   await query(
     `INSERT INTO dbo.ProfilEnseignant
-      (UtilisateurId, Matricule, Diplome, Specialite, DateEmbauche, StatutEmploi)
-     VALUES (?, ?, ?, ?, ?, N'actif')`,
+      (UtilisateurId, EtablissementId, Matricule, Diplome, Specialite, DateEmbauche, StatutEmploi)
+     VALUES (?, ?, ?, ?, ?, ?, N'actif')`,
     [
       utilisateur.Id,
+      etablissementId,
       matricule.trim(),
       diplome || null,
       specialite || null,
