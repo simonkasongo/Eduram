@@ -22,6 +22,8 @@ function Login() {
   });
   const [erreur, setErreur] = useState('');
   const [enCours, setEnCours] = useState(false);
+  const [mdpVisible, setMdpVisible] = useState(false);
+  const [majuscules, setMajuscules] = useState(false);
   const { connexion, estConnecte, motifFinSession } = useAuth();
   const navigate = useNavigate();
 
@@ -45,11 +47,17 @@ function Login() {
     }));
   };
 
+  const detecterMajuscules = (evenement) => {
+    if (typeof evenement.getModifierState === 'function') {
+      setMajuscules(evenement.getModifierState('CapsLock'));
+    }
+  };
+
   const gererEnvoi = async (evenement) => {
     evenement.preventDefault();
     setEnCours(true);
     setErreur('');
-    const resultat = await connexion(identifiants.identifiant, identifiants.motDePasse);
+    const resultat = await connexion(identifiants.identifiant.trim(), identifiants.motDePasse);
     setEnCours(false);
 
     if (!resultat.succes) {
@@ -106,6 +114,9 @@ function Login() {
             type="text"
             inputMode="email"
             autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             className="login-input"
             placeholder="nom@ecole.cd ou 0812345678"
             value={identifiants.identifiant}
@@ -119,17 +130,39 @@ function Login() {
           <label className="login-label" htmlFor="motDePasse">
             Mot de passe
           </label>
-          <input
-            id="motDePasse"
-            name="motDePasse"
-            type="password"
-            autoComplete="current-password"
-            className="login-input"
-            placeholder="••••••••"
-            value={identifiants.motDePasse}
-            onChange={gererChangement}
-            required
-          />
+          <div className="login-mdp">
+            <input
+              id="motDePasse"
+              name="motDePasse"
+              type={mdpVisible ? 'text' : 'password'}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              className="login-input"
+              placeholder="••••••••"
+              value={identifiants.motDePasse}
+              onChange={gererChangement}
+              onKeyUp={detecterMajuscules}
+              onKeyDown={detecterMajuscules}
+              aria-describedby={majuscules ? 'login-majuscules' : undefined}
+              required
+            />
+            <button
+              type="button"
+              className="login-mdp-bascule"
+              onClick={() => setMdpVisible((v) => !v)}
+              aria-pressed={mdpVisible}
+              aria-controls="motDePasse"
+            >
+              {mdpVisible ? 'Masquer' : 'Afficher'}
+            </button>
+          </div>
+          {majuscules && (
+            <p id="login-majuscules" className="login-aide login-aide-alerte" role="status">
+              Verrouillage des majuscules activé.
+            </p>
+          )}
 
           <button type="submit" className="btn btn-primary login-submit" disabled={enCours}>
             {enCours ? 'Connexion…' : 'Se connecter'}

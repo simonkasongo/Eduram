@@ -42,6 +42,17 @@ test('login directeur Boboto réussit et expose le rôle', async () => {
   assert.ok(body.token);
 });
 
+test('la connexion tolère majuscules et espaces saisis par un téléphone', async () => {
+  const essayer = (identifiant, motDePasse) =>
+    fetch(`http://127.0.0.1:${server.address().port}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifiant, motDePasse }),
+    });
+  assert.equal((await essayer(' Directeur.Boboto@eduram.cd ', 'Demo123! ')).status, 200);
+  assert.equal((await essayer('directeur.boboto@eduram.cd', 'demo123!')).status, 401);
+});
+
 test('enseignant peut lire les notes (200)', async () => {
   const { body } = await login(server, 'prof1.boboto@eduram.cd');
   const notes = await getAvecToken(server, '/api/notes', body.token);
@@ -186,8 +197,18 @@ test('enseignant : un second appel du même jour corrige le premier sans doublon
   const contexte = await getAvecToken(server, '/api/presences/saisie', body.token);
   assert.equal(contexte.status, 200);
   const classe = contexte.body.classes[0];
-  const eleves = contexte.body.eleves.filter((e) => e.classeId === classe.id);
-  assert.ok(eleves.length > 0);
+  // Le jeu de démo contient des absences justifiées, que l'appel ne remplace
+  // jamais : on teste la correction sur un élève qui n'en a pas ce jour-là.
+  const existant = await getAvecToken(
+    server,
+    `/api/presences/saisie/${classe.id}/${jourLocal(-1)}`,
+    body.token
+  );
+  const justifies = new Set(existant.body.filter((p) => p.justifiee).map((p) => p.eleveId));
+  const eleves = contexte.body.eleves
+    .filter((e) => e.classeId === classe.id)
+    .sort((a, b) => Number(justifies.has(a.id)) - Number(justifies.has(b.id)));
+  assert.ok(eleves.length > 0 && !justifies.has(eleves[0].id));
 
   const appel = (statutPremier) =>
     postAvecToken(server, '/api/presences', body.token, {

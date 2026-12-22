@@ -68,7 +68,12 @@ export async function authentifier(identifiant, motDePasse) {
     return { succes: false, erreur: 'Compte suspendu ou inactif.' };
   }
 
-  const ok = await bcrypt.compare(motDePasse, row.MotDePasseHash);
+  // Un copier-coller ou la saisie automatique d'un téléphone ajoute souvent
+  // un espace en fin de mot de passe : on retente sans les espaces autour.
+  const saisie = String(motDePasse ?? '');
+  const ok =
+    (await bcrypt.compare(saisie, row.MotDePasseHash)) ||
+    (saisie !== saisie.trim() && (await bcrypt.compare(saisie.trim(), row.MotDePasseHash)));
   if (!ok) {
     return { succes: false, erreur: 'Identifiant ou mot de passe incorrect.' };
   }

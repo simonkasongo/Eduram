@@ -282,3 +282,38 @@
 .login-back:hover {
   text-decoration: underline;
 }
+
+/* Mot de passe : bouton pour vérifier ce qui a été tapé (claviers de téléphone). */
+.login-mdp {
+  position: relative;
+}
+
+.login-mdp .login-input {
+  width: 100%;
+  padding-right: 88px;
+}
+
+.login-mdp-bascule {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  height: calc(100% - 18px - 12px);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary-mid);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-mdp-bascule:hover,
+.login-mdp-bascule:focus-visible {
+  background: var(--color-primary-soft);
+}
+
+.login-aide-alerte {
+  color: var(--color-warning, #b54708);
+  font-weight: 500;
+}
