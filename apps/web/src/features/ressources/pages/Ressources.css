@@ -17,6 +17,11 @@
   margin-bottom: 8px;
 }
 
+.ressource-formulaire > .ressource-champ {
+  /* Dans la colonne, la base de 180px deviendrait une hauteur. */
+  flex: none;
+}
+
 .ressource-formulaire-ligne {
   display: flex;
   flex-wrap: wrap;

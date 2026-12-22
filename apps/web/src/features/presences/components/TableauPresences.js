@@ -4,7 +4,7 @@ import { IconPresence } from '../../../shared/components/icons/Icons';
 import { formaterDate } from '../../../shared/utils/dates';
 import { libellesStatutPresence, tonsStatutPresence } from '../../../shared/utils/presences';
 
-function TableauPresences({ lignes, colonneEleve = true }) {
+function TableauPresences({ lignes, colonneEleve = true, filtre = false }) {
   const colonnes = [
     {
       key: 'date',
@@ -31,14 +31,23 @@ function TableauPresences({ lignes, colonneEleve = true }) {
       columns={colonnes}
       rows={lignes}
       pageSize={25}
+      mobile="compact"
       rowKey="id"
       caption="Présences"
       empty={
         <EmptyState
           compact
           icon={<IconPresence size={24} />}
-          title="Aucune présence enregistrée pour l’instant"
-          description="Les appels saisis par les enseignants apparaîtront ici."
+          title={
+            filtre
+              ? 'Aucune présence pour ces filtres'
+              : 'Aucune présence enregistrée pour l’instant'
+          }
+          description={
+            filtre
+              ? 'Modifiez ou réinitialisez les filtres.'
+              : 'Les appels saisis par les enseignants apparaîtront ici.'
+          }
         />
       }
     />
@@ -57,6 +66,7 @@ TableauPresences.propTypes = {
     })
   ).isRequired,
   colonneEleve: PropTypes.bool,
+  filtre: PropTypes.bool,
 };
 
 export default TableauPresences;

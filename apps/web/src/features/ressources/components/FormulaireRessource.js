@@ -51,6 +51,7 @@ function FormulaireRessource({ cours, classes, dossiers, onAjouter }) {
         <input
           type="text"
           name="titre"
+          aria-label="Titre de la ressource"
           placeholder="Titre de la ressource"
           value={valeurs.titre}
           onChange={gererChangement}
@@ -72,6 +73,7 @@ function FormulaireRessource({ cours, classes, dossiers, onAjouter }) {
       <input
         type="url"
         name="url"
+        aria-label="Adresse de la ressource"
         placeholder="Adresse (https://…)"
         value={valeurs.url}
         onChange={gererChangement}
@@ -80,6 +82,7 @@ function FormulaireRessource({ cours, classes, dossiers, onAjouter }) {
 
       <textarea
         name="note"
+        aria-label="Note pour les élèves"
         placeholder="Note pour les élèves (facultatif)"
         value={valeurs.note}
         onChange={gererChangement}

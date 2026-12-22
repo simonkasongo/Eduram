@@ -43,6 +43,7 @@ function TableauNotes({ lignes, colonneEleve = false, filtresActifs = false }) {
 
   return (
     <DataTable
+      mobile="compact"
       columns={colonnes}
       rows={lignes}
       pageSize={25}

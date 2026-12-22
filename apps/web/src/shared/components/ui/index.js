@@ -14,5 +14,6 @@ export { default as Modal } from './Modal';
 export { default as PageHeader } from './PageHeader';
 export { default as Section } from './Section';
 export { Skeleton, SkeletonText, LoadingState, PageSkeleton } from './Skeleton';
+export { default as StatStrip } from './StatStrip';
 export { default as Tabs, tabPanelProps } from './Tabs';
 export { ToastProvider, useToast } from './Toast';

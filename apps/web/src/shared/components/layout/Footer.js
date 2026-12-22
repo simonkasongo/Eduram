@@ -23,18 +23,18 @@ function Footer() {
 
         <div className="footer-columns">
           <div className="footer-column">
-            <h4>Solution</h4>
+            <h2>Solution</h2>
             <Link to="/#fonctionnalites">Modules</Link>
             <Link to="/#comment-ca-marche">Mise en service</Link>
             <Link to="/#pour-qui">Profils</Link>
           </div>
           <div className="footer-column">
-            <h4>Accès</h4>
+            <h2>Accès</h2>
             <Link to="/connexion">Se connecter</Link>
             <Link to="/demande-ouverture">Demander l’ouverture d’un espace</Link>
           </div>
           <div className="footer-column">
-            <h4>Contact</h4>
+            <h2>Contact</h2>
             <a href="mailto:contact@eduram.cd">contact@eduram.cd</a>
             <span>Kinshasa, République démocratique du Congo</span>
           </div>

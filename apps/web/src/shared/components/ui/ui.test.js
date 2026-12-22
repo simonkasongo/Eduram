@@ -10,6 +10,7 @@ import {
   Field,
   Input,
   LoadingState,
+  StatStrip,
   Tabs,
   ToastProvider,
   useToast,
@@ -143,6 +144,19 @@ describe('DataTable', () => {
     { key: 'points', header: 'Points', align: 'right', render: (l) => `${l.points} / 20` },
   ];
 
+  test('en mode compact, marque les cellules vides pour les masquer sur mobile', () => {
+    render(
+      <DataTable
+        mobile="compact"
+        columns={[colonnes[0], { key: 'option', header: 'Option', render: (l) => l.option || '-' }]}
+        rows={[{ id: 1, nom: 'Amani' }, { id: 2, nom: 'Grâce', option: 'Commerciale' }]}
+        rowKey="id"
+      />
+    );
+    expect(screen.getByRole('cell', { name: '-' })).toHaveClass('ui-table-cellule-vide');
+    expect(screen.getByRole('cell', { name: 'Commerciale' })).not.toHaveClass('ui-table-cellule-vide');
+  });
+
   test('affiche les lignes avec le rendu personnalisé', () => {
     render(<DataTable columns={colonnes} rows={[{ id: 1, nom: 'Amani', points: 14 }]} rowKey="id" />);
     expect(screen.getByRole('columnheader', { name: 'Points' })).toBeInTheDocument();
@@ -250,5 +264,15 @@ describe('Toasts', () => {
     });
     expect(screen.queryByText('Message 1')).not.toBeInTheDocument();
     expect(screen.getByText('Message 5')).toBeInTheDocument();
+  });
+});
+
+describe('StatStrip', () => {
+  test('associe chaque valeur à son intitulé', () => {
+    render(
+      <StatStrip items={[{ key: 'solde', label: 'Reste à payer', value: '120 $', tone: 'warning' }]} />
+    );
+    expect(screen.getByRole('term')).toHaveTextContent('Reste à payer');
+    expect(screen.getByRole('definition')).toHaveTextContent('120 $');
   });
 });

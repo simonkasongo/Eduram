@@ -1,0 +1,55 @@
+/* Les traits de séparation sont l'interstice entre les cases. Une case n'est
+   jamais plus étroite que sa valeur, et la dernière ligne occupe toute la largeur. */
+.ui-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 0 0 16px;
+  overflow: hidden;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.ui-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 150px;
+  padding: 16px 20px;
+  background: var(--color-surface);
+}
+
+.ui-stat-libelle,
+.ui-stat-detail {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.ui-stat-valeur {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  line-height: 1.2;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-stat-success { color: var(--color-success); }
+.ui-stat-warning { color: var(--color-warning); }
+.ui-stat-danger { color: var(--color-danger); }
+
+@media (max-width: 640px) {
+  .ui-stat {
+    flex-basis: 98px;
+    padding: 12px 14px;
+  }
+
+  .ui-stat-valeur {
+    font-size: 1.2rem;
+  }
+}

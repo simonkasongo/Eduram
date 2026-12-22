@@ -25,7 +25,7 @@
   --color-surface-muted: #f9fafb;
   --color-text: #101828;
   --color-text-muted: #556073;
-  --color-text-subtle: #7a8599;
+  --color-text-subtle: #626d81;
   --color-border: #e3e7ed;
   --color-border-strong: #cdd4de;
 
@@ -228,12 +228,6 @@ code {
   max-width: var(--max-width);
   margin: 0 auto;
   padding: var(--space-page) clamp(16px, 3vw, 32px) 72px;
-}
-
-.devoirs-liste {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 .communication-page section + section {

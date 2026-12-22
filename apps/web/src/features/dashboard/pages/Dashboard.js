@@ -27,8 +27,9 @@ import {
   IconModules,
   IconCommunication,
   IconParent,
+  IconEcole,
 } from '../../../shared/components/icons/Icons';
-import { Alert, LoadingState, PageHeader } from '../../../shared/components/ui';
+import { Alert, LoadingState, PageHeader, StatStrip } from '../../../shared/components/ui';
 import './Dashboard.css';
 
 /** Illustration de chaque tuile ; le libellé et la description viennent du catalogue. */
@@ -46,6 +47,15 @@ const ICONES_MODULES = {
   [MODULES.REINSCRIPTION]: IconReinscription,
   [MODULES.ENSEIGNANTS]: IconEnseignants,
   [MODULES.COMPTES]: IconEleves,
+};
+
+/** Tâche principale du super administrateur : affichée en premier. */
+const TUILE_DEMANDES = {
+  cle: 'demandes',
+  libelle: 'Demandes d’ouverture',
+  description: 'Vérification des établissements qui demandent un espace.',
+  route: '/administration/demandes',
+  Icon: IconEcole,
 };
 
 /** Tuiles hors catalogue, propres à un rôle. */
@@ -111,6 +121,7 @@ function Dashboard() {
 
   // Une tuile n'apparaît que si l'école a activé le module et que le rôle y a droit.
   const tuiles = [
+    TUILE_DEMANDES,
     ...configuration
       .filter((mod) => mod.actif && mod.route !== '/tableau-de-bord')
       .map((mod) => ({
@@ -199,25 +210,18 @@ function Dashboard() {
         </div>
       ) : (
         stats && (
-        <section className="dashboard-effectifs" aria-labelledby="dashboard-effectifs">
-        <h2 id="dashboard-effectifs" className="dashboard-section-title">
-          Effectifs
-        </h2>
-        <div className="dashboard-stats">
-          <div className="dashboard-stat">
-            <span className="dashboard-stat-value">{stats.NbClasses ?? '-'}</span>
-            <span className="dashboard-stat-label">Classes</span>
-          </div>
-          <div className="dashboard-stat">
-            <span className="dashboard-stat-value">{stats.NbEleves ?? '-'}</span>
-            <span className="dashboard-stat-label">Élèves inscrits</span>
-          </div>
-          <div className="dashboard-stat">
-            <span className="dashboard-stat-value">{stats.NbEnseignants ?? '-'}</span>
-            <span className="dashboard-stat-label">Enseignants</span>
-          </div>
-        </div>
-        </section>
+          <section className="dashboard-effectifs" aria-labelledby="dashboard-effectifs">
+            <h2 id="dashboard-effectifs" className="dashboard-section-title">
+              Effectifs
+            </h2>
+            <StatStrip
+              items={[
+                { key: 'classes', label: 'Classes', value: stats.NbClasses ?? '-' },
+                { key: 'eleves', label: 'Élèves inscrits', value: stats.NbEleves ?? '-' },
+                { key: 'enseignants', label: 'Enseignants', value: stats.NbEnseignants ?? '-' },
+              ]}
+            />
+          </section>
         )
       )}
 

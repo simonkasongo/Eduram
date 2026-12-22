@@ -65,7 +65,6 @@ router.get(
           `SELECT ${COLONNES_EVALUATION}
            FROM dbo.Evaluation e
            ${JOINTURES_EVALUATION}
-           JOIN dbo.Classe cl ON cl.Id = a.ClasseId
            WHERE cl.EtablissementId = ?
            ORDER BY e.DateEvaluation DESC`,
           [req.utilisateur.etablissementId]

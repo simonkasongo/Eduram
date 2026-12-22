@@ -190,6 +190,56 @@
   }
 }
 
+/* Mobile, variante compacte : intitulé au-dessus de la valeur, sur deux colonnes */
+
+@media (max-width: 640px) {
+  .ui-table-mobile-compact tbody {
+    gap: 8px;
+  }
+
+  .ui-table-mobile-compact tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    padding: 12px 14px;
+  }
+
+  .ui-table-mobile-compact.ui-table-conteneur td {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 0;
+    border-bottom: none;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table-mobile-compact.ui-table-conteneur .ui-table-cellule-vide {
+    display: none;
+  }
+
+  .ui-table-mobile-compact td::before {
+    max-width: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .ui-table-mobile-compact.ui-table-conteneur .ui-table-cellule-principale,
+  .ui-table-mobile-compact.ui-table-conteneur .ui-table-cellule-large {
+    grid-column: 1 / -1;
+  }
+
+  .ui-table-mobile-compact.ui-table-conteneur .ui-table-cellule-principale {
+    margin-bottom: 0;
+    font-size: 0.95rem;
+  }
+
+  .ui-table-mobile-compact .ui-table-cellule-sans-libelle:not(.ui-table-cellule-principale) {
+    align-self: end;
+  }
+}
+
 /* ---------- Pagination ---------- */
 
 .ui-table-pagination {

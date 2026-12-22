@@ -146,7 +146,7 @@
 }
 
 .agenda-pastille-devoir .agenda-pastille-etiquette {
-  color: var(--color-accent);
+  color: var(--color-warning);
 }
 
 .agenda-pastille-evaluation {
@@ -364,8 +364,8 @@
     width: 100%;
   }
 
-  .agenda-navigation .btn-primary {
-    order: -2;
+  .agenda-navigation .agenda-nav-actuelle {
+    order: 1;
     grid-column: 1 / -1;
   }
 
@@ -512,7 +512,7 @@
 
 /* ---------- Couleurs des dates importantes ---------- */
 
-.marquage-conge { --marque: #1e7b4a; --marque-fond: #e9f6ef; }
+.marquage-conge { --marque: #1a6e42; --marque-fond: #e9f6ef; }
 .marquage-ferie { --marque: #b42318; --marque-fond: #fdeeec; }
 .marquage-examen { --marque: #6941c6; --marque-fond: #f2edfc; }
 .marquage-epst { --marque: #0e7090; --marque-fond: #e5f5f8; }
@@ -735,7 +735,7 @@
   color: var(--color-text-muted);
 }
 
-.marquage-bord-conge { --marque: #1e7b4a; --marque-fond: #e9f6ef; }
+.marquage-bord-conge { --marque: #1a6e42; --marque-fond: #e9f6ef; }
 .marquage-bord-ferie { --marque: #b42318; --marque-fond: #fdeeec; }
 .marquage-bord-examen { --marque: #6941c6; --marque-fond: #f2edfc; }
 .marquage-bord-epst { --marque: #0e7090; --marque-fond: #e5f5f8; }

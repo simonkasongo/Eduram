@@ -9,11 +9,13 @@ import {
   DataTable,
   EmptyState,
   Field,
+  FilterPanel,
   Input,
   LoadingState,
   Modal,
   PageHeader,
   Select,
+  StatStrip,
 } from '../../../shared/components/ui';
 import { IconPaiement } from '../../../shared/components/icons/Icons';
 import DetailCompte from '../components/DetailCompte';
@@ -46,12 +48,11 @@ function Finances() {
   const [filtres, setFiltres] = useState(FILTRES_VIDES);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
-  // Filtres dépliés sur grand écran, repliés sur téléphone pour montrer les résultats.
-  const [filtresOuverts, setFiltresOuverts] = useState(
-    () => typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 641px)').matches
-  );
   const nombreFiltresActifs = Object.values(filtres).filter(Boolean).length;
   const [compteOuvert, setCompteOuvert] = useState(null);
+
+  // Les classes ne servent qu'aux filtres de l'administration ; l'API les refuse aux familles.
+  const estAdmin = ![ROLES.ELEVE, ROLES.PARENT, ROLES.ENSEIGNANT].includes(utilisateur.role);
 
   const charger = async (params = filtres) => {
     setChargement(true);
@@ -59,7 +60,7 @@ function Finances() {
     try {
       const [rows, cls] = await Promise.all([
         eduramApi.finances.etatComptes(params),
-        eduramApi.classes().catch(() => []),
+        estAdmin ? eduramApi.classes().catch(() => []) : Promise.resolve([]),
       ]);
       setEtats(rows);
       setClasses(cls);
@@ -92,16 +93,6 @@ function Finances() {
   // Un élève facturé dans deux devises occupe deux lignes.
   const nombreEleves = useMemo(() => new Set(etats.map((e) => e.EleveId)).size, [etats]);
 
-  const resumeTotaux = totaux
-    .map(
-      ([devise, t]) =>
-        `solde ${formaterMontant(t.solde, devise)} (payé ${formaterMontant(
-          t.paye,
-          devise
-        )} sur ${formaterMontant(t.du, devise)})`
-    )
-    .join(' · ');
-
   const appliquer = (e) => {
     e.preventDefault();
     charger(filtres);
@@ -112,8 +103,6 @@ function Finances() {
     charger(FILTRES_VIDES);
   };
 
-  const estAdmin = ![ROLES.ELEVE, ROLES.PARENT, ROLES.ENSEIGNANT].includes(utilisateur.role);
-
   return (
     <div className="finances-page app-page">
       <PageHeader
@@ -122,9 +111,7 @@ function Finances() {
         subtitle={
           chargement
             ? 'Situation des frais scolaires par élève.'
-            : [`${nombreEleves} élève${nombreEleves > 1 ? 's' : ''}`, resumeTotaux]
-                .filter(Boolean)
-                .join(' · ')
+            : `Situation des frais scolaires · ${nombreEleves} élève${nombreEleves > 1 ? 's' : ''}`
         }
       />
 
@@ -138,24 +125,39 @@ function Finances() {
         }
         size="lg"
       >
-        {compteOuvert && (
-          <DetailCompte eleveId={compteOuvert.EleveId} />
-        )}
+        {compteOuvert && <DetailCompte eleveId={compteOuvert.EleveId} />}
       </Modal>
 
+      {!chargement &&
+        totaux.map(([devise, t]) => (
+          <StatStrip
+            key={devise}
+            label={`Totaux en ${devise}`}
+            items={[
+              { key: 'du', label: 'Facturé', value: formaterMontant(t.du, devise) },
+              {
+                key: 'paye',
+                label: 'Payé',
+                value: formaterMontant(t.paye, devise),
+                detail: t.du > 0 ? `${Math.round((t.paye / t.du) * 100)} % du montant` : undefined,
+              },
+              {
+                key: 'solde',
+                label: 'Reste à payer',
+                value: formaterMontant(t.solde, devise),
+                tone: t.solde > 0 ? 'warning' : 'success',
+              },
+            ]}
+          />
+        ))}
+
       {estAdmin && (
-        <details
-          className="etat-filtres-panneau"
-          open={filtresOuverts}
-          onToggle={(e) => setFiltresOuverts(e.currentTarget.open)}
-        >
-          <summary>
-            Filtres
-            {nombreFiltresActifs > 0 && (
-              <span className="etat-filtres-compteur">{nombreFiltresActifs}</span>
-            )}
-          </summary>
-          <form className="etat-filtres" onSubmit={appliquer} aria-label="Filtrer les états de compte">
+        <form onSubmit={appliquer} aria-label="Filtrer les états de compte">
+          <FilterPanel
+            actifs={nombreFiltresActifs}
+            resultats={chargement ? undefined : etats.length}
+            onReset={reset}
+          >
             <Field label="Nom">
               <Input
                 value={filtres.nom}
@@ -214,12 +216,9 @@ function Finances() {
             </Field>
             <div className="etat-filtres-actions">
               <Button type="submit">Filtrer</Button>
-              <Button variant="secondary" onClick={reset}>
-                Réinitialiser
-              </Button>
             </div>
-          </form>
-        </details>
+          </FilterPanel>
+        </form>
       )}
 
       {erreur && <Alert tone="danger">{erreur}</Alert>}
@@ -230,6 +229,7 @@ function Finances() {
           caption="Situation par élève"
           rowKey={(e) => `${e.EleveId}-${e.Devise}`}
           rows={etats}
+          mobile="compact"
           pageSize={25}
           columns={[
             {

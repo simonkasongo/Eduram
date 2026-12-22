@@ -8,11 +8,13 @@ import './DataTable.css';
  *
  * Sur mobile (< 640 px), chaque ligne devient une carte : la colonne
  * `primary` sert de titre, les autres s'affichent « intitulé : valeur ».
+ * `mobile="compact"` range ces valeurs sur deux colonnes, pour les longues listes
+ * en lecture seule (`mobileWide` : colonne sur toute la largeur).
  * Avec `mobile="scroll"`, le tableau défile horizontalement à la place.
  *
  * Avec `pageSize`, les lignes sont paginées et un pied indique la plage affichée.
  *
- * columns : [{ key, header, render?(ligne), align?, width?, nowrap?, primary?, mobileLabel? }]
+ * columns : [{ key, header, render?(ligne), align?, width?, nowrap?, primary?, mobileLabel?, mobileWide? }]
  */
 // Intitulé affiché devant la valeur en mode carte (vide pour le titre et les actions).
 function libelleMobile(col) {
@@ -50,7 +52,9 @@ function DataTable({
 
   return (
     <div
-      className={`ui-table-conteneur ui-table-mobile-${mobile}`}
+      className={`ui-table-conteneur ui-table-mobile-${
+        mobile === 'compact' ? 'cards ui-table-mobile-compact' : mobile
+      }`}
       tabIndex={mobile === 'scroll' ? 0 : undefined}
       role={mobile === 'scroll' ? 'region' : undefined}
       aria-label={mobile === 'scroll' ? caption || 'Tableau' : undefined}
@@ -78,22 +82,27 @@ function DataTable({
               className={onRowClick ? 'ui-table-ligne-cliquable' : undefined}
               onClick={onRowClick ? () => onRowClick(ligne) : undefined}
             >
-              {columns.map((col) => (
-                <td
-                  key={col.key}
-                  data-label={libelleMobile(col)}
-                  className={[
-                    `ui-table-align-${col.align || 'left'}`,
-                    col.nowrap && 'ui-table-nowrap',
-                    col.primary && 'ui-table-cellule-principale',
-                    !libelleMobile(col) && 'ui-table-cellule-sans-libelle',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {col.render ? col.render(ligne) : ligne[col.key]}
-                </td>
-              ))}
+              {columns.map((col) => {
+                const contenu = col.render ? col.render(ligne) : ligne[col.key];
+                return (
+                  <td
+                    key={col.key}
+                    data-label={libelleMobile(col)}
+                    className={[
+                      `ui-table-align-${col.align || 'left'}`,
+                      col.nowrap && 'ui-table-nowrap',
+                      contenu === '-' && 'ui-table-cellule-vide',
+                      col.mobileWide && 'ui-table-cellule-large',
+                      col.primary && 'ui-table-cellule-principale',
+                      !libelleMobile(col) && 'ui-table-cellule-sans-libelle',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {contenu}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
@@ -141,6 +150,7 @@ DataTable.propTypes = {
       nowrap: PropTypes.bool,
       primary: PropTypes.bool,
       mobileLabel: PropTypes.string,
+      mobileWide: PropTypes.bool,
     })
   ).isRequired,
   rows: PropTypes.arrayOf(PropTypes.object).isRequired,
@@ -149,7 +159,7 @@ DataTable.propTypes = {
   caption: PropTypes.string,
   dense: PropTypes.bool,
   onRowClick: PropTypes.func,
-  mobile: PropTypes.oneOf(['cards', 'scroll']),
+  mobile: PropTypes.oneOf(['cards', 'compact', 'scroll']),
   pageSize: PropTypes.number,
 };
 

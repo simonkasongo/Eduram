@@ -199,7 +199,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(226, 234, 244, 0.45);
+  color: rgba(226, 234, 244, 0.62);
 }
 
 .app-sidebar-groupe ul {
@@ -511,8 +511,13 @@
 }
 
 @media (max-width: 560px) {
+  /* Masqué à l'écran, mais toujours le nom du bouton pour les lecteurs d'écran */
   .app-utilisateur-texte {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
   }
 
   .app-utilisateur-bouton {

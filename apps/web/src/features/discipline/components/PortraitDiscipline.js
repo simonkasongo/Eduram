@@ -61,6 +61,7 @@ function PortraitDiscipline({ portrait, classes, classeId, depuis, onFiltrer, on
           </p>
         ) : (
           <DataTable
+            mobile="compact"
             caption="Observations par classe"
             rowKey="classeId"
             rows={portrait.parClasse}
@@ -109,6 +110,7 @@ function PortraitDiscipline({ portrait, classes, classeId, depuis, onFiltrer, on
           </p>
         ) : (
           <DataTable
+            mobile="compact"
             caption="Élèves à suivre"
             rowKey="eleveId"
             rows={portrait.elevesAsuivre}

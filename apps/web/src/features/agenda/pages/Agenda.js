@@ -476,7 +476,7 @@ function Agenda() {
               </button>
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-secondary agenda-nav-actuelle"
                 onClick={() => setDateReference(aujourdhuiIso())}
                 disabled={lundi === lundiDe(aujourdhui)}
               >
