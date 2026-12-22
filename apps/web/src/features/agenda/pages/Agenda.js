@@ -135,14 +135,11 @@ function Agenda() {
             ← <span className="agenda-nav-long">Semaine précédente</span>
             <span className="agenda-nav-court" aria-hidden="true">Précédente</span>
           </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setDateReference(aujourdhuiIso())}
-            disabled={lundiDe(dateReference) === lundiDe(aujourdhui)}
-          >
-            Semaine en cours
-          </button>
+          <CalendrierSemaines
+            dateReference={dateReference}
+            aujourdhui={aujourdhui}
+            onChoisir={setDateReference}
+          />
           <button
             type="button"
             className="btn btn-secondary"
@@ -150,6 +147,14 @@ function Agenda() {
           >
             <span className="agenda-nav-long">Semaine suivante</span>
             <span className="agenda-nav-court" aria-hidden="true">Suivante</span> →
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setDateReference(aujourdhuiIso())}
+            disabled={lundiDe(dateReference) === lundiDe(aujourdhui)}
+          >
+            Semaine en cours
           </button>
         </div>
 
@@ -167,12 +172,6 @@ function Agenda() {
           </label>
         )}
       </div>
-
-      <CalendrierSemaines
-        dateReference={dateReference}
-        aujourdhui={aujourdhui}
-        onChoisir={setDateReference}
-      />
 
       {semaine && (
         <p className="agenda-periode">

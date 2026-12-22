@@ -182,35 +182,76 @@
   }
 }
 
-/* ---------- Calendrier de sélection de semaine ---------- */
+/* ---------- Sélecteur de semaine (calendrier déroulant) ---------- */
 
 .calendrier-semaines {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  margin-top: 16px;
-  padding: 14px 10px;
+  position: relative;
+}
+
+.calendrier-declencheur {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.calendrier-declencheur:hover,
+.calendrier-declencheur[aria-expanded='true'] {
+  border-color: var(--color-primary-mid);
+  background: var(--color-primary-soft);
+}
+
+.calendrier-declencheur > svg:first-child {
+  color: var(--color-primary-mid);
+}
+
+.calendrier-chevron {
+  color: var(--color-text-muted);
+  transition: transform var(--transition);
+}
+
+.calendrier-declencheur[aria-expanded='true'] .calendrier-chevron {
+  transform: rotate(180deg);
+}
+
+.calendrier-panneau {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 248px;
+  padding: 10px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
-.calendrier-mois-liste {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 8px 32px;
+.calendrier-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
 }
 
 .calendrier-fleche {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border: 1px solid transparent;
+  width: 28px;
+  height: 28px;
+  border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
@@ -230,8 +271,8 @@
 }
 
 .calendrier-mois-titre {
-  padding: 6px 0 8px;
-  font-size: 0.875rem;
+  display: inline-block;
+  font-size: 0.85rem;
   font-weight: 600;
   text-align: center;
   color: var(--color-text);
@@ -256,11 +297,11 @@
 
 .calendrier-jour {
   width: 100%;
-  height: 32px;
+  height: 28px;
   border: none;
   background: transparent;
   color: var(--color-text);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -324,8 +365,23 @@
   }
 
   .agenda-navigation .btn-primary {
+    order: -2;
+    grid-column: 1 / -1;
+  }
+
+  .agenda-navigation .calendrier-semaines {
     order: -1;
     grid-column: 1 / -1;
+  }
+
+  .calendrier-declencheur {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .calendrier-panneau {
+    right: 0;
+    width: auto;
   }
 
   /* Libellé court à l'écran ; le long reste lu par les lecteurs d'écran */
