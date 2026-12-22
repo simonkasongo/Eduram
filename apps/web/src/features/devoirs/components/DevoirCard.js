@@ -13,7 +13,7 @@ function DevoirCard({ devoir, coursNom, statut, children }) {
       <div className="devoir-card-entete">
         <div>
           <span className="devoir-card-cours">{matiere}</span>
-          <h3 className="devoir-card-titre">{devoir.titre}</h3>
+          <h2 className="devoir-card-titre">{devoir.titre}</h2>
         </div>
         {statut && (
           <span className={`devoir-card-badge devoir-card-badge-${statut}`}>
@@ -26,7 +26,7 @@ function DevoirCard({ devoir, coursNom, statut, children }) {
         {devoir.eleveNom ? `${devoir.eleveNom} · ` : ''}
         {devoir.classeNom ? `${devoir.classeNom} · ` : ''}
         À rendre pour le <strong>{formaterDate(devoir.dateLimite, 'complet')}</strong>
-        {devoir.noteSur != null ? ` · Sur ${devoir.noteSur} points` : ''}
+        {devoir.noteSur != null ? ` · Sur\u00a0${devoir.noteSur}\u00a0points` : ''}
       </p>
       {children && <div className="devoir-card-pied">{children}</div>}
     </div>

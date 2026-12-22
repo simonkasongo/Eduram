@@ -105,6 +105,18 @@ function Sidebar({ ouverte, onFermer, badges, etablissement }) {
   const groupes = useNavigationAutorisee();
   const ecole = etablissement?.etablissement;
   const annee = etablissement?.anneeScolaire;
+  const { pathname } = useLocation();
+  const nav = useRef(null);
+
+  // Sur un écran bas, le lien de la page courante peut être sous le pli du menu.
+  useEffect(() => {
+    const lien = nav.current?.querySelector('[aria-current="page"]');
+    if (!lien) return;
+    const cadre = nav.current.getBoundingClientRect();
+    const position = lien.getBoundingClientRect();
+    if (position.bottom > cadre.bottom) nav.current.scrollTop += position.bottom - cadre.bottom + 16;
+    else if (position.top < cadre.top) nav.current.scrollTop -= cadre.top - position.top + 16;
+  }, [pathname, groupes, ecole]);
 
   return (
     <>
@@ -149,7 +161,7 @@ function Sidebar({ ouverte, onFermer, badges, etablissement }) {
           </div>
         )}
 
-        <nav className="app-sidebar-nav" aria-label="Menu principal">
+        <nav ref={nav} className="app-sidebar-nav" aria-label="Menu principal">
           {groupes.map((groupe) => (
             <div key={groupe.id} className="app-sidebar-groupe">
               {groupe.titre && <p className="app-sidebar-groupe-titre">{groupe.titre}</p>}

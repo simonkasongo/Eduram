@@ -146,14 +146,10 @@ function ModulesEtablissement() {
 
           <ul className="modules-liste">
             {modules.map((mod) => (
-              <li
-                key={mod.cle}
-                className={mod.actif ? 'modules-carte modules-carte-active' : 'modules-carte'}
-              >
+              <li key={mod.cle} className="modules-carte">
                 <div className="modules-carte-texte">
                   <h2 className="modules-carte-titre">{mod.libelle}</h2>
                   <p className="modules-carte-description">{mod.description}</p>
-                  <code className="modules-carte-route">{mod.route}</code>
                 </div>
                 {mod.verrouille ? (
                   <span className="modules-verrouille">Toujours actif</span>

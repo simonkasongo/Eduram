@@ -1,6 +1,7 @@
 .enseignants-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
   gap: 28px;
   margin-top: 24px;
 }
@@ -11,7 +12,36 @@
   gap: 8px;
 }
 
+.enseignants-defilement {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Laisse la place à l'anneau de focus dans la zone défilante */
+  margin: 0 -4px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+@media (min-width: 901px) {
+  .enseignants-liste {
+    position: sticky;
+    top: calc(var(--topbar-hauteur) + 16px);
+    max-height: calc(100vh - var(--topbar-hauteur) - 32px);
+  }
+}
+
+.enseignants-item:hover:not(.enseignants-item-actif) {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-muted);
+}
+
+.enseignants-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .enseignants-item {
+  flex-shrink: 0;
   text-align: left;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -50,7 +80,7 @@
 
 .enseignants-form .comptes-grille {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -72,7 +102,16 @@
 
 @media (max-width: 900px) {
   .enseignants-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* La fiche reste à portée de pouce sous la liste */
+  .enseignants-defilement {
+    max-height: 300px;
+  }
+
+  .enseignants-detail {
+    padding: 16px;
   }
 }
 

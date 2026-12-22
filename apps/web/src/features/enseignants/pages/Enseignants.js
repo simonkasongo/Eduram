@@ -8,8 +8,10 @@ import {
   ConfirmDialog,
   DataTable,
   EmptyState,
+  Input,
   useToast,
 } from '../../../shared/components/ui';
+import { correspond } from '../../../shared/utils/recherche';
 import { versValeurChampDate } from '../../../shared/utils/dates';
 import './Enseignants.css';
 
@@ -21,6 +23,7 @@ function Enseignants() {
   const [cours, setCours] = useState([]);
   const [selectionId, setSelectionId] = useState(null);
   const [erreur, setErreur] = useState('');
+  const [recherche, setRecherche] = useState('');
   const toast = useToast();
   const [formEdit, setFormEdit] = useState(null);
   const [attrib, setAttrib] = useState({ coursId: '', classeId: '', volumeHoraireHebdo: 4 });
@@ -48,6 +51,16 @@ function Enseignants() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const visibles = liste.filter((e) =>
+    correspond(recherche, [
+      e.Prenom,
+      e.Postnom,
+      e.Nom,
+      e.Matricule,
+      e.Specialite,
+      ...(e.coursEnseignes || []),
+    ])
+  );
   const selection = liste.find((e) => e.Id === selectionId) || null;
 
   useEffect(() => {
@@ -60,9 +73,7 @@ function Enseignants() {
         matricule: selection.Matricule || '',
         diplome: selection.Diplome || '',
         specialite: selection.Specialite || '',
-        dateEmbauche: selection.DateEmbauche
-          ? versValeurChampDate(selection.DateEmbauche)
-          : '',
+        dateEmbauche: selection.DateEmbauche ? versValeurChampDate(selection.DateEmbauche) : '',
         statutEmploi: selection.StatutEmploi || 'actif',
         statutCompte: selection.StatutCompte || 'actif',
       });
@@ -117,7 +128,8 @@ function Enseignants() {
         <p className="app-page-eyebrow">Administration</p>
         <h1 className="app-page-title">Enseignants</h1>
         <p className="app-page-subtitle">
-          Dossiers du personnel enseignant, statut d&apos;emploi, spécialités et attributions de cours.
+          Dossiers du personnel enseignant, statut d&apos;emploi, spécialités et attributions de
+          cours.
         </p>
       </header>
 
@@ -126,29 +138,45 @@ function Enseignants() {
       <div className="enseignants-layout">
         <aside className="enseignants-liste">
           <h2 className="app-section-title">Corps enseignant ({liste.length})</h2>
-          {liste.map((e) => (
-            <button
-              key={e.Id}
-              type="button"
-              className={
-                e.Id === selectionId
-                  ? 'enseignants-item enseignants-item-actif'
-                  : 'enseignants-item'
-              }
-              onClick={() => {
-                setErreur('');
-                setSelectionId(e.Id);
-              }}
-            >
-              <strong>
-                {[e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' ')}
-              </strong>
-              <span>{e.Specialite || e.Matricule}</span>
-              <span className="enseignants-cours-mini">
-                {(e.coursEnseignes || []).slice(0, 3).join(' · ') || 'Aucun cours'}
-              </span>
-            </button>
-          ))}
+          <Input
+            type="search"
+            aria-label="Rechercher un enseignant"
+            placeholder="Nom, matricule, cours…"
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+          />
+          <div className="enseignants-defilement">
+            {visibles.length === 0 && liste.length > 0 && (
+              <p className="comptes-aide" role="status">
+                Aucun enseignant ne correspond.
+              </p>
+            )}
+            {visibles.map((e) => (
+              <button
+                key={e.Id}
+                type="button"
+                aria-pressed={e.Id === selectionId}
+                className={
+                  e.Id === selectionId
+                    ? 'enseignants-item enseignants-item-actif'
+                    : 'enseignants-item'
+                }
+                onClick={() => {
+                  setErreur('');
+                  setSelectionId(e.Id);
+                }}
+              >
+                <strong>{[e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' ')}</strong>
+                <span>{e.Specialite || e.Matricule}</span>
+                {/* Un seul cours identique à la spécialité ne se répète pas */}
+                {(e.coursEnseignes || []).join() !== e.Specialite && (
+                  <span className="enseignants-cours-mini">
+                    {(e.coursEnseignes || []).slice(0, 3).join(' · ') || 'Aucun cours'}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
         </aside>
 
         {selection && formEdit && (
@@ -305,6 +333,7 @@ function Enseignants() {
               <form className="enseignants-attrib" onSubmit={ajouterAttribution}>
                 <select
                   required
+                  aria-label="Cours à attribuer"
                   value={attrib.coursId}
                   onChange={(e) => setAttrib({ ...attrib, coursId: e.target.value })}
                 >
@@ -317,6 +346,7 @@ function Enseignants() {
                 </select>
                 <select
                   required
+                  aria-label="Classe"
                   value={attrib.classeId}
                   onChange={(e) => setAttrib({ ...attrib, classeId: e.target.value })}
                 >
@@ -332,9 +362,8 @@ function Enseignants() {
                   min={1}
                   max={20}
                   value={attrib.volumeHoraireHebdo}
-                  onChange={(e) =>
-                    setAttrib({ ...attrib, volumeHoraireHebdo: e.target.value })
-                  }
+                  onChange={(e) => setAttrib({ ...attrib, volumeHoraireHebdo: e.target.value })}
+                  aria-label="Heures par semaine"
                   title="Heures / semaine"
                 />
                 <button type="submit" className="btn btn-primary">
@@ -351,7 +380,10 @@ function Enseignants() {
         tone="danger"
         title={
           aRetirer
-            ? `Retirer ${aRetirer.CoursNom} en ${aRetirer.ClasseNom} à ${[selection?.Prenom, selection?.Nom]
+            ? `Retirer ${aRetirer.CoursNom} en ${aRetirer.ClasseNom} à ${[
+                selection?.Prenom,
+                selection?.Nom,
+              ]
                 .filter(Boolean)
                 .join(' ')} ?`
             : ''

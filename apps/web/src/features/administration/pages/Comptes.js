@@ -10,15 +10,21 @@ import {
 } from '../../../shared/rbac';
 import {
   Alert,
+  Badge,
   Button,
   DataTable,
   EmptyState,
+  Field,
+  FilterPanel,
+  Input,
   LoadingState,
   PageHeader,
+  Select,
   Tabs,
   tabPanelProps,
 } from '../../../shared/components/ui';
 import { IconEleves } from '../../../shared/components/icons/Icons';
+import { correspond } from '../../../shared/utils/recherche';
 import './Comptes.css';
 
 const ONGLETS = [
@@ -39,6 +45,8 @@ function Comptes() {
   const [erreur, setErreur] = useState('');
   const [succes, setSucces] = useState(null);
   const [chargement, setChargement] = useState(true);
+  const [recherche, setRecherche] = useState('');
+  const [role, setRole] = useState('');
 
   const peutStaff = roleAPermission(utilisateur.role, PERMISSIONS.USERS_MANAGE);
   const peutEleves = roleAPermission(utilisateur.role, PERMISSIONS.ELEVES_WRITE) || peutStaff;
@@ -55,6 +63,30 @@ function Comptes() {
       }),
     [peutEleves, peutEnseignants, peutStaff]
   );
+
+  const rolesPresents = useMemo(() => [...new Set(comptes.map((u) => u.Role))], [comptes]);
+  const comptesFiltres = useMemo(
+    () =>
+      comptes.filter(
+        (u) =>
+          (!role || u.Role === role) &&
+          correspond(recherche, [
+            u.Prenom,
+            u.Postnom,
+            u.Nom,
+            u.Email,
+            u.MatriculeEleve,
+            u.MatriculeEnseignant,
+            u.ClasseNom,
+          ])
+      ),
+    [comptes, recherche, role]
+  );
+
+  const reinitialiserFiltres = () => {
+    setRecherche('');
+    setRole('');
+  };
 
   const charger = async () => {
     setChargement(true);
@@ -142,40 +174,88 @@ function Comptes() {
             {chargement ? (
               <LoadingState label="Chargement des comptes…" variant="table" />
             ) : (
-              <DataTable
-                caption="Comptes de l’établissement"
-                rowKey="Id"
-                rows={comptes}
-                pageSize={25}
-                columns={[
-                  { key: 'role', header: 'Rôle', render: (u) => LIBELLES_ROLES[u.Role] || u.Role },
-                  {
-                    key: 'nom',
-                    header: 'Nom',
-                    primary: true,
-                    render: (u) => [u.Prenom, u.Postnom, u.Nom].filter(Boolean).join(' '),
-                  },
-                  { key: 'Email', header: 'E-mail' },
-                  {
-                    key: 'detail',
-                    header: 'Détail',
-                    render: (u) =>
-                      u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '-',
-                  },
-                ]}
-                empty={
-                  <EmptyState
-                    icon={<IconEleves size={26} />}
-                    title="Aucun compte pour le moment"
-                    description="Commencez par inscrire un élève ou un enseignant."
-                    action={
-                      ongletsVisibles.some((o) => o.id === 'eleve') && (
-                        <Button onClick={() => setOnglet('eleve')}>Inscrire un élève</Button>
-                      )
-                    }
-                  />
-                }
-              />
+              <>
+                {comptes.length > 0 && (
+                  <FilterPanel
+                    actifs={[recherche.trim(), role].filter(Boolean).length}
+                    resultats={comptesFiltres.length}
+                    total={comptes.length}
+                    onReset={reinitialiserFiltres}
+                  >
+                    <Field label="Rechercher">
+                      <Input
+                        type="search"
+                        placeholder="Nom, matricule…"
+                        value={recherche}
+                        onChange={(e) => setRecherche(e.target.value)}
+                      />
+                    </Field>
+                    <Field label="Rôle">
+                      <Select value={role} onChange={(e) => setRole(e.target.value)}>
+                        <option value="">Tous les rôles</option>
+                        {rolesPresents.map((r) => (
+                          <option key={r} value={r}>
+                            {LIBELLES_ROLES[r] || r}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  </FilterPanel>
+                )}
+                <DataTable
+                  caption="Comptes de l’établissement"
+                  mobile="compact"
+                  rowKey="Id"
+                  rows={comptesFiltres}
+                  pageSize={25}
+                  columns={[
+                    {
+                      key: 'nom',
+                      header: 'Nom',
+                      primary: true,
+                      render: (u) => [u.Prenom, u.Postnom, u.Nom].filter(Boolean).join(' '),
+                    },
+                    {
+                      key: 'role',
+                      header: 'Rôle',
+                      render: (u) => <Badge>{LIBELLES_ROLES[u.Role] || u.Role}</Badge>,
+                    },
+                    {
+                      key: 'detail',
+                      header: 'Détail',
+                      render: (u) =>
+                        u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '-',
+                    },
+                    { key: 'Email', header: 'E-mail', mobileWide: true },
+                  ]}
+                  empty={
+                    comptes.length > 0 ? (
+                      <EmptyState
+                        compact
+                        icon={<IconEleves size={24} />}
+                        title="Aucun compte ne correspond"
+                        description="Vérifiez l’orthographe ou élargissez les filtres."
+                        action={
+                          <Button variant="secondary" onClick={reinitialiserFiltres}>
+                            Réinitialiser les filtres
+                          </Button>
+                        }
+                      />
+                    ) : (
+                      <EmptyState
+                        icon={<IconEleves size={26} />}
+                        title="Aucun compte pour le moment"
+                        description="Commencez par inscrire un élève ou un enseignant."
+                        action={
+                          ongletsVisibles.some((o) => o.id === 'eleve') && (
+                            <Button onClick={() => setOnglet('eleve')}>Inscrire un élève</Button>
+                          )
+                        }
+                      />
+                    )
+                  }
+                />
+              </>
             )}
           </section>
         )}
@@ -187,11 +267,7 @@ function Comptes() {
           <FormEnseignant cours={cours} onSucces={apresCreation} onErreur={gererErreur} />
         )}
         {onglet === 'parent' && (
-          <FormParent
-            eleves={elevesSansParent}
-            onSucces={apresCreation}
-            onErreur={gererErreur}
-          />
+          <FormParent eleves={elevesSansParent} onSucces={apresCreation} onErreur={gererErreur} />
         )}
         {onglet === 'staff' && <FormStaff onSucces={apresCreation} onErreur={gererErreur} />}
       </div>
@@ -276,7 +352,11 @@ function FormEleve({ classes, onSucces, onErreur }) {
       <h2 className="app-section-title">Inscrire un élève</h2>
       <div className="comptes-grille">
         <Champ label="N° / Matricule *">
-          <input required value={f.matricule} onChange={(e) => setF({ ...f, matricule: e.target.value })} />
+          <input
+            required
+            value={f.matricule}
+            onChange={(e) => setF({ ...f, matricule: e.target.value })}
+          />
         </Champ>
         <Champ label="Nom *">
           <input required value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} />
@@ -285,10 +365,18 @@ function FormEleve({ classes, onSucces, onErreur }) {
           <input value={f.postnom} onChange={(e) => setF({ ...f, postnom: e.target.value })} />
         </Champ>
         <Champ label="Prénom *">
-          <input required value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} />
+          <input
+            required
+            value={f.prenom}
+            onChange={(e) => setF({ ...f, prenom: e.target.value })}
+          />
         </Champ>
         <Champ label="Date de naissance">
-          <input type="date" value={f.dateNaissance} onChange={(e) => setF({ ...f, dateNaissance: e.target.value })} />
+          <input
+            type="date"
+            value={f.dateNaissance}
+            onChange={(e) => setF({ ...f, dateNaissance: e.target.value })}
+          />
         </Champ>
         <Champ label="Genre">
           <select value={f.sexe} onChange={(e) => setF({ ...f, sexe: e.target.value })}>
@@ -297,10 +385,17 @@ function FormEleve({ classes, onSucces, onErreur }) {
           </select>
         </Champ>
         <Champ label="Lieu de naissance">
-          <input value={f.lieuNaissance} onChange={(e) => setF({ ...f, lieuNaissance: e.target.value })} />
+          <input
+            value={f.lieuNaissance}
+            onChange={(e) => setF({ ...f, lieuNaissance: e.target.value })}
+          />
         </Champ>
         <Champ label="Classe / niveau *">
-          <select required value={f.classeId} onChange={(e) => setF({ ...f, classeId: e.target.value })}>
+          <select
+            required
+            value={f.classeId}
+            onChange={(e) => setF({ ...f, classeId: e.target.value })}
+          >
             <option value="">Choisir…</option>
             {classes.map((c) => (
               <option key={c.Id} value={c.Id}>
@@ -320,7 +415,12 @@ function FormEleve({ classes, onSucces, onErreur }) {
           <input value={f.adresse} onChange={(e) => setF({ ...f, adresse: e.target.value })} />
         </Champ>
         <Champ label="E-mail de connexion élève *">
-          <input type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+          <input
+            type="email"
+            required
+            value={f.email}
+            onChange={(e) => setF({ ...f, email: e.target.value })}
+          />
         </Champ>
         <Champ label="Téléphone élève">
           <input value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} />
@@ -332,13 +432,24 @@ function FormEleve({ classes, onSucces, onErreur }) {
       </h3>
       <div className="comptes-grille">
         <Champ label="Nom du tuteur *">
-          <input required value={f.tuteurNom} onChange={(e) => setF({ ...f, tuteurNom: e.target.value })} />
+          <input
+            required
+            value={f.tuteurNom}
+            onChange={(e) => setF({ ...f, tuteurNom: e.target.value })}
+          />
         </Champ>
         <Champ label="Post-nom">
-          <input value={f.tuteurPostnom} onChange={(e) => setF({ ...f, tuteurPostnom: e.target.value })} />
+          <input
+            value={f.tuteurPostnom}
+            onChange={(e) => setF({ ...f, tuteurPostnom: e.target.value })}
+          />
         </Champ>
         <Champ label="Prénom *">
-          <input required value={f.tuteurPrenom} onChange={(e) => setF({ ...f, tuteurPrenom: e.target.value })} />
+          <input
+            required
+            value={f.tuteurPrenom}
+            onChange={(e) => setF({ ...f, tuteurPrenom: e.target.value })}
+          />
         </Champ>
         <Champ label="Lien de parenté">
           <select
@@ -381,8 +492,8 @@ function FormEleve({ classes, onSucces, onErreur }) {
         </Champ>
       </div>
       <p className="comptes-aide">
-        Un mot de passe temporaire sera généré pour l&apos;élève. Le compte parent se
-        crée ensuite séparément à partir de ces données tuteur.
+        Un mot de passe temporaire sera généré pour l&apos;élève. Le compte parent se crée ensuite
+        séparément à partir de ces données tuteur.
       </p>
       <button type="submit" className="btn btn-primary">
         Créer le compte élève
@@ -428,7 +539,11 @@ function FormEnseignant({ cours, onSucces, onErreur }) {
       <h2 className="app-section-title">Créer un compte enseignant</h2>
       <div className="comptes-grille">
         <Champ label="Matricule *">
-          <input required value={f.matricule} onChange={(e) => setF({ ...f, matricule: e.target.value })} />
+          <input
+            required
+            value={f.matricule}
+            onChange={(e) => setF({ ...f, matricule: e.target.value })}
+          />
         </Champ>
         <Champ label="Nom *">
           <input required value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} />
@@ -437,19 +552,35 @@ function FormEnseignant({ cours, onSucces, onErreur }) {
           <input value={f.postnom} onChange={(e) => setF({ ...f, postnom: e.target.value })} />
         </Champ>
         <Champ label="Prénom *">
-          <input required value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} />
+          <input
+            required
+            value={f.prenom}
+            onChange={(e) => setF({ ...f, prenom: e.target.value })}
+          />
         </Champ>
         <Champ label="Spécialité">
-          <input value={f.specialite} onChange={(e) => setF({ ...f, specialite: e.target.value })} />
+          <input
+            value={f.specialite}
+            onChange={(e) => setF({ ...f, specialite: e.target.value })}
+          />
         </Champ>
         <Champ label="Diplôme">
           <input value={f.diplome} onChange={(e) => setF({ ...f, diplome: e.target.value })} />
         </Champ>
-        <Champ label="Date d&apos;embauche">
-          <input type="date" value={f.dateEmbauche} onChange={(e) => setF({ ...f, dateEmbauche: e.target.value })} />
+        <Champ label="Date d'embauche">
+          <input
+            type="date"
+            value={f.dateEmbauche}
+            onChange={(e) => setF({ ...f, dateEmbauche: e.target.value })}
+          />
         </Champ>
         <Champ label="E-mail *">
-          <input type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+          <input
+            type="email"
+            required
+            value={f.email}
+            onChange={(e) => setF({ ...f, email: e.target.value })}
+          />
         </Champ>
         <Champ label="Téléphone">
           <input value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} />
@@ -499,8 +630,8 @@ function FormParent({ eleves, onSucces, onErreur }) {
     <form className="comptes-form" onSubmit={submit}>
       <h2 className="app-section-title">Créer les identifiants parent</h2>
       <p className="comptes-aide">
-        Les coordonnées du tuteur ont déjà été saisies à l&apos;inscription de
-        l&apos;élève. Choisissez l&apos;élève : seul le compte de connexion est créé.
+        Les coordonnées du tuteur ont déjà été saisies à l&apos;inscription de l&apos;élève.
+        Choisissez l&apos;élève : seul le compte de connexion est créé.
       </p>
       <Champ label="Élève (tuteur renseigné, sans compte parent)">
         <select required value={eleveId} onChange={(e) => setEleveId(e.target.value)}>
@@ -534,7 +665,12 @@ function FormParent({ eleves, onSucces, onErreur }) {
           Aucun élève en attente. Inscrivez d&apos;abord un élève avec tuteur + e-mail.
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={!eleveId} style={{ marginTop: 16 }}>
+      <button
+        type="submit"
+        className="btn btn-primary"
+        disabled={!eleveId}
+        style={{ marginTop: 16 }}
+      >
         Générer les identifiants parent
       </button>
     </form>
@@ -580,10 +716,19 @@ function FormStaff({ onSucces, onErreur }) {
           <input value={f.postnom} onChange={(e) => setF({ ...f, postnom: e.target.value })} />
         </Champ>
         <Champ label="Prénom *">
-          <input required value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} />
+          <input
+            required
+            value={f.prenom}
+            onChange={(e) => setF({ ...f, prenom: e.target.value })}
+          />
         </Champ>
         <Champ label="E-mail *">
-          <input type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+          <input
+            type="email"
+            required
+            value={f.email}
+            onChange={(e) => setF({ ...f, email: e.target.value })}
+          />
         </Champ>
         <Champ label="Téléphone">
           <input value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} />

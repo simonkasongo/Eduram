@@ -19,62 +19,60 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.modules-carte {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 18px;
+  overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
 
-.modules-carte-active {
-  border-color: rgba(10, 58, 107, 0.28);
-  background: linear-gradient(180deg, #fff, var(--color-primary-soft));
+.modules-carte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.modules-carte + .modules-carte {
+  border-top: 1px solid var(--color-border);
 }
 
 .modules-carte-titre {
-  margin: 0 0 4px;
-  font-size: 1.02rem;
-  color: var(--color-primary);
+  margin: 0 0 2px;
+  font-size: 0.925rem;
+  color: var(--color-text);
 }
 
 .modules-carte-description {
-  margin: 0 0 8px;
-  font-size: 0.9rem;
+  margin: 0;
+  font-size: 0.85rem;
   color: var(--color-text-muted);
   max-width: 62ch;
 }
 
-.modules-carte-route {
-  font-size: 0.78rem;
-  color: var(--color-primary-mid);
-}
-
 .modules-verrouille {
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--color-text-muted);
   background: rgba(248, 250, 252, 0.95);
   border: 1px solid var(--color-border);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 3px 10px;
 }
 
 .modules-bascule {
+  position: relative;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
+}
+
+.modules-bascule input:focus-visible + .modules-bascule-piste {
+  box-shadow: var(--focus-ring);
 }
 
 .modules-bascule input {
