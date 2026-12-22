@@ -237,6 +237,14 @@ export const eduramApi = {
     semaine: (params = {}) => apiFetch(`/agenda/semaine${chaineRequete(params)}`),
     /** Élèves accessibles à l'utilisateur, pour le sélecteur d'agenda. */
     elevesAccessibles: () => apiFetch('/agenda/eleves'),
+    /** Classes et enseignants, pour les vues du personnel. */
+    referentiel: () => apiFetch('/agenda/referentiel'),
+    evenements: (debut, fin) => apiFetch(`/agenda/evenements${chaineRequete({ debut, fin })}`),
+    creerEvenement: (evenement) =>
+      apiFetch('/agenda/evenements', { method: 'POST', body: JSON.stringify(evenement) }),
+    modifierEvenement: (id, evenement) =>
+      apiFetch(`/agenda/evenements/${id}`, { method: 'PUT', body: JSON.stringify(evenement) }),
+    supprimerEvenement: (id) => apiFetch(`/agenda/evenements/${id}`, { method: 'DELETE' }),
   },
 
   /** Documents et liens partagés par l'école et les enseignants. */
@@ -543,9 +551,27 @@ export function mapCreneauAgenda(row) {
     heureFin: row.HeureFin,
     salle: row.Salle,
     coursNom: row.CoursNom,
+    classeId: row.ClasseId ?? null,
     classeNom: row.ClasseNom,
+    classeNiveau: row.ClasseNiveau || null,
+    enseignantId: row.EnseignantId ?? null,
     enseignantNom: nomComplet(row.EnseignantPrenom, row.EnseignantNom),
     attributionCoursId: row.AttributionCoursId,
+  };
+}
+
+export function mapEvenementAgenda(row) {
+  return {
+    id: row.Id,
+    titre: row.Titre,
+    message: row.Message || '',
+    categorie: row.Categorie,
+    dateDebut: String(row.DateDebut).slice(0, 10),
+    dateFin: String(row.DateFin).slice(0, 10),
+    publicCible: row.PublicCible,
+    classeId: row.ClasseId ?? null,
+    classeNom: row.ClasseNom || null,
+    auteur: nomComplet(row.AuteurPrenom, row.AuteurNom) || null,
   };
 }
 

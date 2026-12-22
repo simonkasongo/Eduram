@@ -4,7 +4,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 24px;
+  margin-bottom: 16px;
 }
 
 .agenda-navigation {
@@ -399,4 +399,528 @@
   .agenda-nav-court {
     display: none;
   }
+}
+
+/* ---------- Mise en page : agenda + colonne « Dates importantes » ---------- */
+
+.agenda-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.agenda-mise-en-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.agenda-principal {
+  min-width: 0;
+}
+
+@media (max-width: 1180px) {
+  .agenda-mise-en-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.agenda-afficher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.agenda-afficher legend {
+  float: left;
+  margin-right: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.agenda-afficher label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.agenda-afficher input {
+  accent-color: var(--color-primary);
+}
+
+/* Recherche d'élève */
+.agenda-recherche-eleve {
+  position: relative;
+}
+
+.agenda-recherche-resultats {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.agenda-recherche-resultats button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.agenda-recherche-resultats button:hover {
+  background: var(--color-primary-soft);
+}
+
+.agenda-recherche-detail,
+.agenda-recherche-vide {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.agenda-recherche-vide {
+  padding: 8px 10px;
+}
+
+/* ---------- Couleurs des dates importantes ---------- */
+
+.marquage-conge { --marque: #1e7b4a; --marque-fond: #e9f6ef; }
+.marquage-ferie { --marque: #b42318; --marque-fond: #fdeeec; }
+.marquage-examen { --marque: #6941c6; --marque-fond: #f2edfc; }
+.marquage-epst { --marque: #0e7090; --marque-fond: #e5f5f8; }
+.marquage-reunion { --marque: #1d5fa3; --marque-fond: #e8f1fb; }
+.marquage-evenement { --marque: #a15c07; --marque-fond: #fff4e0; }
+.marquage-administratif { --marque: #475467; --marque-fond: #f0f2f5; }
+
+.agenda-jour.agenda-jour-marque {
+  background: var(--marque-fond);
+  border-color: var(--marque);
+  border-color: color-mix(in srgb, var(--marque) 35%, transparent);
+}
+
+.agenda-jour.agenda-jour-marque .agenda-jour-entete {
+  background: var(--marque-fond);
+  background: color-mix(in srgb, var(--marque) 12%, var(--marque-fond));
+}
+
+.agenda-jour-marquages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px 0;
+}
+
+.marquage-puce {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-left: 3px solid var(--marque);
+  border-radius: 4px;
+  background: var(--marque-fond);
+  background: color-mix(in srgb, var(--marque) 14%, white);
+  color: var(--marque);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.marquage-puce:hover,
+.marquage-puce:focus-visible {
+  background: color-mix(in srgb, var(--marque) 24%, white);
+}
+
+.marquage-etiquette {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--marque-fond);
+  color: var(--marque);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.marquage-detail-etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.marquage-public {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.marquage-detail-message {
+  white-space: pre-line;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.marquage-detail-vide,
+.marquage-detail-auteur {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.marquage-detail-auteur {
+  margin-top: 14px;
+}
+
+.marquage-formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.marquage-formulaire-ligne {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .marquage-formulaire-ligne {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Point de couleur dans le petit calendrier */
+.calendrier-jour-marque {
+  position: relative;
+}
+
+.calendrier-jour-marque::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--marque);
+}
+
+/* ---------- Colonne « Dates importantes » ---------- */
+
+.agenda-panneau {
+  position: sticky;
+  top: 80px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.agenda-panneau-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.agenda-panneau-entete h2 {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.agenda-panneau-ajouter {
+  border: 0;
+  background: none;
+  color: var(--color-primary-mid);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agenda-panneau-vide {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.dates-groupe + .dates-groupe {
+  margin-top: 14px;
+}
+
+.dates-groupe-titre {
+  margin-bottom: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.dates-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dates-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--marque);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dates-item:hover,
+.dates-item-actif {
+  background: var(--marque-fond);
+}
+
+.dates-item-date {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--marque);
+}
+
+.dates-item-titre {
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dates-item-categorie {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.marquage-bord-conge { --marque: #1e7b4a; --marque-fond: #e9f6ef; }
+.marquage-bord-ferie { --marque: #b42318; --marque-fond: #fdeeec; }
+.marquage-bord-examen { --marque: #6941c6; --marque-fond: #f2edfc; }
+.marquage-bord-epst { --marque: #0e7090; --marque-fond: #e5f5f8; }
+.marquage-bord-reunion { --marque: #1d5fa3; --marque-fond: #e8f1fb; }
+.marquage-bord-evenement { --marque: #a15c07; --marque-fond: #fff4e0; }
+.marquage-bord-administratif { --marque: #475467; --marque-fond: #f0f2f5; }
+
+.agenda-legende {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.agenda-legende li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agenda-legende-pastille {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--marque-fond);
+  border: 2px solid var(--marque);
+}
+
+/* ---------- Vue d'ensemble (classes ou enseignants × jours) ---------- */
+
+.matrice-defilement {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.matrice-semaine {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.matrice-semaine th,
+.matrice-semaine td {
+  border-bottom: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.matrice-coin {
+  width: 150px;
+  padding: 10px 12px;
+  background: var(--color-surface-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--color-text-muted);
+}
+
+.matrice-jour {
+  padding: 8px;
+  background: var(--color-surface-muted);
+  text-align: left;
+}
+
+.matrice-jour[class*='marquage-'] {
+  background: var(--marque-fond);
+}
+
+.matrice-jour-actuel {
+  box-shadow: inset 0 3px 0 var(--color-primary);
+}
+
+.matrice-jour-nom {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.matrice-jour-date {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.matrice-jour .marquage-puce {
+  margin-top: 3px;
+  font-size: 0.7rem;
+}
+
+.matrice-ligne {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.matrice-ligne button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.matrice-ligne button:hover .matrice-ligne-nom {
+  color: var(--color-primary-mid);
+  text-decoration: underline;
+}
+
+.matrice-ligne-nom {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.matrice-ligne-detail {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.matrice-semaine td {
+  padding: 6px;
+}
+
+.marquage-fond-conge { background: #f3faf6; }
+.marquage-fond-ferie { background: #fef6f5; }
+.marquage-fond-examen { background: #f8f5fd; }
+.marquage-fond-epst { background: #f2fafc; }
+.marquage-fond-reunion { background: #f4f8fd; }
+.marquage-fond-evenement { background: #fffaf0; }
+.marquage-fond-administratif { background: #f7f8fa; }
+
+.matrice-creneau {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 4px;
+  padding: 4px 6px;
+  border-left: 2px solid var(--color-primary-mid);
+  border-radius: 4px;
+  background: var(--color-primary-soft);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.matrice-creneau-cours {
+  font-weight: 600;
+  color: var(--color-text);
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.matrice-creneau-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.matrice-devoir {
+  margin-bottom: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(212, 160, 23, 0.14);
+  color: #6b5200;
+  font-size: 0.7rem;
+  font-weight: 500;
 }

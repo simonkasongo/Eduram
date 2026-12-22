@@ -10,6 +10,7 @@ import {
   insererCours,
   insererPeriodes,
   nettoyerBase,
+  seedEvenements,
 } from './seedDonnees.js';
 
 const MOT_DE_PASSE_DEMO = 'Demo123!';
@@ -881,6 +882,8 @@ async function seed() {
   counts.utilisateurs += 1;
 
   await seedBoboto(hash, counts, reseaux.catholiqueId);
+  const boboto = await query(`SELECT TOP 1 Id FROM dbo.Etablissement ORDER BY Id`);
+  counts.evenements = await seedEvenements(boboto.recordset[0].Id);
 
   await seedEcoleLegere(ECOLES_LEGERES[0], hash, counts, reseaux.protestantId);
   await seedEcoleLegere(ECOLES_LEGERES[1], hash, counts, reseaux.catholiqueId);
@@ -941,6 +944,7 @@ async function seed() {
   console.log(`Réinscriptions     : ${counts.reinscriptions || 0}`);
   console.log(`SMS / WhatsApp     : ${counts.messagesSortants || 0}`);
   console.log(`Bulletins EPST     : ${counts.bulletins || 0}`);
+  console.log(`Dates importantes  : ${counts.evenements || 0}`);
   console.log(`\nMot de passe commun : ${MOT_DE_PASSE_DEMO}`);
   console.log('Login principal    : prefet.boboto@eduram.cd');
   console.log('Autres             : directeur.boboto@eduram.cd / secretaire.boboto@eduram.cd');

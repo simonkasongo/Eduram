@@ -113,3 +113,11 @@ export {
   libelleTypeEvaluation,
   libelleTypeDevoir,
 } from './evaluations.js';
+
+export {
+  CATEGORIES_EVENEMENT,
+  PUBLICS_EVENEMENT,
+  estCategorieEvenement,
+  libelleCategorieEvenement,
+  libellePublicEvenement,
+} from './agenda.js';

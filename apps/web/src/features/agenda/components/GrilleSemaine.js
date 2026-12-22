@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { formaterDate } from '../../../shared/utils/dates';
+import { categoriePrincipale, marquagesDuJour } from '../marquages';
 
 const dateLisible = (iso) => formaterDate(iso, 'jourMois', iso);
 
@@ -11,27 +12,58 @@ function capitaliser(texte) {
  * Grille de la semaine : une colonne par jour sur grand écran, une liste
  * empilée sur mobile (la bascule est faite par la media query d'Agenda.css).
  */
-function GrilleSemaine({ jours, creneaux, devoirs, evaluations, dateAujourdhui }) {
+function GrilleSemaine({
+  jours,
+  creneaux,
+  devoirs,
+  evaluations,
+  marquages = [],
+  detailCreneau = 'enseignant',
+  dateAujourdhui,
+  onOuvrirMarquage,
+}) {
   return (
     <div className="agenda-grille">
       {jours.map(({ jour, date }) => {
         const creneauxDuJour = creneaux.filter((c) => c.jour === jour);
         const devoirsDuJour = devoirs.filter((d) => d.jour === jour);
         const evaluationsDuJour = evaluations.filter((e) => e.jour === jour);
+        const marquagesJour = marquagesDuJour(marquages, date);
+        const categorie = categoriePrincipale(marquagesJour);
         const vide =
           creneauxDuJour.length === 0 &&
           devoirsDuJour.length === 0 &&
           evaluationsDuJour.length === 0;
+        const classes = [
+          'agenda-jour',
+          date === dateAujourdhui && 'agenda-jour-actuel',
+          categorie && `agenda-jour-marque marquage-${categorie}`,
+        ]
+          .filter(Boolean)
+          .join(' ');
 
         return (
-          <section
-            key={jour}
-            className={`agenda-jour${date === dateAujourdhui ? ' agenda-jour-actuel' : ''}`}
-          >
+          <section key={jour} className={classes}>
             <header className="agenda-jour-entete">
               <span className="agenda-jour-nom">{capitaliser(jour)}</span>
               <span className="agenda-jour-date">{dateLisible(date)}</span>
             </header>
+
+            {marquagesJour.length > 0 && (
+              <div className="agenda-jour-marquages">
+                {marquagesJour.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`marquage-puce marquage-${m.categorie}`}
+                    onClick={() => onOuvrirMarquage?.(m)}
+                    title="Voir le détail"
+                  >
+                    {m.titre}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="agenda-jour-corps">
               {creneauxDuJour.map((creneau) => (
@@ -40,8 +72,11 @@ function GrilleSemaine({ jours, creneaux, devoirs, evaluations, dateAujourdhui }
                     {creneau.heureDebut} - {creneau.heureFin}
                   </p>
                   <p className="agenda-creneau-cours">{creneau.coursNom}</p>
-                  {creneau.enseignantNom && (
+                  {detailCreneau !== 'classe' && creneau.enseignantNom && (
                     <p className="agenda-creneau-detail">{creneau.enseignantNom}</p>
+                  )}
+                  {detailCreneau !== 'enseignant' && creneau.classeNom && (
+                    <p className="agenda-creneau-detail">{creneau.classeNom}</p>
                   )}
                 </article>
               ))}
@@ -51,6 +86,7 @@ function GrilleSemaine({ jours, creneaux, devoirs, evaluations, dateAujourdhui }
                   <span className="agenda-pastille-etiquette">À remettre</span>
                   {devoir.coursNom ? `${devoir.coursNom} - ` : ''}
                   {devoir.titre}
+                  {detailCreneau !== 'enseignant' && devoir.classeNom ? ` (${devoir.classeNom})` : ''}
                 </p>
               ))}
 
@@ -65,7 +101,9 @@ function GrilleSemaine({ jours, creneaux, devoirs, evaluations, dateAujourdhui }
                 </p>
               ))}
 
-              {vide && <p className="agenda-jour-vide">Rien de prévu.</p>}
+              {vide && marquagesJour.length === 0 && (
+                <p className="agenda-jour-vide">Rien de prévu.</p>
+              )}
             </div>
           </section>
         );
@@ -107,7 +145,10 @@ GrilleSemaine.propTypes = {
       coursNom: PropTypes.string,
     })
   ).isRequired,
+  marquages: PropTypes.arrayOf(PropTypes.object),
+  detailCreneau: PropTypes.oneOf(['enseignant', 'classe', 'tout']),
   dateAujourdhui: PropTypes.string,
+  onOuvrirMarquage: PropTypes.func,
 };
 
 export default GrilleSemaine;

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { categoriePrincipale, marquagesDuJour } from '../marquages';
 
 const MS_PAR_JOUR = 86_400_000;
 const JOURS_COURTS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -83,7 +84,7 @@ function libelleSemaine(lundi) {
  * d'affichage et déroule un petit calendrier d'un mois, à la manière des
  * sites de réservation. Un clic sur un jour ouvre la semaine qui le contient.
  */
-function CalendrierSemaines({ dateReference, aujourdhui, onChoisir }) {
+function CalendrierSemaines({ dateReference, aujourdhui, onChoisir, marquages = [] }) {
   const [ouvert, setOuvert] = useState(false);
   const lundiSelection = lundiDe(dateReference);
   const [moisAffiche, setMoisAffiche] = useState(() => premierDuMois(dateReference));
@@ -189,10 +190,12 @@ function CalendrierSemaines({ dateReference, aujourdhui, onChoisir }) {
                   className={lundi === lundiSelection ? 'calendrier-semaine-choisie' : undefined}
                 >
                   {jours.map((jour) => {
+                    const marque = categoriePrincipale(marquagesDuJour(marquages, jour));
                     const classes = [
                       'calendrier-jour',
                       jour.slice(0, 7) !== moisAffiche.slice(0, 7) && 'calendrier-jour-hors-mois',
                       jour === aujourdhui && 'calendrier-jour-aujourdhui',
+                      marque && `calendrier-jour-marque marquage-point-${marque}`,
                     ]
                       .filter(Boolean)
                       .join(' ');
@@ -224,6 +227,7 @@ CalendrierSemaines.propTypes = {
   dateReference: PropTypes.string.isRequired,
   aujourdhui: PropTypes.string.isRequired,
   onChoisir: PropTypes.func.isRequired,
+  marquages: PropTypes.arrayOf(PropTypes.object),
 };
 
 export default CalendrierSemaines;

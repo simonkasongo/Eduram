@@ -62,6 +62,7 @@ export async function nettoyerBase() {
   }
 
   await query(`
+    DELETE FROM dbo.EvenementCalendrier;
     DELETE FROM dbo.DemandeOuverture;
     DELETE FROM dbo.FileSynchronisation;
     DELETE FROM dbo.MessageSortant;
@@ -527,4 +528,47 @@ export async function enrichirBoboto({
     );
     counts.bulletins = (counts.bulletins || 0) + 1;
   }
+}
+
+/**
+ * Dates importantes de démonstration, placées autour d'aujourd'hui pour être
+ * visibles dans l'agenda quel que soit le jour où la démo est lancée.
+ */
+export async function seedEvenements(etablissementId) {
+  const classe = await query(
+    `SELECT TOP 1 Id FROM dbo.Classe WHERE EtablissementId = ? ORDER BY Nom`,
+    [etablissementId]
+  );
+  const auteur = await query(
+    `SELECT TOP 1 Id FROM dbo.Utilisateur WHERE EtablissementId = ? AND Role = N'directeur'`,
+    [etablissementId]
+  );
+  const classeId = classe.recordset[0]?.Id ?? null;
+  const auteurId = auteur.recordset[0]?.Id ?? null;
+  const evenements = [
+    ['Réunion des parents', 'reunion', 2, 2, 'tous', null,
+      'Rencontre parents - enseignants à 14 h dans la grande salle. Remise des bulletins du premier trimestre et échanges avec les titulaires de classe.'],
+    ['Conseil de classe', 'reunion', 1, 1, 'personnel', null,
+      'Délibérations du trimestre. Présence obligatoire des titulaires ; les cotes doivent être encodées la veille au plus tard.'],
+    ['Congé de fin d’année', 'conge', 4, 13, 'tous', null,
+      'Pas de cours pendant le congé. Reprise des cours le lundi suivant à 7 h 30, en uniforme.'],
+    ['Interrogations générales', 'examen', 21, 25, 'tous', null,
+      'Semaine d’interrogations dans toutes les branches. Les horaires détaillés sont affichés aux valves et communiqués par les titulaires.'],
+    ['Sortie pédagogique au musée', 'evenement', 9, 9, 'classe', classeId,
+      'Visite du Musée national. Départ à 8 h devant l’école ; autorisation parentale signée à remettre au titulaire.'],
+    ['Dépôt des listes à la sous-division', 'administratif', -3, -3, 'personnel', null,
+      'Transmission des listes d’élèves et des fiches de renseignements à la sous-division EPST.'],
+    ['Journée pédagogique', 'evenement', 30, 30, 'personnel', null,
+      'Formation des enseignants sur l’évaluation formative. Pas de cours pour les élèves ce jour-là.'],
+  ];
+  for (const [titre, categorie, debut, fin, publicCible, classe, message] of evenements) {
+    await query(
+      `INSERT INTO dbo.EvenementCalendrier
+        (EtablissementId, Titre, Message, Categorie, DateDebut, DateFin, PublicCible, ClasseId, CreeParId)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [etablissementId, titre, message, categorie, isoRelatif(debut), isoRelatif(fin), publicCible,
+        publicCible === 'classe' ? classe : null, auteurId]
+    );
+  }
+  return evenements.length;
 }

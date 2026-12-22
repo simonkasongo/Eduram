@@ -3,6 +3,7 @@ SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+IF OBJECT_ID('dbo.EvenementCalendrier', 'U') IS NOT NULL DROP TABLE dbo.EvenementCalendrier;
 IF OBJECT_ID('dbo.DemandeOuverture', 'U') IS NOT NULL DROP TABLE dbo.DemandeOuverture;
 IF OBJECT_ID('dbo.FileSynchronisation', 'U') IS NOT NULL DROP TABLE dbo.FileSynchronisation;
 IF OBJECT_ID('dbo.MessageSortant', 'U') IS NOT NULL DROP TABLE dbo.MessageSortant;
@@ -317,6 +318,26 @@ CREATE TABLE dbo.EmploiDuTemps (
   Salle               NVARCHAR(40) NULL,
   CONSTRAINT CK_Edt_Jour CHECK (JourSemaine IN (N'lundi', N'mardi', N'mercredi', N'jeudi', N'vendredi', N'samedi', N'dimanche')),
   CONSTRAINT CK_Edt_Heures CHECK (HeureFin > HeureDebut)
+);
+
+/* Dates importantes de l'établissement (congés, examens, réunions, dates du
+   calendrier officiel), marquées dans l'agenda avec un message explicatif. */
+CREATE TABLE dbo.EvenementCalendrier (
+  Id                INT IDENTITY(1,1) PRIMARY KEY,
+  EtablissementId   INT NOT NULL REFERENCES dbo.Etablissement(Id),
+  Titre             NVARCHAR(150) NOT NULL,
+  Message           NVARCHAR(2000) NULL,
+  Categorie         NVARCHAR(30)  NOT NULL,
+  DateDebut         DATE          NOT NULL,
+  DateFin           DATE          NOT NULL,
+  PublicCible       NVARCHAR(20)  NOT NULL CONSTRAINT DF_Evt_Public DEFAULT ('tous'),
+  ClasseId          INT           NULL REFERENCES dbo.Classe(Id),
+  CreeParId         INT           NULL REFERENCES dbo.Utilisateur(Id),
+  DateCreation      DATETIME2     NOT NULL CONSTRAINT DF_Evt_Date DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT CK_Evt_Dates CHECK (DateFin >= DateDebut),
+  CONSTRAINT CK_Evt_Categorie CHECK (Categorie IN (N'conge', N'ferie', N'examen', N'reunion', N'evenement', N'epst', N'administratif')),
+  CONSTRAINT CK_Evt_Public CHECK (PublicCible IN (N'tous', N'personnel', N'classe')),
+  CONSTRAINT CK_Evt_Classe CHECK ((PublicCible = N'classe' AND ClasseId IS NOT NULL) OR (PublicCible <> N'classe' AND ClasseId IS NULL))
 );
 
 CREATE TABLE dbo.Evaluation (
@@ -796,6 +817,7 @@ CREATE UNIQUE INDEX UX_Utilisateur_Telephone
 CREATE UNIQUE INDEX UX_DemOuv_EnAttente
   ON dbo.DemandeOuverture(NumeroMinistere) WHERE Statut = N'en_attente';
 
+CREATE INDEX IX_Evenement_Dates ON dbo.EvenementCalendrier(EtablissementId, DateDebut, DateFin);
 CREATE INDEX IX_Eleve_Matricule ON dbo.ProfilEleve(Matricule);
 /* Un seul appel par élève et par jour ; un seul relevé par cours et par jour. */
 CREATE UNIQUE INDEX UX_Presence_Jour

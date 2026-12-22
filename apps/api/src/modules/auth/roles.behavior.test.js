@@ -602,3 +602,78 @@ test('ouverture d’un espace : demande publique, puis validation par l’équip
   });
   assert.equal(rejoue.status, 409);
 });
+
+test('agenda : le directeur voit tout l’établissement, par classe ou par enseignant', async () => {
+  const { body } = await login(server, 'directeur.boboto@eduram.cd');
+  const ref = await getAvecToken(server, '/api/agenda/referentiel', body.token);
+  assert.equal(ref.status, 200);
+  assert.ok(ref.body.classes.length > 1 && ref.body.enseignants.length > 1);
+
+  const ensemble = await getAvecToken(server, '/api/agenda/semaine', body.token);
+  assert.equal(ensemble.body.vue, 'etablissement');
+  const classes = new Set(ensemble.body.creneaux.map((c) => c.ClasseId));
+  assert.ok(classes.size > 1, 'les créneaux de plusieurs classes sont renvoyés');
+
+  const enseignant = ensemble.body.creneaux[0].EnseignantId;
+  const parEnseignant = await getAvecToken(
+    server,
+    `/api/agenda/semaine?vue=enseignant&enseignantId=${enseignant}`,
+    body.token
+  );
+  assert.ok(parEnseignant.body.creneaux.length > 0);
+  assert.ok(parEnseignant.body.creneaux.every((c) => c.EnseignantId === enseignant));
+
+  // Un élève ne peut pas demander la vue d'ensemble : il reste sur la sienne.
+  const eleve = await login(server, 'eleve.boboto@eduram.cd');
+  const vueEleve = await getAvecToken(server, '/api/agenda/semaine?vue=etablissement', eleve.body.token);
+  assert.equal(vueEleve.body.vue, 'eleve');
+  assert.ok(vueEleve.body.creneaux.every((c) => c.ClasseId === vueEleve.body.classeId));
+});
+
+test('agenda : dates importantes créées par la direction, visibles selon le public', async () => {
+  const directeur = await login(server, 'directeur.boboto@eduram.cd');
+  const eleve = await login(server, 'eleve.boboto@eduram.cd');
+  const prof = await login(server, 'prof1.boboto@eduram.cd');
+  const jour = new Date().toISOString().slice(0, 10);
+  const periode = `debut=${jour}&fin=${jour}`;
+
+  const creer = (corps, token = directeur.body.token) =>
+    postAvecToken(server, '/api/agenda/evenements', token, {
+      categorie: 'reunion',
+      dateDebut: jour,
+      dateFin: jour,
+      ...corps,
+    });
+
+  assert.equal((await creer({ titre: 'Interdit' }, prof.body.token)).status, 403);
+  assert.equal((await creer({ titre: '' })).status, 400);
+  assert.equal((await creer({ titre: 'Sans classe', publicCible: 'classe' })).status, 400);
+
+  const pourTous = await creer({ titre: `Visite ${Date.now()}`, message: 'Accueil à 9 h.' });
+  assert.equal(pourTous.status, 201);
+  assert.equal(pourTous.body.Message, 'Accueil à 9 h.');
+  const pourPersonnel = await creer({ titre: `Briefing ${Date.now()}`, publicCible: 'personnel' });
+  assert.equal(pourPersonnel.status, 201);
+
+  const vuParEleve = await getAvecToken(server, `/api/agenda/evenements?${periode}`, eleve.body.token);
+  const ids = vuParEleve.body.map((e) => e.Id);
+  assert.ok(ids.includes(pourTous.body.Id));
+  assert.ok(!ids.includes(pourPersonnel.body.Id), 'une date réservée au personnel reste cachée');
+
+  const port = server.address().port;
+  const modifier = await fetch(`http://127.0.0.1:${port}/api/agenda/evenements/${pourTous.body.Id}`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${directeur.body.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ titre: 'Visite reportée', categorie: 'evenement', dateDebut: jour }),
+  });
+  assert.equal(modifier.status, 200);
+  assert.equal((await modifier.json()).Titre, 'Visite reportée');
+
+  for (const e of [pourTous.body, pourPersonnel.body]) {
+    const sup = await fetch(`http://127.0.0.1:${port}/api/agenda/evenements/${e.Id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${directeur.body.token}` },
+    });
+    assert.equal(sup.status, 204);
+  }
+});
