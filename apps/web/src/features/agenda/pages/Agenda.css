@@ -908,9 +908,7 @@
 }
 
 .matrice-creneau-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }

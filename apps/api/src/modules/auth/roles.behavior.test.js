@@ -677,3 +677,24 @@ test('agenda : dates importantes créées par la direction, visibles selon le pu
     assert.equal(sup.status, 204);
   }
 });
+
+test('agenda : un enseignant n’est jamais dans deux classes au même moment', async () => {
+  const { body } = await login(server, 'directeur.boboto@eduram.cd');
+  const { body: semaine } = await getAvecToken(server, '/api/agenda/semaine', body.token);
+  const enMinutes = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+  const conflits = [];
+  const creneaux = semaine.creneaux;
+  for (let i = 0; i < creneaux.length; i += 1) {
+    for (let j = i + 1; j < creneaux.length; j += 1) {
+      const a = creneaux[i];
+      const b = creneaux[j];
+      const chevauche =
+        enMinutes(a.HeureDebut) < enMinutes(b.HeureFin) && enMinutes(b.HeureDebut) < enMinutes(a.HeureFin);
+      if (a.EnseignantId === b.EnseignantId && a.JourSemaine === b.JourSemaine && chevauche) {
+        conflits.push(`${a.JourSemaine} ${a.HeureDebut} : ${a.ClasseNom} / ${b.ClasseNom}`);
+      }
+    }
+  }
+  assert.ok(creneaux.length > 100, 'l’horaire de toute l’école est renvoyé');
+  assert.deepEqual(conflits, []);
+});

@@ -25,6 +25,70 @@ const CRENEAUX = [
   ['11:20', '12:10'],
 ];
 
+/**
+ * Horaire hebdomadaire sans conflit : un enseignant n'est jamais dans deux
+ * classes au même créneau, et un cours ne revient pas plus de deux fois par
+ * jour (trois au plus, seulement pour éviter un trou). À chaque créneau, la
+ * classe qui a le moins de choix est servie d'abord, et elle prend le cours
+ * dont l'enseignant a encore le plus d'heures à placer.
+ */
+export function construireHoraire(classes, attributionsParClasse) {
+  const occupe = new Set();
+  const reste = new Map();
+  const parJour = new Map();
+  const placesParAttribution = new Map();
+  const creneaux = [];
+  for (const classe of classes) {
+    for (const attr of attributionsParClasse.get(classe.id) || []) {
+      reste.set(attr.id, attr.periodes ?? 3);
+      placesParAttribution.set(attr.id, 0);
+    }
+  }
+  // Heures qu'il reste à placer pour un enseignant : les plus chargés d'abord.
+  const toutes = classes.flatMap((c) => attributionsParClasse.get(c.id) || []);
+  const resteEnseignant = (attr) =>
+    toutes
+      .filter((a) => a.enseignantId === attr.enseignantId)
+      .reduce((total, a) => total + reste.get(a.id), 0);
+  let tour = 0;
+  for (let jour = 0; jour < JOURS.length; jour += 1) {
+    for (let creneau = 0; creneau < CRENEAUX.length; creneau += 1) {
+      const libre = (attr) => !occupe.has(`${attr.enseignantId}|${jour}|${creneau}`);
+      const fois = (attr) => parJour.get(`${attr.id}|${jour}`) || 0;
+      const candidatsDe = (classe, maxParJour) =>
+        (attributionsParClasse.get(classe.id) || [])
+          .filter((attr) => reste.get(attr.id) > 0 && libre(attr) && fois(attr) < maxParJour)
+          .sort(
+            (x, y) =>
+              resteEnseignant(y) - resteEnseignant(x) ||
+              reste.get(y.id) - reste.get(x.id) ||
+              fois(x) - fois(y)
+          );
+      let enAttente = classes.map((_, i) => classes[(i + tour) % classes.length]);
+      tour += 7;
+      // Deux fois par jour au plus ; trois seulement pour ne pas laisser de trou.
+      for (const maxParJour of [2, 3]) {
+        for (;;) {
+          // Parmi les classes encore vides, celle qui a le moins de choix passe d'abord.
+          const options = enAttente
+            .map((classe) => ({ classe, liste: candidatsDe(classe, maxParJour) }))
+            .filter((o) => o.liste.length);
+          if (!options.length) break;
+          const { classe, liste } = options.reduce((x, y) => (y.liste.length < x.liste.length ? y : x));
+          const choisi = liste[0];
+          occupe.add(`${choisi.enseignantId}|${jour}|${creneau}`);
+          reste.set(choisi.id, reste.get(choisi.id) - 1);
+          parJour.set(`${choisi.id}|${jour}`, fois(choisi) + 1);
+          placesParAttribution.set(choisi.id, placesParAttribution.get(choisi.id) + 1);
+          creneaux.push({ classe, attr: choisi, jour, creneau });
+          enAttente = enAttente.filter((c) => c !== classe);
+        }
+      }
+    }
+  }
+  return { creneaux, placesParAttribution };
+}
+
 function isoRelatif(decalageJours) {
   const d = new Date();
   d.setDate(d.getDate() + decalageJours);
@@ -217,29 +281,26 @@ export async function enrichirBoboto({
   counts.reinscriptions = counts.reinscriptions || 0;
   counts.messagesSortants = counts.messagesSortants || 0;
 
-  for (const classe of classes) {
-    const attrs = attributionsParClasse.get(classe.id) || [];
-    if (!attrs.length) continue;
-    for (let j = 0; j < JOURS.length; j += 1) {
-      const nb = Math.min(CRENEAUX.length, attrs.length);
-      for (let c = 0; c < nb; c += 1) {
-        const attr = attrs[(j + c) % attrs.length];
-        await query(
-          `INSERT INTO dbo.EmploiDuTemps
-            (ClasseId, AttributionCoursId, JourSemaine, HeureDebut, HeureFin, Salle)
-           VALUES (?, ?, ?, CONVERT(time, ?, 108), CONVERT(time, ?, 108), ?)`,
-          [
-            classe.id,
-            attr.id,
-            JOURS[j],
-            `${CRENEAUX[c][0]}:00`,
-            `${CRENEAUX[c][1]}:00`,
-            classe.salle,
-          ]
-        );
-        counts.emplois = (counts.emplois || 0) + 1;
-      }
-    }
+  const horaire = construireHoraire(classes, attributionsParClasse);
+  for (const { classe, attr, jour, creneau } of horaire.creneaux) {
+    await query(
+      `INSERT INTO dbo.EmploiDuTemps
+        (ClasseId, AttributionCoursId, JourSemaine, HeureDebut, HeureFin, Salle)
+       VALUES (?, ?, ?, CONVERT(time, ?, 108), CONVERT(time, ?, 108), ?)`,
+      [
+        classe.id,
+        attr.id,
+        JOURS[jour],
+        `${CRENEAUX[creneau][0]}:00`,
+        `${CRENEAUX[creneau][1]}:00`,
+        classe.salle,
+      ]
+    );
+    counts.emplois = (counts.emplois || 0) + 1;
+  }
+  // Le volume horaire déclaré suit l'horaire réellement construit.
+  for (const [attrId, nb] of horaire.placesParAttribution) {
+    await query(`UPDATE dbo.AttributionCours SET VolumeHoraireHebdo = ? WHERE Id = ?`, [nb, attrId]);
   }
 
   for (const classe of classes.slice(0, 8)) {

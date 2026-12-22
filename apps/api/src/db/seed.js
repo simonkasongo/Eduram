@@ -86,18 +86,61 @@ const CLASSES_BOBOTO = [
   { niveau: '5ème secondaire', nom: '5ème Pédagogie A', salle: 'Ped5', option: 'Pédagogie' },
 ];
 
+/* Professeurs du secondaire, par matières enseignées. L'ordre des dix premiers
+   fixe les comptes de démonstration (prof1 = mathématiques, etc.). */
 const ENSEIGNANTS_BOBOTO = [
-  { nom: 'Mwamba', postnom: 'Kanda', prenom: 'Chantal', specialite: 'Mathématiques', code: 'MATH' },
-  { nom: 'Kabeya', postnom: 'Ndaye', prenom: 'Michel', specialite: 'Français', code: 'FR' },
-  { nom: 'Ngoy', postnom: 'Mwanza', prenom: 'Patrick', specialite: 'Anglais', code: 'ANGL' },
-  { nom: 'Mutombo', postnom: 'Okito', prenom: 'Sarah', specialite: 'Sciences', code: 'SVT' },
-  { nom: 'Kalala', postnom: 'Sumbu', prenom: 'Joseph', specialite: 'Physique', code: 'PHYS' },
-  { nom: 'Banza', postnom: 'Mputu', prenom: 'Esther', specialite: 'Chimie', code: 'CHIM' },
-  { nom: 'Mpiana', postnom: 'Diyoka', prenom: 'André', specialite: 'Histoire-Géo', code: 'HIST' },
-  { nom: 'Lumbu', postnom: 'Kamanda', prenom: 'Claire', specialite: 'Informatique', code: 'INFO' },
-  { nom: 'Tumba', postnom: 'Lukombo', prenom: 'David', specialite: 'Électricité', code: 'ELEC' },
-  { nom: 'Makiese', postnom: 'Bemba', prenom: 'Ruth', specialite: 'Économie', code: 'ECO' },
+  { nom: 'Mwamba', postnom: 'Kanda', prenom: 'Chantal', specialite: 'Mathématiques', codes: ['MATH'] },
+  { nom: 'Kabeya', postnom: 'Ndaye', prenom: 'Michel', specialite: 'Français', codes: ['FR'] },
+  { nom: 'Ngoy', postnom: 'Mwanza', prenom: 'Patrick', specialite: 'Anglais', codes: ['ANGL'] },
+  { nom: 'Mutombo', postnom: 'Okito', prenom: 'Sarah', specialite: 'Sciences', codes: ['SVT'] },
+  { nom: 'Kalala', postnom: 'Sumbu', prenom: 'Joseph', specialite: 'Physique', codes: ['PHYS'] },
+  { nom: 'Banza', postnom: 'Mputu', prenom: 'Esther', specialite: 'Chimie', codes: ['CHIM'] },
+  { nom: 'Mpiana', postnom: 'Diyoka', prenom: 'André', specialite: 'Histoire', codes: ['HIST'] },
+  { nom: 'Lumbu', postnom: 'Kamanda', prenom: 'Claire', specialite: 'Informatique', codes: ['INFO'] },
+  { nom: 'Tumba', postnom: 'Lukombo', prenom: 'David', specialite: 'Électricité', codes: ['ELEC', 'MECA', 'TECH'] },
+  { nom: 'Makiese', postnom: 'Bemba', prenom: 'Ruth', specialite: 'Économie et comptabilité', codes: ['ECO', 'COMPTA'] },
+  { nom: 'Kisimba', postnom: 'Mukendi', prenom: 'Albert', specialite: 'Mathématiques', codes: ['MATH'] },
+  { nom: 'Mbuyi', postnom: 'Tshala', prenom: 'Odette', specialite: 'Français', codes: ['FR'] },
+  { nom: 'Ngalula', postnom: 'Kasongo', prenom: 'Grâce', specialite: 'Anglais', codes: ['ANGL'] },
+  { nom: 'Lokwa', postnom: 'Bofale', prenom: 'Pierre', specialite: 'Philosophie et latin', codes: ['PHILO', 'LAT'] },
+  { nom: 'Nkulu', postnom: 'Kitenge', prenom: 'Jacques', specialite: 'Éducation physique', codes: ['EPS'] },
+  { nom: 'Masudi', postnom: 'Amisi', prenom: 'Fatuma', specialite: 'Géographie et éducation civique', codes: ['GEO', 'EDUC'] },
+  { nom: 'Kapinga', postnom: 'Mulumba', prenom: 'Rose', specialite: 'Lingala et religion', codes: ['LINGALA', 'REL'] },
+  { nom: 'Mulamba', postnom: 'Kabongo', prenom: 'Félix', specialite: 'Mathématiques', codes: ['MATH'] },
+  { nom: 'Bokele', postnom: 'Mondo', prenom: 'Sylvie', specialite: 'Français', codes: ['FR'] },
 ];
+
+/* En maternelle et au primaire, chaque classe a son instituteur titulaire,
+   qui y donne tous les cours. */
+const INSTITUTEURS_BOBOTO = [
+  { nom: 'Mukeba', postnom: 'Nzeza', prenom: 'Béatrice' },
+  { nom: 'Kalonji', postnom: 'Mbaya', prenom: 'Henriette' },
+  { nom: 'Bompeti', postnom: 'Lisasi', prenom: 'Agnès' },
+  { nom: 'Kazadi', postnom: 'Lunda', prenom: 'Emmanuel' },
+  { nom: 'Mavungu', postnom: 'Tsasa', prenom: 'Jeanne' },
+  { nom: 'Lusamba', postnom: 'Kapend', prenom: 'Gilbert' },
+  { nom: 'Ekofo', postnom: 'Botuli', prenom: 'Martine' },
+  { nom: 'Ndombe', postnom: 'Matondo', prenom: 'Alphonse' },
+  { nom: 'Kabamba', postnom: 'Ilunga', prenom: 'Pauline' },
+];
+
+/** Créneaux hebdomadaires d'une classe (5 jours × 5 périodes). */
+const CRENEAUX_PAR_SEMAINE = 25;
+
+/** Répartit les 25 périodes de la semaine selon le poids de chaque cours. */
+function repartirPeriodes(poids) {
+  const total = poids.reduce((a, b) => a + b, 0);
+  const exact = poids.map((p) => (p * CRENEAUX_PAR_SEMAINE) / total);
+  const parts = exact.map(Math.floor);
+  let reste = CRENEAUX_PAR_SEMAINE - parts.reduce((a, b) => a + b, 0);
+  const ordre = exact.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of ordre) {
+    if (reste <= 0) break;
+    parts[i] += 1;
+    reste -= 1;
+  }
+  return parts;
+}
 
 const STAFF_BOBOTO = [
   { role: ROLES.PREFET_ETUDES, email: 'prefet.boboto@eduram.cd', nom: 'Nsimba', postnom: 'Okito', prenom: 'Paul', tel: '+243 810 100 010' },
@@ -373,8 +416,17 @@ async function seedBoboto(hash, counts, reseauId) {
 
   console.log('  …enseignants');
   const enseignantIds = [];
-  for (let i = 0; i < ENSEIGNANTS_BOBOTO.length; i += 1) {
-    const e = ENSEIGNANTS_BOBOTO[i];
+  const fiches = [
+    ...ENSEIGNANTS_BOBOTO.map((e) => ({ ...e, instituteur: false })),
+    ...INSTITUTEURS_BOBOTO.map((e, i) => ({
+      ...e,
+      codes: [],
+      specialite: i < 3 ? 'Éducation maternelle' : 'Enseignement primaire',
+      instituteur: true,
+    })),
+  ];
+  for (let i = 0; i < fiches.length; i += 1) {
+    const e = fiches[i];
     const id = await insertUser({
       etablissementId,
       role: ROLES.ENSEIGNANT,
@@ -387,19 +439,33 @@ async function seedBoboto(hash, counts, reseauId) {
     });
     await query(
       `INSERT INTO dbo.ProfilEnseignant (UtilisateurId, EtablissementId, Matricule, Diplome, Specialite, DateEmbauche, StatutEmploi)
-       VALUES (?, ?, ?, N'Licence', ?, ?, N'actif')`,
-      [id, etablissementId, `ENS-BOBOTO-${String(i + 1).padStart(3, '0')}`, e.specialite, `201${i % 8}-09-01`]
+       VALUES (?, ?, ?, ?, ?, ?, N'actif')`,
+      [
+        id,
+        etablissementId,
+        `ENS-BOBOTO-${String(i + 1).padStart(3, '0')}`,
+        e.instituteur ? 'Diplôme d’État (section pédagogique)' : 'Licence',
+        e.specialite,
+        `201${i % 8}-09-01`,
+      ]
     );
-    enseignantIds.push({ id, code: e.code });
+    enseignantIds.push({ id, codes: e.codes, instituteur: e.instituteur });
     counts.utilisateurs += 1;
     counts.enseignants += 1;
   }
+  const professeurs = enseignantIds.filter((e) => !e.instituteur);
+  const instituteurs = enseignantIds.filter((e) => e.instituteur);
+  const estPremierCycle = (niveau) => /maternelle|primaire/i.test(niveau);
 
   console.log('  …classes');
   const classes = [];
+  let rangInstituteur = 0;
+  let rangProfesseur = 0;
   for (let c = 0; c < CLASSES_BOBOTO.length; c += 1) {
     const def = CLASSES_BOBOTO[c];
-    const titulaireId = enseignantIds[c % enseignantIds.length].id;
+    const titulaireId = estPremierCycle(def.niveau)
+      ? instituteurs[rangInstituteur++ % instituteurs.length].id
+      : professeurs[rangProfesseur++ % professeurs.length].id;
     const sectionOptionId = def.option ? sectionIds[def.option] : null;
     const res = await query(
       `INSERT INTO dbo.Classe
@@ -416,8 +482,14 @@ async function seedBoboto(hash, counts, reseauId) {
     counts.classes += 1;
   }
 
+  /* Les données de démonstration (élève et parent de démo, notes, devoirs)
+     se concentrent sur les premières classes : on commence par le secondaire,
+     où l'élève de démo suit notamment les mathématiques de prof1. */
+  classes.sort((a, b) => Number(estPremierCycle(a.niveau)) - Number(estPremierCycle(b.niveau)));
+
   console.log('  …attributions');
   const attributionsParClasse = new Map();
+  const chargeParEnseignant = new Map();
   for (let c = 0; c < classes.length; c += 1) {
     const classe = classes[c];
     let codes;
@@ -440,13 +512,27 @@ async function seedBoboto(hash, counts, reseauId) {
     }
 
     const attrs = [];
+    codes = codes.filter((code) => coursIds[code]);
+    const coefDe = (code) =>
+      code === 'MATH' || code === 'FR' ? 4 : code === 'PHYS' || code === 'CHIM' ? 3 : 2;
+    const periodes = repartirPeriodes(codes.map(coefDe));
     for (let k = 0; k < codes.length; k += 1) {
       const code = codes[k];
       const coursId = coursIds[code];
-      if (!coursId) continue;
-      const ens = enseignantIds.find((x) => x.code === code) || enseignantIds[k % enseignantIds.length];
-      const coef = code === 'MATH' || code === 'FR' ? 4 : code === 'PHYS' || code === 'CHIM' ? 3 : 2;
-      const vol = coef + 1;
+      /* Premier cycle : l'instituteur titulaire donne tout. Secondaire : le
+         professeur de la matière le moins chargé. */
+      let ens;
+      if (estPremierCycle(classe.niveau)) {
+        ens = enseignantIds.find((x) => x.id === classe.titulaireId);
+      } else {
+        const candidats = professeurs.filter((x) => x.codes.includes(code));
+        ens = (candidats.length ? candidats : professeurs).reduce((a, b) =>
+          (chargeParEnseignant.get(b.id) || 0) < (chargeParEnseignant.get(a.id) || 0) ? b : a
+        );
+      }
+      chargeParEnseignant.set(ens.id, (chargeParEnseignant.get(ens.id) || 0) + periodes[k]);
+      const coef = coefDe(code);
+      const vol = periodes[k];
       const res = await query(
         `INSERT INTO dbo.AttributionCours
           (EnseignantId, CoursId, ClasseId, AnneeScolaireId, Coefficient, VolumeHoraireHebdo)
@@ -454,7 +540,7 @@ async function seedBoboto(hash, counts, reseauId) {
          VALUES (?, ?, ?, ?, ?, ?)`,
         [ens.id, coursId, classe.id, anneeId, coef, vol]
       );
-      attrs.push({ id: res.recordset[0].Id, enseignantId: ens.id, code });
+      attrs.push({ id: res.recordset[0].Id, enseignantId: ens.id, code, periodes: vol });
       counts.attributions += 1;
     }
     attributionsParClasse.set(classe.id, attrs);
