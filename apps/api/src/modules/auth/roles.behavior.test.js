@@ -187,6 +187,43 @@ test('économe : consultation des factures, sans encaissement possible', async (
   assert.equal(paiement.status, 404);
 });
 
+test('reçu de paiement : économe et parent concerné, pas les autres', async () => {
+  const lireRecu = async (id, token) => {
+    const res = await fetch(
+      `http://127.0.0.1:${server.address().port}/api/finances/paiements/${id}/recu`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return { status: res.status, texte: await res.text() };
+  };
+  const jeton = async (email) => (await login(server, email)).body.token;
+  const paiementsDe = async (token) =>
+    (await getAvecToken(server, '/api/finances/factures', token)).body.flatMap((f) => f.Paiements);
+
+  const econome = await jeton('econome.boboto@eduram.cd');
+  const tous = await paiementsDe(econome);
+  const recu = await lireRecu(tous[0].Id, econome);
+  assert.equal(recu.status, 200);
+  assert.ok(recu.texte.includes(tous[0].RecuNumero));
+
+  // Un parent ayant au moins un paiement, puis un paiement d'une autre famille.
+  let teste = false;
+  for (const email of ['parent.boboto@eduram.cd', 'parent2.boboto@eduram.cd', 'parent3.boboto@eduram.cd', 'parent4.boboto@eduram.cd']) {
+    const parent = await jeton(email);
+    const siens = await paiementsDe(parent);
+    if (!siens.length) continue;
+    teste = true;
+    assert.equal((await lireRecu(siens[0].Id, parent)).status, 200);
+    const autre = tous.find((p) => !siens.some((s) => s.Id === p.Id));
+    assert.equal((await lireRecu(autre.Id, parent)).status, 404);
+    break;
+  }
+  assert.ok(teste);
+
+  // Ni une autre école, ni un enseignant.
+  assert.equal((await lireRecu(tous[0].Id, await jeton('directeur.malula@eduram.cd'))).status, 404);
+  assert.equal((await lireRecu(tous[0].Id, await jeton('prof1.boboto@eduram.cd'))).status, 403);
+});
+
 function jourLocal(decalageJours = 0) {
   const d = new Date(Date.now() + decalageJours * 86_400_000);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions, exigerRoles } from '../../middleware/auth.js';
 import { DEVISES, PERMISSIONS, ROLES, ROLES_GESTION_FINANCES } from '@eduram/shared';
+import { rendreRecu } from './recu.js';
 
 /*
  * Finances : consultation seule. La plateforme expose les factures, les
@@ -105,6 +106,56 @@ router.get(
           Paiements: parFacture.get(facture.Id) || [],
         }))
       );
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/** Reçu imprimable d'un paiement confirmé, dans la même portée que les factures. */
+router.get(
+  '/paiements/:id/recu',
+  exigerPermissions(...PERMISSIONS_LECTURE),
+  async (req, res, next) => {
+    try {
+      if (req.utilisateur.role === ROLES.ENSEIGNANT) {
+        return res.status(403).json({ message: 'Module finances non accessible aux enseignants.' });
+      }
+      const paiementId = Number(req.params.id);
+      if (!Number.isInteger(paiementId) || paiementId <= 0) {
+        return res.status(400).json({ message: 'Identifiant de paiement invalide.' });
+      }
+
+      const portee = porteeFactures(req.utilisateur);
+      const result = await query(
+        `SELECT TOP (1) p.RecuNumero, p.DatePaiement, p.Montant, p.Devise, p.TauxApplique,
+                p.MontantEquivalent, p.Methode, p.Operateur, p.Reference,
+                f.MontantDu, f.Solde, f.Devise AS FactureDevise,
+                fs.Libelle AS FraisLibelle, an.Libelle AS AnneeLibelle,
+                u.Nom AS EleveNom, u.Prenom AS ElevePrenom, u.Postnom AS ElevePostnom,
+                pe.Matricule, cl.Nom AS ClasseNom,
+                enc.Nom AS EncaisseNom, enc.Prenom AS EncaissePrenom,
+                e.Nom AS EcoleNom, e.NumeroMinistere AS EcoleNumero, e.Adresse AS EcoleAdresse,
+                e.Commune AS EcoleCommune, e.Ville AS EcoleVille,
+                e.Telephone AS EcoleTelephone, e.Email AS EcoleEmail
+         FROM dbo.Paiement p
+         JOIN dbo.Facture f ON f.Id = p.FactureId
+         JOIN dbo.FraisScolaire fs ON fs.Id = f.FraisScolaireId
+         JOIN dbo.AnneeScolaire an ON an.Id = f.AnneeScolaireId
+         JOIN dbo.Etablissement e ON e.Id = fs.EtablissementId
+         JOIN dbo.Utilisateur u ON u.Id = f.EleveId
+         LEFT JOIN dbo.ProfilEleve pe ON pe.UtilisateurId = u.Id
+         LEFT JOIN dbo.Inscription i ON i.EleveId = u.Id AND i.AnneeScolaireId = f.AnneeScolaireId
+         LEFT JOIN dbo.Classe cl ON cl.Id = i.ClasseId
+         LEFT JOIN dbo.Utilisateur enc ON enc.Id = p.EncaisseParId
+         WHERE p.Id = ? AND p.Statut = N'confirme' AND p.RecuNumero IS NOT NULL
+           AND ${portee.clause}`,
+        [paiementId, ...portee.params]
+      );
+      const paiement = result.recordset[0];
+      if (!paiement) return res.status(404).json({ message: 'Reçu introuvable.' });
+
+      return res.type('html').send(rendreRecu(paiement));
     } catch (err) {
       return next(err);
     }

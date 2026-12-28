@@ -180,6 +180,8 @@ export const eduramApi = {
     /** `eleveId` facultatif : les factures d'un seul élève. */
     factures: (params = {}) => apiFetch(`/finances/factures${chaineRequete(params)}`),
     etatComptes: (params = {}) => apiFetch(`/finances/etat-comptes${chaineRequete(params)}`),
+    /** Reçu imprimable d'un paiement confirmé. */
+    recu: (paiementId) => apiFetchTexte(`/finances/paiements/${paiementId}/recu`),
     abonnement: () => apiFetch('/finances/abonnement'),
   },
 
