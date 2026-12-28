@@ -184,7 +184,12 @@ function traduireFonctions(sql) {
     .replace(/CONVERT\s*\(\s*time\s*,\s*([^,]+?)\s*,\s*\d+\s*\)/gi, '($1)::time')
     .replace(/CONVERT\s*\(\s*varchar\s*\(\s*\d+\s*\)\s*,\s*([^,]+?)\s*,\s*108\s*\)/gi, "to_char($1, 'HH24:MI')")
     .replace(/CONVERT\s*\(\s*varchar\s*\(\s*\d+\s*\)\s*,\s*([^)]+?)\s*\)/gi, '($1)::text')
-    .replace(/DATEADD\s*\(\s*day\s*,\s*([^,]+?)\s*,\s*([^)]+?)\)/gi, '(($2) + ($1) * INTERVAL \'1 day\')')
+    // Le nombre de jours est typé : sans cela, PostgreSQL refuse « -$n » (opérateur ambigu).
+    .replace(
+      /DATEADD\s*\(\s*day\s*,\s*([^,]+?)\s*,\s*([^)]+?)\)/gi,
+      (_, jours, date) =>
+        `((${date}) + (${jours.replace(/\$\d+/g, '$&::int')}) * INTERVAL '1 day')`
+    )
     .replace(/\bYEAR\s*\(\s*([^)]+?)\s*\)/gi, 'EXTRACT(YEAR FROM $1)::int')
     .replace(/\bMONTH\s*\(\s*([^)]+?)\s*\)/gi, 'EXTRACT(MONTH FROM $1)::int');
 }

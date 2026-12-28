@@ -29,6 +29,13 @@ test('fonctions date T-SQL', () => {
   assert.match(sql, /NOW\(\)/);
 });
 
+test('DATEADD type le nombre de jours passé en paramètre', () => {
+  const sql = traduireRequete(
+    `SELECT Id FROM dbo.Observation WHERE DateObservation >= DATEADD(day, -?, CONVERT(date, GETDATE()))`
+  );
+  assert.match(sql, /\(-\$1::int\) \* INTERVAL '1 day'/);
+});
+
 test('N\' et [Plan]', () => {
   const sql = traduireRequete(
     `INSERT INTO dbo.AbonnementPlateforme ([Plan]) VALUES (N'essai')`
