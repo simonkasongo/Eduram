@@ -560,6 +560,10 @@ test('ouverture d’un espace : demande publique, puis validation par l’équip
       numeroMinistere: `MIN-${id}`,
       province: 'Kinshasa',
       ville: 'Kinshasa',
+      commune: 'Lemba',
+      adresse: '12, avenue des Écoliers',
+      telephone: '+243 800 555 001',
+      email: `contact.${id}@eduram.cd`,
       effectif: 420,
     },
     responsable: {
@@ -580,6 +584,20 @@ test('ouverture d’un espace : demande publique, puis validation par l’équip
 
   const sansCertification = await deposer({ ...demande, certification: false });
   assert.equal(sansCertification.status, 400);
+
+  for (const [champ, message] of [
+    ['commune', /la commune/],
+    ['adresse', /l’adresse/],
+    ['telephone', /le téléphone de l’établissement/],
+    ['email', /l’e-mail de l’établissement/],
+  ]) {
+    const incomplete = await deposer({
+      ...demande,
+      etablissement: { ...demande.etablissement, [champ]: '' },
+    });
+    assert.equal(incomplete.status, 400);
+    assert.match((await incomplete.json()).message, message);
+  }
 
   const depot = await deposer(demande);
   const recu = await depot.json();

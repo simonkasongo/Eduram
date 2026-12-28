@@ -55,6 +55,10 @@ const CHAMPS_ETAPE = {
     ['numeroMinistere', 'le numéro d’agrément'],
     ['province', 'la province'],
     ['ville', 'la ville'],
+    ['commune', 'la commune'],
+    ['adresse', 'l’adresse'],
+    ['telephone', 'le téléphone de l’établissement'],
+    ['email', 'l’e-mail de l’établissement'],
   ],
   2: [
     ['respNom', 'le nom'],
@@ -154,7 +158,7 @@ function DemandeOuverture() {
     if (manquants.length) {
       return `Renseignez ${manquants.map(([, l]) => l).join(', ')}.`;
     }
-    if (numero === 1 && form.email && !EMAIL_VALIDE.test(form.email.trim())) {
+    if (numero === 1 && !EMAIL_VALIDE.test(form.email.trim())) {
       return 'L’adresse e-mail de l’établissement n’est pas valide.';
     }
     if (numero === 2 && !EMAIL_VALIDE.test(form.respEmail.trim())) {
@@ -371,7 +375,7 @@ function DemandeOuverture() {
                         ))}
                       </select>
                     </Champ>
-                    <Champ id="commune" label="Commune" optionnel>
+                    <Champ id="commune" label="Commune">
                       <select id="commune" name="commune" className="login-input" value={form.commune} onChange={gerer}>
                         <option value="">Choisir…</option>
                         {communes.map((c) => (
@@ -383,15 +387,15 @@ function DemandeOuverture() {
                       <input id="effectif" name="effectif" type="number" min="1" inputMode="numeric"
                         className="login-input" value={form.effectif} onChange={gerer} placeholder="Ex. 650" />
                     </Champ>
-                    <Champ id="adresse" label="Adresse" optionnel pleine>
+                    <Champ id="adresse" label="Adresse" pleine>
                       <input id="adresse" name="adresse" className="login-input" value={form.adresse} onChange={gerer}
                         placeholder="Avenue, numéro, quartier" autoComplete="street-address" />
                     </Champ>
-                    <Champ id="telephone" label="Téléphone de l’établissement" optionnel>
+                    <Champ id="telephone" label="Téléphone de l’établissement">
                       <input id="telephone" name="telephone" type="tel" className="login-input"
                         value={form.telephone} onChange={gerer} placeholder="+243 8x xxx xxxx" />
                     </Champ>
-                    <Champ id="email" label="E-mail de l’établissement" optionnel>
+                    <Champ id="email" label="E-mail de l’établissement">
                       <input id="email" name="email" type="email" className="login-input"
                         value={form.email} onChange={gerer} placeholder="contact@ecole.cd" />
                     </Champ>

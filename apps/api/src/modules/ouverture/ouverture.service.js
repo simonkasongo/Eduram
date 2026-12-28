@@ -87,10 +87,15 @@ function lireDemande(corps) {
     ['numeroMinistere', 'le numéro d’agrément'],
     ['province', 'la province'],
     ['ville', 'la ville'],
+    ['commune', 'la commune'],
+    ['adresse', 'l’adresse'],
+    ['telephoneEcole', 'le téléphone de l’établissement'],
+    ['emailEcole', 'l’e-mail de l’établissement'],
     ['responsableNom', 'le nom du responsable'],
     ['responsablePrenom', 'le prénom du responsable'],
     ['email', 'l’e-mail du responsable'],
-  ].filter(([cle]) => !demande[cle]);
+    // Un numéro saisi mais invalide a son propre message, plus bas.
+  ].filter(([cle]) => !(cle === 'telephoneEcole' ? texte(e.telephone, 40) : demande[cle]));
   if (manquants.length) {
     throw erreur(400, `Renseignez ${manquants.map(([, l]) => l).join(', ')}.`);
   }
@@ -106,13 +111,13 @@ function lireDemande(corps) {
   if (!EMAIL_VALIDE.test(demande.email)) {
     throw erreur(400, 'L’adresse e-mail du responsable n’est pas valide.');
   }
-  if (demande.emailEcole && !EMAIL_VALIDE.test(demande.emailEcole)) {
+  if (!EMAIL_VALIDE.test(demande.emailEcole)) {
     throw erreur(400, 'L’adresse e-mail de l’établissement n’est pas valide.');
   }
   if (!demande.telephone) {
     throw erreur(400, 'Le téléphone du responsable doit être un numéro congolais valide.');
   }
-  if (e.telephone && !demande.telephoneEcole) {
+  if (!demande.telephoneEcole) {
     throw erreur(400, 'Le téléphone de l’établissement doit être un numéro congolais valide.');
   }
   if (demande.effectif !== null && !(demande.effectif > 0 && demande.effectif < 100000)) {
