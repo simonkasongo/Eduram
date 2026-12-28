@@ -11,7 +11,7 @@ test('affiche le titre principal de la page d’accueil', () => {
   render(<App />);
   const heading = screen.getByRole('heading', {
     level: 1,
-    name: /de l’inscription au bulletin/i,
+    name: /de l’inscription à la proclamation des résultats/i,
   });
   expect(heading).toBeInTheDocument();
 });

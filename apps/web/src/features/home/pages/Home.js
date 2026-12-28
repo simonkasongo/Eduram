@@ -40,7 +40,7 @@ const modules = [
     Icon: IconPaiement,
     title: 'État des comptes',
     description:
-      'Frais facturés en USD ou en CDF, paiements enregistrés et solde de chaque élève, consultables par les familles.',
+      'Consultation du solde, historique des paiements effectués et à venir, impression de reçus.',
   },
   {
     id: 'presence',
@@ -61,7 +61,7 @@ const modules = [
     Icon: IconCoursDevoirs,
     title: 'Devoirs et ressources',
     description:
-      'Publication des devoirs, suivi des remises et partage des supports de cours avec les élèves.',
+      'Partage de devoirs, ressources bibliographiques et supports de cours additionnels.',
   },
   {
     id: 'agenda',
@@ -159,7 +159,8 @@ function Home() {
                 Eduram - La plateforme qui fait tourner votre école
               </p>
               <h1 className="hero-title">
-                Toute la vie de votre établissement, de l’inscription au bulletin.
+                Toute la vie de votre établissement en un seul point, de l’inscription à la
+                proclamation des résultats
               </h1>
               <p className="hero-subtitle">
                 Eduram réunit la direction, le secrétariat, l’économat, les enseignants et
