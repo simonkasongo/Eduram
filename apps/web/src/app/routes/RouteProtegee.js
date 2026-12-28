@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../providers/AuthProvider';
+import { accessibleSansEnfant, presencesDansAgenda, useEnfant } from '../providers/EnfantProvider';
 import { useModules } from '../providers/ModulesProvider';
 import { ACCES_ROUTES, roleAAuMoinsUne } from '../../shared/rbac';
 import { Button, EmptyState, PageSkeleton } from '../../shared/components/ui';
@@ -15,6 +16,7 @@ export const ROUTE_MON_COMPTE = '/mon-compte';
 function RouteProtegee({ children, rolesAutorises = null, permissionsRequises = null }) {
   const { estConnecte, utilisateur, chargement } = useAuth();
   const { routeActive } = useModules();
+  const { estParent, enfant, enfants } = useEnfant();
   const emplacement = useLocation();
 
   if (chargement) {
@@ -42,6 +44,18 @@ function RouteProtegee({ children, rolesAutorises = null, permissionsRequises = 
     !roleAAuMoinsUne(utilisateur.role, permissionsRoute)
   ) {
     return <Navigate to="/tableau-de-bord" replace />;
+  }
+
+  // Un parent choisit d'abord l'enfant dont il veut consulter les modules.
+  if (estParent && !enfant && !accessibleSansEnfant(emplacement.pathname, enfants)) {
+    return <Navigate to="/mes-enfants" state={{ depuis: emplacement }} replace />;
+  }
+
+  if (
+    emplacement.pathname === '/presences' &&
+    presencesDansAgenda(utilisateur.role, routeActive)
+  ) {
+    return <Navigate to="/agenda" replace />;
   }
 
   if (!routeActive(emplacement.pathname)) {

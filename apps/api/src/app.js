@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { env } from './config/env.js';
 import { getPool, query, utilisePostgres } from './db/pool.js';
+import { authentifier } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './modules/auth/auth.routes.js';
@@ -30,6 +31,8 @@ export function createApp() {
 
   const origineCors = String(env.corsOrigin || '').replace(/\/+$/, '') || true;
   app.use(cors({ origin: origineCors, credentials: true }));
+  // Un justificatif peut porter un fichier de 3 Mo (4 Mo une fois encodé).
+  app.use('/api/absences/justifications', authentifier, express.json({ limit: '4.3mb' }));
   app.use(express.json());
 
   app.get('/api/health', async (req, res) => {

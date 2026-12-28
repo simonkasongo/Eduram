@@ -10,7 +10,7 @@ import { formaterDate } from '../../../shared/utils/dates';
 
 const jour = (valeur) => formaterDate(valeur);
 
-function CarteJustification({ justification, onTraiter = null, enCours = false }) {
+function CarteJustification({ justification, onOuvrirPiece, onTraiter = null, enCours = false }) {
   const [commentaire, setCommentaire] = useState('');
   const [confirmationRefus, setConfirmationRefus] = useState(false);
 
@@ -50,14 +50,24 @@ function CarteJustification({ justification, onTraiter = null, enCours = false }
 
       <p className="carte-justification-motif">{justification.motif}</p>
 
-      {justification.pieceJointeUrl && (
+      {justification.pieceNom && (
+        <button
+          type="button"
+          className="carte-justification-piece"
+          onClick={() => onOuvrirPiece(justification)}
+        >
+          Voir la pièce jointe : {justification.pieceNom}
+        </button>
+      )}
+
+      {/^https?:\/\//i.test(justification.pieceJointeUrl || '') && (
         <a
           className="carte-justification-piece"
           href={justification.pieceJointeUrl}
           target="_blank"
           rel="noreferrer"
         >
-          Voir la pièce justificative
+          Voir le lien fourni
         </a>
       )}
 
@@ -137,12 +147,14 @@ CarteJustification.propTypes = {
     dateFin: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     statut: PropTypes.string.isRequired,
     pieceJointeUrl: PropTypes.string,
+    pieceNom: PropTypes.string,
     commentaireEcole: PropTypes.string,
     dateDemande: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     dateTraitement: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     demandeParNom: PropTypes.string,
     traiteParNom: PropTypes.string,
   }).isRequired,
+  onOuvrirPiece: PropTypes.func.isRequired,
   onTraiter: PropTypes.func,
   enCours: PropTypes.bool,
 };

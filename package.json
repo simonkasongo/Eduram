@@ -16,6 +16,7 @@
     "sync:rbac": "node scripts/sync-rbac.mjs",
     "db:migrate": "npm run db:migrate --workspace=@eduram/api",
     "db:seed": "npm run db:seed --workspace=@eduram/api",
+    "db:maj": "npm run db:maj --workspace=@eduram/api",
     "db:reset": "npm run db:reset --workspace=@eduram/api"
   },
   "engines": {

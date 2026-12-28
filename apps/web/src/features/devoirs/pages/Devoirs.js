@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { eduramApi, mapDevoir } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, ROLES, libelleTypeDevoir, roleAPermission } from '../../../shared/rbac';
 import DevoirCard from '../components/DevoirCard';
@@ -24,7 +25,6 @@ import { libellePeriode } from '../../../shared/utils/notes';
 import './Devoirs.css';
 
 const FILTRES_VIDES = {
-  eleve: '',
   annee: '',
   semestre: '',
   periode: '',
@@ -77,6 +77,8 @@ const clePeriode = (d) => (d.periodeType ? `${d.periodeType}:${d.periodeNumero}`
 
 function Devoirs() {
   const { utilisateur } = useAuth();
+  const { enfant } = useEnfant();
+  const enfantId = enfant?.id;
   const [devoirs, setDevoirs] = useState([]);
   const [erreur, setErreur] = useState('');
   const [chargement, setChargement] = useState(true);
@@ -94,7 +96,9 @@ function Devoirs() {
     eduramApi.devoirs
       .lister()
       .then((rows) => {
-        if (!annule) setDevoirs(rows.map(mapDevoir));
+        if (annule) return;
+        const tous = rows.map(mapDevoir);
+        setDevoirs(enfantId ? tous.filter((d) => d.eleveId === enfantId) : tous);
       })
       .catch((err) => {
         if (!annule) setErreur(err.message);
@@ -105,7 +109,7 @@ function Devoirs() {
     return () => {
       annule = true;
     };
-  }, [version]);
+  }, [version, enfantId]);
 
   const terminerCreation = (devoir) => {
     setFormulaireOuvert(false);
@@ -129,7 +133,6 @@ function Devoirs() {
 
   const choix = useMemo(
     () => ({
-      eleves: valeurs(lignes, (d) => d.eleveNom),
       annees: valeurs(lignes, (d) => d.anneeLibelle, (a, b) => b.localeCompare(a)),
       semestres: valeurs(lignes, (d) => d.semestreLibelle),
       periodes: valeurs(lignes, clePeriode, (a, b) => {
@@ -148,7 +151,6 @@ function Devoirs() {
     const recherche = filtres.recherche.trim().toLowerCase();
     const dansSemaine = ajouterJours(aujourdhui, 7);
     return lignes
-      .filter((d) => !filtres.eleve || d.eleveNom === filtres.eleve)
       .filter((d) => !filtres.annee || d.anneeLibelle === filtres.annee)
       .filter((d) => !filtres.semestre || d.semestreLibelle === filtres.semestre)
       .filter((d) => !filtres.periode || clePeriode(d) === filtres.periode)
@@ -180,7 +182,7 @@ function Devoirs() {
       : utilisateur.role === ROLES.ELEVE
         ? 'Mes devoirs'
         : utilisateur.role === ROLES.PARENT
-          ? 'Devoirs de mes enfants'
+          ? `Devoirs de ${enfant?.nom || 'mes enfants'}`
           : 'Devoirs de l’établissement';
 
   if (chargement) return <PageSkeleton label="Chargement des devoirs…" variant="list" />;
@@ -244,18 +246,6 @@ function Devoirs() {
             total={lignes.length}
             onReset={() => setFiltres(FILTRES_VIDES)}
           >
-            {choix.eleves.length > 1 && (
-              <Field label="Enfant">
-                <Select value={filtres.eleve} onChange={modifierFiltre('eleve')}>
-                  <option value="">Tous</option>
-                  {choix.eleves.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            )}
             <Field label="Année scolaire">
               <Select value={filtres.annee} onChange={modifierFiltre('annee')}>
                 <option value="">Toutes</option>

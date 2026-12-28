@@ -1,5 +1,7 @@
 import PropTypes from 'prop-types';
 import { formaterDate } from '../../../shared/utils/dates';
+import { Badge } from '../../../shared/components/ui';
+import { libellesStatutPresence, tonsStatutPresence } from '../../../shared/utils/presences';
 import { categoriePrincipale, marquagesDuJour } from '../marquages';
 
 const dateLisible = (iso) => formaterDate(iso, 'jourMois', iso);
@@ -21,6 +23,7 @@ function GrilleSemaine({
   detailCreneau = 'enseignant',
   dateAujourdhui,
   onOuvrirMarquage,
+  presencePour,
 }) {
   return (
     <div className="agenda-grille">
@@ -66,20 +69,28 @@ function GrilleSemaine({
             )}
 
             <div className="agenda-jour-corps">
-              {creneauxDuJour.map((creneau) => (
-                <article key={creneau.id} className="agenda-creneau">
-                  <p className="agenda-creneau-heure">
-                    {creneau.heureDebut} - {creneau.heureFin}
-                  </p>
-                  <p className="agenda-creneau-cours">{creneau.coursNom}</p>
-                  {detailCreneau !== 'classe' && creneau.enseignantNom && (
-                    <p className="agenda-creneau-detail">{creneau.enseignantNom}</p>
-                  )}
-                  {detailCreneau !== 'enseignant' && creneau.classeNom && (
-                    <p className="agenda-creneau-detail">{creneau.classeNom}</p>
-                  )}
-                </article>
-              ))}
+              {creneauxDuJour.map((creneau) => {
+                const statut = presencePour?.(creneau, date);
+                return (
+                  <article key={creneau.id} className="agenda-creneau">
+                    <p className="agenda-creneau-heure">
+                      {creneau.heureDebut} - {creneau.heureFin}
+                    </p>
+                    <p className="agenda-creneau-cours">{creneau.coursNom}</p>
+                    {detailCreneau !== 'classe' && creneau.enseignantNom && (
+                      <p className="agenda-creneau-detail">{creneau.enseignantNom}</p>
+                    )}
+                    {detailCreneau !== 'enseignant' && creneau.classeNom && (
+                      <p className="agenda-creneau-detail">{creneau.classeNom}</p>
+                    )}
+                    {statut && (
+                      <Badge tone={tonsStatutPresence[statut] || 'neutral'}>
+                        {libellesStatutPresence[statut] || statut}
+                      </Badge>
+                    )}
+                  </article>
+                );
+              })}
 
               {devoirsDuJour.map((devoir) => (
                 <p key={`devoir-${devoir.id}`} className="agenda-pastille agenda-pastille-devoir">
@@ -149,6 +160,8 @@ GrilleSemaine.propTypes = {
   detailCreneau: PropTypes.oneOf(['enseignant', 'classe', 'tout']),
   dateAujourdhui: PropTypes.string,
   onOuvrirMarquage: PropTypes.func,
+  /** (créneau, date) → statut de présence à afficher dans la case, ou `null`. */
+  presencePour: PropTypes.func,
 };
 
 export default GrilleSemaine;

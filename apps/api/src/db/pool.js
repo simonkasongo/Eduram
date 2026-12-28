@@ -74,7 +74,7 @@ function journaliserEchec(sql, params, err) {
   console.error('SQL en échec:', String(sql).replace(/\s+/g, ' ').trim());
   console.error(
     'Paramètres:',
-    params.map((v) => `${typeof v}:${JSON.stringify(v)}`).join(' | ')
+    params.map((v) => `${typeof v}:${String(JSON.stringify(v)).slice(0, 200)}`).join(' | ')
   );
   throw err;
 }

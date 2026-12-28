@@ -33,6 +33,8 @@ export const GABARITS = Object.freeze({
   SOLDE_RAPPEL: 'solde_rappel',
   REINSCRIPTION_OUVERTE: 'reinscription_ouverte',
   REINSCRIPTION_VALIDEE: 'reinscription_validee',
+  RETRAIT_DEMANDE: 'retrait_demande',
+  RETRAIT_TRAITE: 'retrait_traite',
   COMPTE_CREE: 'compte_cree',
 });
 
@@ -74,6 +76,12 @@ const MODELES = Object.freeze({
 
   [GABARITS.REINSCRIPTION_VALIDEE]: ({ eleve, classe, ecole }) =>
     `${ecole} : réinscription de ${eleve} validée en ${classe}.`,
+
+  [GABARITS.RETRAIT_DEMANDE]: ({ eleve, parent, ecole }) =>
+    `${ecole} : ${parent} demande à retirer ${eleve} de son compte. Décision attendue dans Utilisateurs.`,
+
+  [GABARITS.RETRAIT_TRAITE]: ({ eleve, statut, commentaire, ecole }) =>
+    `${ecole} : votre demande de retrait de ${eleve} a été ${statut}.${commentaire ? ` ${commentaire}` : ''}`,
 
   [GABARITS.COMPTE_CREE]: ({ identifiant, motDePasse, ecole }) =>
     `${ecole} : votre accès Eduram est prêt. Identifiant ${identifiant}, mot de passe ${motDePasse}. À changer à la première connexion.`,

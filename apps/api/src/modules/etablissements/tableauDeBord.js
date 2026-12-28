@@ -99,8 +99,10 @@ async function enfantsDe(utilisateur) {
   return r.recordset.map((l) => l.EleveId);
 }
 
-async function pourFamille(utilisateur) {
-  const enfants = await enfantsDe(utilisateur);
+async function pourFamille(utilisateur, eleveId = null) {
+  const tous = await enfantsDe(utilisateur);
+  // Un parent consulte un enfant à la fois ; un autre identifiant ne donne rien.
+  const enfants = eleveId ? tous.filter((id) => id === eleveId) : tous;
   const estParent = utilisateur.role === ROLES.PARENT;
   if (enfants.length === 0) {
     return estParent
@@ -216,6 +218,27 @@ async function pourGestion(utilisateur) {
     });
   }
 
+  if (peut(PERMISSIONS.ELEVES_WRITE)) {
+    const r = await query(
+      `SELECT COUNT(*) AS Total FROM dbo.DemandeRetraitEnfant d
+       JOIN dbo.Utilisateur u ON u.Id = d.EleveId
+       WHERE u.EtablissementId = ? AND d.Statut = N'en_attente'`,
+      [etab]
+    );
+    const n = Number(r.recordset[0]?.Total || 0);
+    // Rare : la tuile n'apparaît que lorsqu'une décision est attendue.
+    if (n) {
+      indicateurs.push({
+        cle: 'retraits',
+        libelle: 'Retraits d’enfant à traiter',
+        valeur: n,
+        detail: 'Demandés par des parents.',
+        ton: 'warning',
+        route: '/administration/comptes?onglet=retraits',
+      });
+    }
+  }
+
   if (peut(PERMISSIONS.REINSCRIPTION_MANAGE)) {
     const r = await query(
       `SELECT COUNT(*) AS Total FROM dbo.DemandeReinscription d
@@ -255,10 +278,10 @@ async function pourGestion(utilisateur) {
   return indicateurs;
 }
 
-export async function indicateursTableauDeBord(utilisateur) {
+export async function indicateursTableauDeBord(utilisateur, { eleveId = null } = {}) {
   if (utilisateur.role === ROLES.ENSEIGNANT) return pourEnseignant(utilisateur);
   if (utilisateur.role === ROLES.PARENT || utilisateur.role === ROLES.ELEVE) {
-    return pourFamille(utilisateur);
+    return pourFamille(utilisateur, eleveId);
   }
   return pourGestion(utilisateur);
 }

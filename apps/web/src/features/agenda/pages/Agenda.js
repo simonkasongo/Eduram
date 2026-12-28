@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import {
   eduramApi,
   mapCreneauAgenda,
@@ -11,10 +12,13 @@ import {
 import { PERMISSIONS, ROLES, roleAPermission } from '../../../shared/rbac';
 import GrilleSemaine from '../components/GrilleSemaine';
 import MatriceSemaine from '../components/MatriceSemaine';
+import ResumeAssiduite from '../components/ResumeAssiduite';
 import CalendrierSemaines, { lundiDe } from '../components/CalendrierSemaines';
 import PanneauDatesImportantes from '../components/PanneauDatesImportantes';
 import { ModaleDetailMarquage, ModaleFormulaireMarquage } from '../components/ModalesMarquage';
 import { dateDuJourIso, formaterDate } from '../../../shared/utils/dates';
+import { statutPourCreneau } from '../../../shared/utils/presences';
+import { marquagesDuJour } from '../marquages';
 import {
   Alert,
   Button,
@@ -148,7 +152,8 @@ function Agenda() {
   const [vue, setVue] = useState(role === ROLES.ENSEIGNANT ? 'enseignant' : 'etablissement');
   const [referentiel, setReferentiel] = useState({ classes: [], enseignants: [] });
   const [eleves, setEleves] = useState([]);
-  const [eleveId, setEleveId] = useState('');
+  const { enfant } = useEnfant();
+  const [eleveId, setEleveId] = useState(enfant ? String(enfant.id) : '');
   const [classeId, setClasseId] = useState('');
   const [enseignantId, setEnseignantId] = useState(
     role === ROLES.ENSEIGNANT ? String(utilisateur.id) : ''
@@ -176,9 +181,7 @@ function Agenda() {
         if (annule) return;
         setEleves(lignes);
         setReferentiel(ref);
-        if (!personnel) {
-          setEleveId(role === ROLES.ELEVE ? String(utilisateur.id) : String(lignes[0]?.Id || ''));
-        }
+        if (role === ROLES.ELEVE) setEleveId(String(utilisateur.id));
         if (ref.classes[0]) setClasseId((c) => c || String(ref.classes[0].Id));
         if (ref.enseignants[0]) setEnseignantId((e) => e || String(ref.enseignants[0].Id));
       })
@@ -234,6 +237,31 @@ function Agenda() {
   useEffect(() => {
     chargerEvenements();
   }, [chargerEvenements]);
+
+  // Les dates propres à la classe d'un autre enfant du parent ne concernent pas celui-ci.
+  const evenementsVisibles = useMemo(
+    () =>
+      enfant && semaine
+        ? evenements.filter(
+            (e) => e.publicCible !== 'classe' || Number(e.classeId) === Number(semaine.classeId)
+          )
+        : evenements,
+    [evenements, enfant, semaine]
+  );
+
+  const presences = semaine?.presences;
+  const presencePour = useCallback(
+    (creneau, date) =>
+      statutPourCreneau({
+        creneau,
+        date,
+        presences,
+        sansClasse: marquagesDuJour(evenementsVisibles, date).some((m) =>
+          ['conge', 'ferie'].includes(m.categorie)
+        ),
+      }),
+    [presences, evenementsVisibles]
+  );
 
   const creneaux = useMemo(() => (semaine?.creneaux || []).map(mapCreneauAgenda), [semaine]);
   const devoirs = useMemo(
@@ -294,7 +322,10 @@ function Agenda() {
         : [],
     [affichage.evaluations, evaluations, filtres.matiere]
   );
-  const marquages = useMemo(() => (affichage.dates ? evenements : []), [affichage.dates, evenements]);
+  const marquages = useMemo(
+    () => (affichage.dates ? evenementsVisibles : []),
+    [affichage.dates, evenementsVisibles]
+  );
 
   /* Lignes des vues d'ensemble. */
   const lignesClasses = useMemo(() => {
@@ -393,7 +424,6 @@ function Agenda() {
 
   const classesPourFormulaire = referentiel.classes.map((c) => ({ id: Number(c.Id), nom: c.Nom }));
   const vueMatrice = personnel && (vue === 'etablissement' || vue === 'personnel');
-  const enfants = !personnel && eleves.length > 1;
   const grilleDisponible = semaine && (semaine.classeId || semaine.vue === 'enseignant');
 
   const sousTitre = (() => {
@@ -429,7 +459,9 @@ function Agenda() {
           <p className="app-page-subtitle">
             {personnel
               ? 'Horaires de l’établissement par classe, enseignant ou élève, et dates importantes.'
-              : 'Cours de la semaine, échéances des devoirs et dates importantes.'}
+              : enfant
+                ? 'Cours de la semaine avec la présence de votre enfant, devoirs et dates importantes.'
+                : 'Cours de la semaine, échéances des devoirs et dates importantes.'}
           </p>
         </div>
         {peutMarquer && (
@@ -461,7 +493,7 @@ function Agenda() {
                 dateReference={dateReference}
                 aujourdhui={aujourdhui}
                 onChoisir={setDateReference}
-                marquages={evenements}
+                marquages={evenementsVisibles}
               />
               <button
                 type="button"
@@ -483,20 +515,6 @@ function Agenda() {
                 Semaine en cours
               </button>
             </div>
-
-            {enfants && (
-              <label className="agenda-select-eleve">
-                Enfant
-                <select value={eleveId} onChange={(e) => setEleveId(e.target.value)}>
-                  {eleves.map((e) => (
-                    <option key={e.Id} value={e.Id}>
-                      {nomPersonne(e)}
-                      {e.ClasseNom ? ` - ${e.ClasseNom}` : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
           </div>
 
           <FilterPanel
@@ -632,12 +650,17 @@ function Agenda() {
               detailCreneau={semaine.vue === 'enseignant' ? 'classe' : 'enseignant'}
               dateAujourdhui={aujourdhui}
               onOuvrirMarquage={setMarquageOuvert}
+              presencePour={presences ? presencePour : undefined}
             />
+          )}
+
+          {enfant && presences && (
+            <ResumeAssiduite eleveId={enfant.id} onOuvrirJour={setDateReference} />
           )}
         </div>
 
         <PanneauDatesImportantes
-          evenements={evenements}
+          evenements={evenementsVisibles}
           debutSemaine={lundi}
           finSemaine={decaler(lundi, 6)}
           selection={marquageOuvert?.id}

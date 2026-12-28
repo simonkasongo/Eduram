@@ -10,6 +10,8 @@ IF OBJECT_ID('dbo.MessageSortant', 'U') IS NOT NULL DROP TABLE dbo.MessageSortan
 IF OBJECT_ID('dbo.TauxChange', 'U') IS NOT NULL DROP TABLE dbo.TauxChange;
 IF OBJECT_ID('dbo.OperateurPaiement', 'U') IS NOT NULL DROP TABLE dbo.OperateurPaiement;
 IF OBJECT_ID('dbo.Bulletin', 'U') IS NOT NULL DROP TABLE dbo.Bulletin;
+IF OBJECT_ID('dbo.PieceJustificative', 'U') IS NOT NULL DROP TABLE dbo.PieceJustificative;
+IF OBJECT_ID('dbo.DemandeRetraitEnfant', 'U') IS NOT NULL DROP TABLE dbo.DemandeRetraitEnfant;
 IF OBJECT_ID('dbo.DemandeJustification', 'U') IS NOT NULL DROP TABLE dbo.DemandeJustification;
 IF OBJECT_ID('dbo.DemandeReinscription', 'U') IS NOT NULL DROP TABLE dbo.DemandeReinscription;
 IF OBJECT_ID('dbo.CampagneReinscription', 'U') IS NOT NULL DROP TABLE dbo.CampagneReinscription;
@@ -734,6 +736,32 @@ CREATE TABLE dbo.DemandeJustification (
   CONSTRAINT CK_DemJust_Dates CHECK (DateFin >= DateDebut)
 );
 
+/* Fichier joint par le tuteur (PDF, JPG ou PNG), conservé en base64. */
+CREATE TABLE dbo.PieceJustificative (
+  Id          INT IDENTITY(1,1) PRIMARY KEY,
+  DemandeId   INT NOT NULL REFERENCES dbo.DemandeJustification(Id),
+  NomFichier  NVARCHAR(150) NOT NULL,
+  TypeMime    NVARCHAR(60) NOT NULL,
+  Taille      INT NOT NULL,
+  Contenu     NVARCHAR(MAX) NOT NULL,
+  DateAjout   DATETIME2 NOT NULL CONSTRAINT DF_Piece_Date DEFAULT (SYSUTCDATETIME()),
+  CONSTRAINT UQ_Piece_Demande UNIQUE (DemandeId)
+);
+
+/* Un parent ne retire pas lui-même un enfant de son compte : l'école décide. */
+CREATE TABLE dbo.DemandeRetraitEnfant (
+  Id                INT IDENTITY(1,1) PRIMARY KEY,
+  ParentId          INT NOT NULL REFERENCES dbo.Utilisateur(Id),
+  EleveId           INT NOT NULL REFERENCES dbo.Utilisateur(Id),
+  Motif             NVARCHAR(500) NULL,
+  Statut            NVARCHAR(40) NOT NULL CONSTRAINT DF_DemRetrait_Statut DEFAULT ('en_attente'),
+  CommentaireEcole  NVARCHAR(500) NULL,
+  TraiteParId       INT NULL REFERENCES dbo.Utilisateur(Id),
+  DateDemande       DATETIME2 NOT NULL CONSTRAINT DF_DemRetrait_Date DEFAULT (SYSUTCDATETIME()),
+  DateTraitement    DATETIME2 NULL,
+  CONSTRAINT CK_DemRetrait_Statut CHECK (Statut IN (N'en_attente', N'acceptee', N'refusee'))
+);
+
 /* ------------------------------------------------------------------ */
 /* Bulletins archivés                                                  */
 /* ------------------------------------------------------------------ */
@@ -816,6 +844,10 @@ CREATE UNIQUE INDEX UX_Utilisateur_Telephone
 /* Une seule demande d'ouverture en cours par numéro d'agrément. */
 CREATE UNIQUE INDEX UX_DemOuv_EnAttente
   ON dbo.DemandeOuverture(NumeroMinistere) WHERE Statut = N'en_attente';
+
+/* Une seule demande de retrait en cours par parent et par enfant. */
+CREATE UNIQUE INDEX UX_DemRetrait_EnAttente
+  ON dbo.DemandeRetraitEnfant(ParentId, EleveId) WHERE Statut = N'en_attente';
 
 CREATE INDEX IX_Evenement_Dates ON dbo.EvenementCalendrier(EtablissementId, DateDebut, DateFin);
 CREATE INDEX IX_Eleve_Matricule ON dbo.ProfilEleve(Matricule);

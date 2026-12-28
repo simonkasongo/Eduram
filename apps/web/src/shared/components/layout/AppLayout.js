@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { LIBELLES_ROLES, PERMISSIONS, roleAPermission } from '../../rbac';
 import { eduramApi } from '../../api/eduramApi';
 import { EVENEMENT_NON_LUS } from '../../utils/communication';
@@ -278,6 +279,25 @@ function MenuUtilisateur() {
   );
 }
 
+/** Pages d'un parent qui ne concernent pas l'enfant choisi. */
+const PAGES_SANS_ENFANT = ['/mes-enfants', '/mon-compte', '/communication'];
+
+function BandeauEnfant({ pathname }) {
+  const { enfant } = useEnfant();
+  if (!enfant || PAGES_SANS_ENFANT.includes(pathname)) return null;
+  return (
+    <div className="app-bandeau-enfant">
+      <p>
+        Vous consultez l’espace de <strong>{enfant.nom}</strong>
+        {enfant.classeNom ? ` · ${enfant.classeNom}` : ''}
+      </p>
+      <Link to="/mes-enfants">Changer d’enfant</Link>
+    </div>
+  );
+}
+
+BandeauEnfant.propTypes = { pathname: PropTypes.string.isRequired };
+
 function AppLayout({ children }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
   const { pathname } = useLocation();
@@ -355,6 +375,7 @@ function AppLayout({ children }) {
           </nav>
           <MenuUtilisateur />
         </header>
+        <BandeauEnfant pathname={pathname} />
 
         <main className="app-content app-content-espace" id="contenu" tabIndex={-1}>
           {children}

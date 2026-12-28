@@ -3,6 +3,7 @@ import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions, exigerRoles } from '../../middleware/auth.js';
 import { DEVISES, PERMISSIONS, ROLES, ROLES_GESTION_FINANCES } from '@eduram/shared';
 import { rendreRecu } from './recu.js';
+import { estMinervalAnnuel, repartirMinerval } from './tranches.js';
 
 /*
  * Finances : consultation seule. La plateforme expose les factures, les
@@ -99,9 +100,24 @@ router.get(
         parFacture.set(paiement.FactureId, liste);
       }
 
+      const trimestres = await query(
+        `SELECT p.AnneeScolaireId, p.Numero, p.DateFin
+         FROM dbo.Periode p
+         JOIN dbo.AnneeScolaire an ON an.Id = p.AnneeScolaireId
+         WHERE an.EtablissementId = ? AND p.Type = N'trimestre'`,
+        [req.utilisateur.etablissementId]
+      );
+
       return res.json(
         result.recordset.map((facture) => ({
           ...facture,
+          // Le minerval de l'année se paie en trois trimestres.
+          Tranches: estMinervalAnnuel(facture.FraisLibelle)
+            ? repartirMinerval(
+                facture,
+                trimestres.recordset.filter((t) => t.AnneeScolaireId === facture.AnneeScolaireId)
+              )
+            : null,
           Devise: facture.Devise || DEVISES.USD,
           Paiements: parFacture.get(facture.Id) || [],
         }))

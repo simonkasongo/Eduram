@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useModules } from '../../../app/providers/ModulesProvider';
+import {
+  accessibleSansEnfant,
+  presencesDansAgenda,
+  useEnfant,
+} from '../../../app/providers/EnfantProvider';
 import { ACCES_ROUTES, roleAAuMoinsUne } from '../../rbac';
 import {
   IconTableauBord,
@@ -81,6 +86,7 @@ export const GROUPES_NAVIGATION = [
 export function useNavigationAutorisee() {
   const { utilisateur } = useAuth();
   const { routeActive } = useModules();
+  const { estParent, enfant, enfants } = useEnfant();
   const role = utilisateur?.role;
 
   return useMemo(() => {
@@ -88,12 +94,14 @@ export function useNavigationAutorisee() {
     return GROUPES_NAVIGATION.map((groupe) => ({
       ...groupe,
       liens: groupe.liens.filter((lien) => {
+        if (estParent && !enfant && !accessibleSansEnfant(lien.to, enfants)) return false;
+        if (lien.to === '/presences' && presencesDansAgenda(role, routeActive)) return false;
         const permissions = ACCES_ROUTES[lien.to];
         const autorise = !permissions || roleAAuMoinsUne(role, permissions);
         return autorise && routeActive(lien.to);
       }),
     })).filter((groupe) => groupe.liens.length > 0);
-  }, [role, routeActive]);
+  }, [role, routeActive, estParent, enfant, enfants]);
 }
 
 /** Rubrique et libellé de la page courante, pour le fil d'Ariane. */

@@ -25,6 +25,7 @@ const MESSAGES = {
   UX_Utilisateur_Email: 'Cette adresse e-mail est déjà utilisée.',
   UX_Utilisateur_Telephone: 'Ce numéro de téléphone est déjà utilisé.',
   UX_DemOuv_EnAttente: 'Une demande d’ouverture est déjà en cours d’examen pour ce numéro d’agrément.',
+  UX_DemRetrait_EnAttente: 'Une demande de retrait est déjà en cours d’examen pour cet enfant.',
   UQ_DemOuv_Reference: 'Référence de demande déjà attribuée, réessayez.',
 };
 

@@ -90,7 +90,7 @@ function signalerSessionExpiree(chemin, tokenEnvoye) {
 }
 
 /** Exécute la requête et renvoie la réponse brute et son texte. */
-async function executer(chemin, options, enTetesParDefaut) {
+async function executer(chemin, options, enTetesParDefaut, binaire = false) {
   const headers = { ...enTetesParDefaut, ...(options.headers || {}) };
   const token = obtenirToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -102,7 +102,8 @@ async function executer(chemin, options, enTetesParDefaut) {
     throw new ApiError(messageReseau(), 0);
   }
 
-  const texte = await reponse.text();
+  // Un fichier est lu tel quel ; une erreur reste un message JSON.
+  const texte = binaire && reponse.ok ? await reponse.blob() : await reponse.text();
 
   if (reponse.status === 401 && signalerSessionExpiree(chemin, token)) {
     throw new ApiError(MESSAGES_ERREUR.sessionExpiree, 401, { sessionExpiree: true });
@@ -160,6 +161,15 @@ export async function apiFetch(chemin, options = {}) {
  */
 export async function apiFetchTexte(chemin, options = {}) {
   const { reponse, texte } = await executer(chemin, options, {});
+  if (!reponse.ok) {
+    throw new ApiError(messagePourStatut(reponse.status, lireMessageJson(texte)), reponse.status);
+  }
+  return texte;
+}
+
+/** Variante pour un fichier (pièce jointe) : renvoie un `Blob`. */
+export async function apiFetchFichier(chemin) {
+  const { reponse, texte } = await executer(chemin, {}, {}, true);
   if (!reponse.ok) {
     throw new ApiError(messagePourStatut(reponse.status, lireMessageJson(texte)), reponse.status);
   }

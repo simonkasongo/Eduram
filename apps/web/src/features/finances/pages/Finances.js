@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import { ROLES, formaterMontant } from '../../../shared/rbac';
 import {
@@ -39,7 +41,31 @@ function nomEleve(e) {
   return [e.Prenom, e.Postnom, e.Nom].filter(Boolean).join(' ');
 }
 
+/** Un parent arrive directement sur le compte de l'enfant consulté. */
+function CompteEnfant({ enfant }) {
+  return (
+    <div className="finances-page app-page">
+      <PageHeader
+        eyebrow="Familles et finances"
+        title="État des comptes"
+        subtitle={`Frais scolaires de ${enfant.nom}. Le minerval de l’année se paie en trois trimestres.`}
+      />
+      <DetailCompte eleveId={enfant.id} />
+    </div>
+  );
+}
+
+CompteEnfant.propTypes = {
+  enfant: PropTypes.shape({ id: PropTypes.number.isRequired, nom: PropTypes.string.isRequired })
+    .isRequired,
+};
+
 function Finances() {
+  const { enfant } = useEnfant();
+  return enfant ? <CompteEnfant enfant={enfant} /> : <EtatsComptes />;
+}
+
+function EtatsComptes() {
   const { utilisateur } = useAuth();
   const [etats, setEtats] = useState([]);
   const [classes, setClasses] = useState([]);

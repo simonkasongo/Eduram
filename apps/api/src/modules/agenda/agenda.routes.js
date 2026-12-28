@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { query } from '../../db/pool.js';
 import { authentifier, exigerPermissions } from '../../middleware/auth.js';
-import { exigerModule } from '../../services/configurationModules.js';
+import { exigerModule, moduleActif } from '../../services/configurationModules.js';
 import {
   MODULES,
   PERMISSIONS,
@@ -294,6 +294,8 @@ router.get('/semaine', exigerPermissions(...LECTURE_AGENDA), async (req, res, ne
       creneaux: [],
       devoirs: [],
       evaluations: [],
+      // `null` : l'assiduité n'est pas affichée (autre rôle ou module fermé).
+      presences: null,
     };
 
     const cible = await resoudreVue(req.utilisateur, req.query);
@@ -367,6 +369,19 @@ router.get('/semaine', exigerPermissions(...LECTURE_AGENDA), async (req, res, ne
          ORDER BY ev.DateEvaluation, co.Nom`,
         [reponse.eleveId, etablissementId, debutSemaine, finSemaine]
       );
+    }
+
+    // Pour un parent, l'assiduité se lit dans l'agenda, sur chaque cours.
+    if (
+      req.utilisateur.role === ROLES.PARENT &&
+      (await moduleActif(etablissementId, MODULES.PRESENCES))
+    ) {
+      const presences = await query(
+        `SELECT DatePresence, AttributionCoursId, Statut FROM dbo.Presence
+         WHERE EleveId = ? AND DatePresence >= ? AND DatePresence <= ?`,
+        [reponse.eleveId, debutSemaine, finSemaine]
+      );
+      reponse.presences = presences.recordset;
     }
 
     return res.json({

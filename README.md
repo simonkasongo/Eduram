@@ -259,6 +259,8 @@ npm run db:migrate
 npm run db:seed
 ```
 
+`db:migrate` recrée une base vide. Pour ajouter les nouvelles tables à une base existante sans toucher aux données : `npm run db:maj` (base distante : préciser `EDURAM_CONFIRMER_BASE=<nom>`).
+
 **Option B — SQL Editor Neon** : dashboard Neon (lien depuis Vercel → Storage → Open in Neon) → **SQL Editor** → coller le contenu de `apps/api/src/db/schema.postgres.sql` → Run. Puis lancer le seed (option A) pour les comptes démo.
 
 Sans migrate, `/api/health` peut répondre `ok` (simple `SELECT 1`) alors que login échoue : les tables n’existent pas encore.

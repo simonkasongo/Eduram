@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
-import { eduramApi } from '../../../shared/api/eduramApi';
+import { eduramApi, mapRetrait } from '../../../shared/api/eduramApi';
 import {
   LIBELLES_ROLES,
   ROLES,
@@ -22,6 +23,7 @@ import {
   useToast,
 } from '../../../shared/components/ui';
 import { IconEleves } from '../../../shared/components/icons/Icons';
+import DemandesRetrait from '../components/DemandesRetrait';
 import FicheCompte from '../components/FicheCompte';
 import './Comptes.css';
 
@@ -37,11 +39,14 @@ const ONGLETS = [
   { id: 'enseignant', label: 'Nouvel enseignant' },
   { id: 'parent', label: 'Compte parent' },
   { id: 'staff', label: 'Personnel admin.' },
+  { id: 'retraits', label: 'Demandes de retrait' },
 ];
 
 function Comptes() {
   const { utilisateur } = useAuth();
-  const [onglet, setOnglet] = useState('liste');
+  const [recherchePage] = useSearchParams();
+  const [ongletChoisi, setOnglet] = useState(recherchePage.get('onglet') || 'liste');
+  const [retraits, setRetraits] = useState([]);
   const [comptes, setComptes] = useState([]);
   const [classes, setClasses] = useState([]);
   const [cours, setCours] = useState([]);
@@ -61,7 +66,7 @@ function Comptes() {
   const ongletsVisibles = useMemo(
     () =>
       ONGLETS.filter((o) => {
-        if (o.id === 'eleve' || o.id === 'parent') return peutEleves;
+        if (['eleve', 'parent', 'retraits'].includes(o.id)) return peutEleves;
         if (o.id === 'enseignant') return peutEnseignants;
         if (o.id === 'staff') return peutStaff;
         return true;
@@ -69,20 +74,25 @@ function Comptes() {
     [peutEleves, peutEnseignants, peutStaff]
   );
 
+  // Un lien direct vers un onglet non autorisé retombe sur la liste.
+  const onglet = ongletsVisibles.some((o) => o.id === ongletChoisi) ? ongletChoisi : 'liste';
+
   const charger = async () => {
     setChargement(true);
     setErreur('');
     try {
-      const [liste, cls, crs, sansParent] = await Promise.all([
+      const [liste, cls, crs, sansParent, demandes] = await Promise.all([
         eduramApi.users.lister(),
         eduramApi.classes().catch(() => []),
         eduramApi.enseignants.cours().catch(() => []),
         peutEleves ? eduramApi.users.elevesSansParent().catch(() => []) : Promise.resolve([]),
+        peutEleves ? eduramApi.parents.retraits().catch(() => []) : Promise.resolve([]),
       ]);
       setComptes(liste);
       setClasses(cls);
       setCours(crs);
       setElevesSansParent(sansParent);
+      setRetraits(demandes.map(mapRetrait));
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -118,6 +128,15 @@ function Comptes() {
   const apresModification = async (nom) => {
     setFicheOuverte(null);
     toast.success(`Fiche de ${nom} mise à jour.`);
+    await charger();
+  };
+
+  const apresRetrait = async (demande, statut) => {
+    toast.success(
+      statut === 'acceptee'
+        ? `${demande.eleveNom} a été retiré du compte de ${demande.parentNom}.`
+        : 'Demande refusée. Le parent est prévenu.'
+    );
     await charger();
   };
 
@@ -166,7 +185,12 @@ function Comptes() {
         tabs={ongletsVisibles.map((o) => ({
           id: o.id,
           label: o.label,
-          count: o.id === 'liste' && !chargement ? comptes.length : undefined,
+          count:
+            o.id === 'liste' && !chargement
+              ? comptes.length
+              : o.id === 'retraits'
+                ? retraits.length || undefined
+                : undefined,
         }))}
         value={onglet}
         onChange={(id) => {
@@ -176,6 +200,13 @@ function Comptes() {
       />
 
       <div {...tabPanelProps('comptes', onglet)}>
+        {onglet === 'retraits' &&
+          (chargement ? (
+            <LoadingState label="Chargement des demandes…" variant="table" />
+          ) : (
+            <DemandesRetrait demandes={retraits} onTraitee={apresRetrait} />
+          ))}
+
         {onglet === 'liste' && (
           <section>
             {chargement ? (

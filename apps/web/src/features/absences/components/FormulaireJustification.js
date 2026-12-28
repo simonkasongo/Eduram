@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Button } from '../../../shared/components/ui';
+import { TYPES_PIECE, formaterTaille, preparerPiece } from '../../../shared/utils/fichiers';
 import { CATEGORIES_JUSTIFICATION } from '../../../shared/rbac';
-import { dateDuJourIso, versValeurChampDate } from '../../../shared/utils/dates';
+import { dateDuJourIso, formaterDate, versValeurChampDate } from '../../../shared/utils/dates';
 
 
 // Deux usages : justifier une absence déjà constatée (`absence` fournie, l'élève
 // et la date sont alors imposés) ou annoncer une absence à venir.
 function FormulaireJustification({
-  enfants = [],
+  enfant,
   absence = null,
   onEnvoyer,
   onAnnuler,
@@ -15,14 +17,37 @@ function FormulaireJustification({
 }) {
   const dateAbsence = absence ? versValeurChampDate(absence.datePresence) : dateDuJourIso();
 
-  const [eleveId, setEleveId] = useState(
-    absence ? String(absence.eleveId) : String(enfants[0]?.id || '')
-  );
+  const eleveId = absence?.eleveId ?? enfant?.id;
   const [categorie, setCategorie] = useState(CATEGORIES_JUSTIFICATION[0].cle);
   const [motif, setMotif] = useState('');
   const [dateDebut, setDateDebut] = useState(dateAbsence);
   const [dateFin, setDateFin] = useState(dateAbsence);
   const [pieceJointeUrl, setPieceJointeUrl] = useState('');
+  const [piece, setPiece] = useState(null);
+  const [erreurPiece, setErreurPiece] = useState('');
+  const [preparation, setPreparation] = useState(false);
+  const champFichier = useRef(null);
+
+  const choisirFichier = async (evenement) => {
+    const fichier = evenement.target.files?.[0];
+    setPiece(null);
+    setErreurPiece('');
+    if (!fichier) return;
+    setPreparation(true);
+    try {
+      setPiece(await preparerPiece(fichier));
+    } catch (err) {
+      setErreurPiece(err.message);
+      champFichier.current.value = '';
+    } finally {
+      setPreparation(false);
+    }
+  };
+
+  const retirerFichier = () => {
+    setPiece(null);
+    champFichier.current.value = '';
+  };
 
   const pieceRecommandee = CATEGORIES_JUSTIFICATION.find(
     (c) => c.cle === categorie
@@ -30,7 +55,7 @@ function FormulaireJustification({
 
   const gererEnvoi = (evenement) => {
     evenement.preventDefault();
-    if (!eleveId || !motif.trim()) return;
+    if (!eleveId || !motif.trim() || preparation) return;
     onEnvoyer({
       presenceId: absence ? absence.presenceId : undefined,
       eleveId: Number(eleveId),
@@ -38,6 +63,7 @@ function FormulaireJustification({
       motif: motif.trim(),
       dateDebut,
       dateFin,
+      piece: piece ? { nom: piece.nom, contenu: piece.contenu } : undefined,
       pieceJointeUrl: pieceJointeUrl.trim() || undefined,
     });
   };
@@ -46,31 +72,11 @@ function FormulaireJustification({
     <form className="formulaire-justification" onSubmit={gererEnvoi}>
       <p className="formulaire-justification-intro">
         {absence
-          ? `Absence du ${dateAbsence} - ${absence.eleveNom}`
+          ? `Absence du ${formaterDate(absence.datePresence, 'long')} - ${absence.eleveNom}`
           : 'Annoncez une absence à venir : l’école en sera informée avant l’appel.'}
       </p>
 
       <div className="formulaire-justification-grille">
-        <label htmlFor="justification-eleve">
-          Élève
-          <select
-            id="justification-eleve"
-            value={eleveId}
-            onChange={(evenement) => setEleveId(evenement.target.value)}
-            disabled={Boolean(absence)}
-          >
-            {absence ? (
-              <option value={String(absence.eleveId)}>{absence.eleveNom}</option>
-            ) : (
-              enfants.map((enfant) => (
-                <option key={enfant.id} value={enfant.id}>
-                  {enfant.nom}
-                </option>
-              ))
-            )}
-          </select>
-        </label>
-
         <label htmlFor="justification-categorie">
           Motif principal
           <select
@@ -121,24 +127,52 @@ function FormulaireJustification({
         />
       </label>
 
-      <label className="formulaire-justification-large" htmlFor="justification-piece">
+      <label className="formulaire-justification-large" htmlFor="justification-fichier">
         Pièce justificative (facultatif)
+        <input
+          id="justification-fichier"
+          ref={champFichier}
+          type="file"
+          accept={TYPES_PIECE.join(',')}
+          onChange={choisirFichier}
+          aria-describedby="justification-fichier-aide"
+        />
+      </label>
+      <p id="justification-fichier-aide" className="formulaire-justification-fichier" aria-live="polite">
+        {preparation ? (
+          'Préparation du fichier…'
+        ) : piece ? (
+          <>
+            Prêt à envoyer : {piece.nom} ({formaterTaille(piece.taille)})
+            <Button variant="ghost" size="sm" onClick={retirerFichier}>
+              Retirer le fichier
+            </Button>
+          </>
+        ) : erreurPiece ? (
+          <span className="formulaire-justification-erreur">{erreurPiece}</span>
+        ) : (
+          'PDF, photo JPG ou PNG, 3 Mo au plus.'
+        )}
+      </p>
+      {pieceRecommandee && !piece && (
+        <p className="formulaire-justification-note">
+          Une attestation est vivement recommandée pour ce motif.
+        </p>
+      )}
+
+      <label className="formulaire-justification-large" htmlFor="justification-piece">
+        Ou lien vers le document (facultatif)
         <input
           id="justification-piece"
           type="url"
           value={pieceJointeUrl}
           onChange={(evenement) => setPieceJointeUrl(evenement.target.value)}
-          placeholder="Lien vers le certificat ou l’attestation"
+          placeholder="https://…"
         />
-        {pieceRecommandee && (
-          <span className="formulaire-justification-note">
-            Une attestation est vivement recommandée pour ce motif.
-          </span>
-        )}
       </label>
 
       <div className="formulaire-justification-actions">
-        <button type="submit" className="btn btn-primary" disabled={enCours}>
+        <button type="submit" className="btn btn-primary" disabled={enCours || preparation}>
           {enCours ? 'Envoi…' : 'Envoyer la demande'}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onAnnuler}>
@@ -150,12 +184,7 @@ function FormulaireJustification({
 }
 
 FormulaireJustification.propTypes = {
-  enfants: PropTypes.arrayOf(
-    PropTypes.shape({
-      id: PropTypes.number.isRequired,
-      nom: PropTypes.string.isRequired,
-    })
-  ),
+  enfant: PropTypes.shape({ id: PropTypes.number.isRequired }),
   absence: PropTypes.shape({
     presenceId: PropTypes.number,
     eleveId: PropTypes.number.isRequired,

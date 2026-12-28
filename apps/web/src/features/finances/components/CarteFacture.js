@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { DEVISES, formaterMontant } from '../../../shared/rbac';
-import { Badge } from '../../../shared/components/ui';
+import { Badge, DataTable } from '../../../shared/components/ui';
 import TableauPaiements from './TableauPaiements';
 import { formaterDate } from '../../../shared/utils/dates';
 import './CarteFacture.css';
@@ -9,6 +9,47 @@ const STATUTS = {
   solde: { libelle: 'Soldée', ton: 'success' },
   partiel: { libelle: 'Paiement partiel', ton: 'warning' },
   impaye: { libelle: 'Impayée', ton: 'danger' },
+};
+const STATUTS_TRIMESTRE = { solde: 'Payé', partiel: 'Partiel', impaye: 'À payer' };
+
+const ORDINAUX = { 1: '1er', 2: '2e', 3: '3e' };
+
+/** Minerval annuel réparti en trois trimestres ; les paiements couvrent le premier d'abord. */
+function TableauTrimestres({ trimestres, devise }) {
+  const montant = (champ) => (t) => formaterMontant(t[champ], devise);
+  return (
+    <DataTable
+      caption="Minerval par trimestre"
+      dense
+      rowKey="numero"
+      rows={trimestres}
+      columns={[
+        {
+          key: 'trimestre',
+          header: 'Trimestre',
+          primary: true,
+          nowrap: true,
+          render: (t) => `${ORDINAUX[t.numero]} trimestre`,
+        },
+        { key: 'echeance', header: 'À payer avant le', render: (t) => formaterDate(t.dateEcheance) },
+        { key: 'du', header: 'Montant', align: 'right', nowrap: true, render: montant('montantDu') },
+        { key: 'paye', header: 'Payé', align: 'right', nowrap: true, render: montant('montantPaye') },
+        { key: 'solde', header: 'Reste', align: 'right', nowrap: true, render: montant('solde') },
+        {
+          key: 'statut',
+          header: 'Statut',
+          render: (t) => (
+            <Badge tone={STATUTS[t.statut]?.ton || 'neutral'}>{STATUTS_TRIMESTRE[t.statut]}</Badge>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+TableauTrimestres.propTypes = {
+  trimestres: PropTypes.arrayOf(PropTypes.object).isRequired,
+  devise: PropTypes.string.isRequired,
 };
 
 /**
@@ -25,7 +66,10 @@ function CarteFacture({ facture, children }) {
         <div>
           <h3 className="carte-facture-libelle">{facture.fraisLibelle || 'Frais scolaire'}</h3>
           <p className="carte-facture-echeance">
-            Échéance : {formaterDate(facture.dateEcheance, 'long')} · facturé en {devise}
+            {facture.trimestres?.length
+              ? 'Payable en 3 trimestres'
+              : `Échéance : ${formaterDate(facture.dateEcheance, 'long')}`}{' '}
+            · facturé en {devise}
           </p>
         </div>
         <Badge tone={statut.ton}>{statut.libelle}</Badge>
@@ -45,6 +89,12 @@ function CarteFacture({ facture, children }) {
           <dd>{formaterMontant(facture.solde, devise)}</dd>
         </div>
       </dl>
+
+      {facture.trimestres?.length > 0 && (
+        <div className="carte-facture-trimestres">
+          <TableauTrimestres trimestres={facture.trimestres} devise={devise} />
+        </div>
+      )}
 
       {facture.paiements?.length > 0 && (
         <div className="carte-facture-paiements">
@@ -66,6 +116,7 @@ CarteFacture.propTypes = {
     montantDu: PropTypes.number.isRequired,
     montantPaye: PropTypes.number.isRequired,
     solde: PropTypes.number.isRequired,
+    trimestres: PropTypes.array,
     paiements: PropTypes.array,
   }).isRequired,
   children: PropTypes.node,

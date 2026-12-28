@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { eduramApi, mapEvaluation } from '../../../shared/api/eduramApi';
 import {
   PERMISSIONS,
@@ -73,7 +74,8 @@ function Notes() {
   const { utilisateur } = useAuth();
   const [evaluations, setEvaluations] = useState([]);
   const [eleves, setEleves] = useState([]);
-  const [eleveId, setEleveId] = useState('');
+  const { enfant } = useEnfant();
+  const [eleveId, setEleveId] = useState(enfant ? String(enfant.id) : '');
   const [filtres, setFiltres] = useState(FILTRES_VIDES);
   const [tri, setTri] = useState('date_desc');
   const [erreur, setErreur] = useState('');
@@ -209,7 +211,9 @@ function Notes() {
         subtitle={
           utilisateur.role === ROLES.ELEVE
             ? 'Vos évaluations et votre moyenne, par période, matière ou type d’évaluation.'
-            : 'Évaluations et moyenne d’un élève ; affinez par année, période, matière ou résultat.'
+            : enfant
+              ? `Évaluations et moyenne de ${enfant.nom}, par période, matière ou type d’évaluation.`
+              : 'Évaluations et moyenne d’un élève ; affinez par année, période, matière ou résultat.'
         }
         actions={
           peutSaisir && <Button onClick={() => setSaisieOuverte(true)}>Saisir des notes</Button>
@@ -234,7 +238,7 @@ function Notes() {
         total={notesEleve.length}
         onReset={() => setFiltres(FILTRES_VIDES)}
       >
-      {utilisateur.role !== ROLES.ELEVE && eleves.length > 0 && (
+      {utilisateur.role !== ROLES.ELEVE && !enfant && eleves.length > 0 && (
         <Field label="Élève" className="notes-filtre-eleve">
           <Select value={eleveId} onChange={(e) => setEleveId(e.target.value)}>
             {eleves.length > 1 && <option value="">Tous les élèves</option>}

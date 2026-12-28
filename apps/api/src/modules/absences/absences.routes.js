@@ -6,6 +6,7 @@ import {
   notifierRoles,
   notifierTuteursEleve,
 } from '../../services/notificationsSortantes.js';
+import { lirePiece } from './pieces.js';
 import {
   CATEGORIES_JUSTIFICATION,
   GABARITS,
@@ -85,6 +86,7 @@ router.get(
       let sql = `
         SELECT d.Id, d.PresenceId, d.EleveId, d.Categorie, d.Motif,
                d.DateDebut, d.DateFin, d.PieceJointeUrl, d.Statut,
+               piece.NomFichier AS PieceNom,
                d.CommentaireEcole, d.DateDemande, d.DateTraitement,
                eleve.Nom AS EleveNom, eleve.Prenom AS ElevePrenom,
                pe.Matricule, c.Nom AS ClasseNom,
@@ -96,6 +98,7 @@ router.get(
         LEFT JOIN dbo.ProfilEleve pe ON pe.UtilisateurId = d.EleveId
         LEFT JOIN dbo.Classe c ON c.Id = pe.ClasseActuelleId
         LEFT JOIN dbo.Utilisateur trait ON trait.Id = d.TraiteParId
+        LEFT JOIN dbo.PieceJustificative piece ON piece.DemandeId = d.Id
         WHERE eleve.EtablissementId = ?`;
       const params = [req.utilisateur.etablissementId];
 
@@ -136,7 +139,7 @@ router.post(
   exigerPermissions(PERMISSIONS.ABSENCES_JUSTIFIER),
   async (req, res, next) => {
     try {
-      const { presenceId, eleveId, categorie, motif, dateDebut, dateFin, pieceJointeUrl } =
+      const { presenceId, eleveId, categorie, motif, dateDebut, dateFin, pieceJointeUrl, piece } =
         req.body || {};
 
       if (!eleveId || !categorie || !motif || !dateDebut || !dateFin) {
@@ -154,6 +157,13 @@ router.post(
           .status(400)
           .json({ message: 'La date de fin doit suivre la date de début.' });
       }
+
+      if (pieceJointeUrl && !/^https?:\/\/\S+$/i.test(pieceJointeUrl)) {
+        return res
+          .status(400)
+          .json({ message: 'Le lien de la pièce doit commencer par http:// ou https://.' });
+      }
+      const fichier = lirePiece(piece);
 
       const enfantRes = await query(
         `SELECT TOP (1) u.Id, u.Nom, u.Prenom
@@ -212,6 +222,21 @@ router.post(
         ]
       );
 
+      if (fichier) {
+        const demandeId = inserted.recordset[0].Id;
+        try {
+          await query(
+            `INSERT INTO dbo.PieceJustificative (DemandeId, NomFichier, TypeMime, Taille, Contenu)
+             VALUES (?, ?, ?, ?, ?)`,
+            [demandeId, fichier.nom, fichier.type, fichier.taille, fichier.contenu]
+          );
+        } catch (err) {
+          // Pas de demande enregistrée sans le fichier que le parent croit avoir envoyé.
+          await query(`DELETE FROM dbo.DemandeJustification WHERE Id = ?`, [demandeId]);
+          throw err;
+        }
+      }
+
       const ecole = await nomEtablissement(req.utilisateur.etablissementId);
       await notifierRoles(
         req.utilisateur.etablissementId,
@@ -226,6 +251,43 @@ router.post(
       );
 
       return res.status(201).json(inserted.recordset[0]);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/** Fichier joint : pour les parents de l'élève et le personnel qui traite les demandes. */
+router.get(
+  '/justifications/:id/piece',
+  exigerPermissions(PERMISSIONS.ABSENCES_JUSTIFIER, PERMISSIONS.ABSENCES_VALIDER),
+  async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'Identifiant de demande invalide.' });
+      }
+      let sql = `
+        SELECT TOP (1) piece.NomFichier, piece.TypeMime, piece.Contenu
+        FROM dbo.PieceJustificative piece
+        JOIN dbo.DemandeJustification d ON d.Id = piece.DemandeId
+        JOIN dbo.Utilisateur eleve ON eleve.Id = d.EleveId
+        WHERE d.Id = ? AND eleve.EtablissementId = ?`;
+      const params = [id, req.utilisateur.etablissementId];
+      if (!peutValider(req.utilisateur)) {
+        sql += ` AND EXISTS (SELECT 1 FROM dbo.ParentEleve lien
+                             WHERE lien.EleveId = d.EleveId AND lien.ParentId = ?)`;
+        params.push(req.utilisateur.id);
+      }
+      const piece = (await query(sql, params)).recordset[0];
+      if (!piece) return res.status(404).json({ message: 'Pièce justificative introuvable.' });
+      res.set({
+        'Content-Type': piece.TypeMime,
+        'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(piece.NomFichier)}`,
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
+      });
+      return res.end(Buffer.from(piece.Contenu, 'base64'));
     } catch (err) {
       return next(err);
     }

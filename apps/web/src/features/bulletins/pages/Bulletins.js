@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { eduramApi, mapBulletin } from '../../../shared/api/eduramApi';
 import { ROLES } from '../../../shared/rbac';
 import TableauBulletin from '../components/TableauBulletin';
@@ -14,10 +15,6 @@ import {
 import { formaterNombre } from '../../../shared/utils/dates';
 import './Bulletins.css';
 
-function nomComplet(eleve) {
-  return [eleve.Prenom, eleve.Postnom, eleve.Nom].filter(Boolean).join(' ');
-}
-
 function Bulletins() {
   const { utilisateur } = useAuth();
   const estPersonnel = ![ROLES.ELEVE, ROLES.PARENT].includes(utilisateur.role);
@@ -26,8 +23,9 @@ function Bulletins() {
   const [periodeId, setPeriodeId] = useState('');
   const [classes, setClasses] = useState([]);
   const [classeId, setClasseId] = useState('');
-  const [enfants, setEnfants] = useState([]);
-  const [eleveId, setEleveId] = useState('');
+  const { enfant } = useEnfant();
+  // Un élève voit son bulletin ; un parent, celui de l'enfant consulté.
+  const eleveId = estPersonnel ? '' : String(enfant?.id ?? utilisateur.id);
   const [bulletins, setBulletins] = useState([]);
   const [detail, setDetail] = useState(null);
   const [erreur, setErreur] = useState('');
@@ -39,7 +37,7 @@ function Bulletins() {
     let annule = false;
     const secondaire = estPersonnel
       ? eduramApi.classes().catch(() => [])
-      : eduramApi.notes.eleves().catch(() => []);
+      : Promise.resolve([]);
 
     Promise.all([eduramApi.bulletins.periodes(), secondaire])
       .then(([listePeriodes, seconde]) => {
@@ -51,11 +49,6 @@ function Bulletins() {
         if (estPersonnel) {
           setClasses(seconde);
           setClasseId(seconde[0] ? String(seconde[0].Id) : '');
-        } else if (utilisateur.role === ROLES.ELEVE) {
-          setEleveId(String(utilisateur.id));
-        } else {
-          setEnfants(seconde);
-          setEleveId(seconde[0] ? String(seconde[0].Id) : '');
         }
       })
       .catch((err) => {
@@ -68,7 +61,7 @@ function Bulletins() {
     return () => {
       annule = true;
     };
-  }, [estPersonnel, utilisateur.id, utilisateur.role]);
+  }, [estPersonnel]);
 
   const chargerBulletinEleve = useCallback(async () => {
     setChargement(true);
@@ -220,30 +213,14 @@ function Bulletins() {
             </button>
           </>
         ) : (
-          <>
-            {utilisateur.role === ROLES.PARENT && (
-              <label className="bulletin-champ">
-                Enfant
-                <select value={eleveId} onChange={(e) => setEleveId(e.target.value)}>
-                  {enfants.length === 0 && <option value="">Aucun enfant rattaché</option>}
-                  {enfants.map((e) => (
-                    <option key={e.Id} value={e.Id}>
-                      {nomComplet(e)}
-                      {e.ClasseNom ? ` - ${e.ClasseNom}` : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <button
-              type="button"
-              className="btn btn-accent"
-              onClick={() => telechargerAnnuel(eleveId)}
-              disabled={!eleveId}
-            >
-              Imprimer le bulletin officiel
-            </button>
-          </>
+          <button
+            type="button"
+            className="btn btn-accent"
+            onClick={() => telechargerAnnuel(eleveId)}
+            disabled={!eleveId}
+          >
+            Imprimer le bulletin officiel
+          </button>
         )}
       </div>
 

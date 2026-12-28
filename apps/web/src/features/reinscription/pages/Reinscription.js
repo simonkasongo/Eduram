@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { eduramApi, mapDemandeReinscription } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, STATUTS_REINSCRIPTION } from '../../../shared/rbac';
 import CarteDemande from '../components/CarteDemande';
@@ -20,6 +21,7 @@ const FILTRES = [
 function Reinscription() {
   const { utilisateur } = useAuth();
   const peutGerer = (utilisateur.permissions || []).includes(PERMISSIONS.REINSCRIPTION_MANAGE);
+  const { enfant } = useEnfant();
   const [demandes, setDemandes] = useState([]);
   const [classes, setClasses] = useState([]);
   const [campagnes, setCampagnes] = useState([]);
@@ -46,7 +48,9 @@ function Reinscription() {
       const liste = Array.isArray(reponseDemandes)
         ? reponseDemandes
         : reponseDemandes?.demandes || [];
-      setDemandes(liste.map(mapDemandeReinscription));
+      setDemandes(
+        liste.map(mapDemandeReinscription).filter((d) => !enfant || d.eleveId === enfant.id)
+      );
       setClasses(reponseDemandes?.classes || []);
       setCampagnes(reponseCampagnes?.campagnes || []);
       setAnnees(reponseCampagnes?.annees || []);
@@ -129,12 +133,12 @@ function Reinscription() {
       <header className="app-page-header">
         <p className="app-page-eyebrow">Familles et finances</p>
         <h1 className="app-page-title">
-          {peutGerer ? 'Réinscriptions' : 'Réinscription de mes enfants'}
+          {peutGerer ? 'Réinscriptions' : `Réinscription de ${enfant?.nom || 'mes enfants'}`}
         </h1>
         <p className="app-page-subtitle">
           {peutGerer
             ? 'Ouverture de la campagne et validation des confirmations des familles ; chaque validation crée l’inscription de l’année suivante.'
-            : 'Confirmez la poursuite de la scolarité de chaque enfant, ou signalez un départ, avant la date limite.'}
+            : 'Confirmez la poursuite de la scolarité de votre enfant, ou signalez un départ, avant la date limite.'}
         </p>
       </header>
 

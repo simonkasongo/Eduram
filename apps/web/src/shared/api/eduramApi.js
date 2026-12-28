@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchTexte } from './client';
+import { apiFetch, apiFetchFichier, apiFetchTexte } from './client';
 import { enfiler, envoyerOuEnfiler, estErreurReseau, estHorsLigne } from '../offline/fileLocale';
 
 /** Sérialise un objet de filtres en chaîne de requête, en ignorant les vides. */
@@ -46,7 +46,9 @@ export const eduramApi = {
   },
 
   etablissementCourant: () => apiFetch('/etablissements/courant'),
-  tableauDeBord: () => apiFetch('/etablissements/tableau-de-bord'),
+  /** `eleveId` : pour un parent, les indicateurs de l'enfant consulté. */
+  tableauDeBord: (params = {}) =>
+    apiFetch(`/etablissements/tableau-de-bord${chaineRequete(params)}`),
 
   classes: () => apiFetch('/etablissements/classes'),
 
@@ -199,8 +201,12 @@ export const eduramApi = {
         method: 'POST',
         body: JSON.stringify(payload),
       }),
-    detacher: (eleveId) =>
-      apiFetch(`/parents/rattachements/${eleveId}`, { method: 'DELETE' }),
+    /** Le retrait d'un enfant est décidé par l'administration. */
+    demanderRetrait: (payload) =>
+      apiFetch('/parents/retraits', { method: 'POST', body: JSON.stringify(payload) }),
+    retraits: () => apiFetch('/parents/retraits'),
+    traiterRetrait: (id, payload) =>
+      apiFetch(`/parents/retraits/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   },
 
   /** Justification d'absence : demande du tuteur, validation par l'école. */
@@ -214,6 +220,7 @@ export const eduramApi = {
         method: 'POST',
         body: JSON.stringify(payload),
       }),
+    piece: (id) => apiFetchFichier(`/absences/justifications/${id}/piece`),
     traiter: (id, payload) =>
       apiFetch(`/absences/justifications/${id}`, {
         method: 'PUT',
@@ -445,6 +452,14 @@ export function mapFacture(row) {
     dateEcheance: row.DateEcheance,
     fraisLibelle: row.FraisLibelle,
     eleveNom: [row.ElevePrenom, row.EleveNom].filter(Boolean).join(' '),
+    trimestres: (row.Tranches || []).map((t) => ({
+      numero: t.Numero,
+      montantDu: Number(t.MontantDu),
+      montantPaye: Number(t.MontantPaye),
+      solde: Number(t.Solde),
+      statut: t.Statut,
+      dateEcheance: t.DateEcheance,
+    })),
     paiements: (row.Paiements || []).map((p) => mapPaiement(p, devise)),
   };
 }
@@ -506,6 +521,20 @@ export function mapEnfant(row) {
     lienParente: row.LienParente,
     dateNaissance: row.DateNaissance,
     statutScolaire: row.StatutScolaire,
+    retraitDemandeLe: row.RetraitDemandeLe || null,
+  };
+}
+
+export function mapRetrait(row) {
+  return {
+    id: row.Id,
+    eleveNom: nomComplet(row.ElevePrenom, row.EleveNom, row.ElevePostnom),
+    classeNom: row.ClasseNom,
+    lienParente: row.LienParente,
+    parentNom: nomComplet(row.ParentPrenom, row.ParentNom, row.ParentPostnom),
+    parentTelephone: row.ParentTelephone,
+    motif: row.Motif,
+    dateDemande: row.DateDemande,
   };
 }
 
@@ -522,6 +551,7 @@ export function mapJustification(row) {
     dateFin: row.DateFin,
     statut: row.Statut,
     pieceJointeUrl: row.PieceJointeUrl,
+    pieceNom: row.PieceNom || null,
     commentaireEcole: row.CommentaireEcole,
     dateDemande: row.DateDemande,
     dateTraitement: row.DateTraitement,

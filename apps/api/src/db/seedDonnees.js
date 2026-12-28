@@ -133,6 +133,8 @@ export async function nettoyerBase() {
     DELETE FROM dbo.TauxChange;
     DELETE FROM dbo.OperateurPaiement;
     DELETE FROM dbo.Bulletin;
+    DELETE FROM dbo.PieceJustificative;
+    DELETE FROM dbo.DemandeRetraitEnfant;
     DELETE FROM dbo.DemandeJustification;
     DELETE FROM dbo.DemandeReinscription;
     DELETE FROM dbo.CampagneReinscription;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import {
   eduramApi,
   mapDeclenchement,
@@ -45,6 +46,7 @@ function Discipline() {
   const [declenchements, setDeclenchements] = useState([]);
   const [protocoles, setProtocoles] = useState([]);
   const [portrait, setPortrait] = useState(PORTRAIT_VIDE);
+  const { enfant } = useEnfant();
   const [eleves, setEleves] = useState([]);
   const [classes, setClasses] = useState([]);
   const [filtreClasse, setFiltreClasse] = useState('');
@@ -80,8 +82,10 @@ function Discipline() {
         peutEcrire ? eduramApi.soi.descripteurs() : Promise.resolve([]),
         peutEcrire ? eduramApi.notes.eleves().catch(() => []) : Promise.resolve([]),
       ]);
-      setObservations(obs.map(mapObservation));
-      setInterventions(interv.map(mapIntervention));
+      // Un parent ne voit que l'enfant qu'il consulte.
+      const concerne = (ligne) => !enfant || ligne.eleveId === enfant.id;
+      setObservations(obs.map(mapObservation).filter(concerne));
+      setInterventions(interv.map(mapIntervention).filter(concerne));
       setDescripteurs(desc);
       setEleves(elevesRows);
 

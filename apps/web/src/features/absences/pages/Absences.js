@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import {
   eduramApi,
-  mapEnfant,
   mapJustification,
   mapPresence,
 } from '../../../shared/api/eduramApi';
@@ -37,7 +37,7 @@ function Absences() {
 
   const [justifications, setJustifications] = useState([]);
   const [aJustifier, setAJustifier] = useState([]);
-  const [enfants, setEnfants] = useState([]);
+  const { enfant } = useEnfant();
   const [filtreStatut, setFiltreStatut] = useState(STATUTS_JUSTIFICATION.EN_ATTENTE);
   const [absenceSelectionnee, setAbsenceSelectionnee] = useState(null);
   const [formulaireOuvert, setFormulaireOuvert] = useState(false);
@@ -50,20 +50,21 @@ function Absences() {
     setChargement(true);
     setErreur('');
     try {
-      const [demandes, absences, mesEnfants] = await Promise.all([
+      const [demandes, absences] = await Promise.all([
         eduramApi.absences.justifications(peutValider ? { statut } : {}),
         peutJustifier ? eduramApi.absences.aJustifier() : Promise.resolve([]),
-        peutJustifier ? eduramApi.parents.mesEnfants() : Promise.resolve([]),
       ]);
-      setJustifications(demandes.map(mapJustification));
+      const concerne = (ligne) => !enfant || ligne.eleveId === enfant.id;
+      setJustifications(demandes.map(mapJustification).filter(concerne));
       setAJustifier(
-        absences.map((row) => ({
-          ...mapPresence(row),
-          presenceId: row.PresenceId,
-          classeNom: row.ClasseNom,
-        }))
+        absences
+          .map((row) => ({
+            ...mapPresence(row),
+            presenceId: row.PresenceId,
+            classeNom: row.ClasseNom,
+          }))
+          .filter(concerne)
       );
-      setEnfants(mesEnfants.map(mapEnfant));
     } catch (err) {
       setErreur(err.message);
     } finally {
@@ -99,6 +100,21 @@ function Absences() {
       setErreur(err.message);
     } finally {
       setEnvoi(false);
+    }
+  };
+
+  const ouvrirPiece = async ({ id }) => {
+    setErreur('');
+    // Ouvert avant l'attente, sinon le navigateur bloque la fenêtre.
+    const fenetre = window.open('', '_blank');
+    try {
+      const adresse = URL.createObjectURL(await eduramApi.absences.piece(id));
+      if (fenetre) fenetre.location = adresse;
+      else setErreur('Autorisez les fenêtres surgissantes pour voir la pièce jointe.');
+      window.setTimeout(() => URL.revokeObjectURL(adresse), 60_000);
+    } catch (err) {
+      fenetre?.close();
+      setErreur(err.message);
     }
   };
 
@@ -159,10 +175,10 @@ function Absences() {
                     rowKey="presenceId"
                     rows={aJustifier}
                     columns={[
-                      { key: 'eleveNom', header: 'Élève', primary: true },
                       {
                         key: 'date',
                         header: 'Date',
+                        primary: true,
                         nowrap: true,
                         render: (l) => formaterDate(l.datePresence),
                       },
@@ -195,21 +211,15 @@ function Absences() {
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => ouvrirFormulaire(null)}
-                    disabled={enfants.length === 0}
                   >
                     Annoncer une absence à venir
                   </button>
-                  {enfants.length === 0 && (
-                    <span className="absences-annonce-note">
-                      Rattachez d’abord un enfant depuis « Mes enfants ».
-                    </span>
-                  )}
                 </div>
 
                 {formulaireOuvert && (
                   <FormulaireJustification
                     key={absenceSelectionnee?.presenceId || 'annonce'}
-                    enfants={enfants}
+                    enfant={enfant}
                     absence={absenceSelectionnee}
                     onEnvoyer={envoyerDemande}
                     onAnnuler={fermerFormulaire}
@@ -228,6 +238,7 @@ function Absences() {
                       <CarteJustification
                         key={justification.id}
                         justification={justification}
+                        onOuvrirPiece={ouvrirPiece}
                       />
                     ))}
                   </div>
@@ -264,6 +275,7 @@ function Absences() {
                       key={justification.id}
                       justification={justification}
                       onTraiter={traiterDemande}
+                      onOuvrirPiece={ouvrirPiece}
                       enCours={envoi}
                     />
                   ))}

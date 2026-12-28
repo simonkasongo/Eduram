@@ -50,7 +50,11 @@ router.get(
   async (req, res, next) => {
     try {
       if (req.utilisateur.role === ROLES.SUPER_ADMIN) return res.json({ indicateurs: [] });
-      return res.json({ indicateurs: await indicateursTableauDeBord(req.utilisateur) });
+      return res.json({
+        indicateurs: await indicateursTableauDeBord(req.utilisateur, {
+          eleveId: Number(req.query.eleveId) || null,
+        }),
+      });
     } catch (err) {
       return next(err);
     }

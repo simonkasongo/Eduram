@@ -202,8 +202,10 @@ router.get('/', exigerPermissions(...LECTURE_RESSOURCES), async (req, res, next)
         JOIN dbo.ProfilEleve pe ON pe.ClasseActuelleId = rc.ClasseId
         JOIN dbo.ParentEleve lien ON lien.EleveId = pe.UtilisateurId
         WHERE rc.RessourceId = r.Id AND lien.ParentId = ? AND rc.VisibleParents = 1
+          ${req.query.eleveId ? 'AND lien.EleveId = ?' : ''}
       )`);
       parametres.push(id);
+      if (req.query.eleveId) parametres.push(Number(req.query.eleveId) || 0);
     } else if (role === ROLES.ENSEIGNANT) {
       conditions.push(`(r.ProprietaireId = ? OR dr.Portee = N'etablissement')`);
       parametres.push(id);

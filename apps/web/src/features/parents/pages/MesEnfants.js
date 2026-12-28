@@ -1,47 +1,51 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { eduramApi, mapEnfant } from '../../../shared/api/eduramApi';
 import {
   Alert,
+  Badge,
   Button,
-  ConfirmDialog,
   EmptyState,
   Field,
   Input,
   LoadingState,
+  Modal,
   PageHeader,
   Section,
+  Textarea,
   useToast,
 } from '../../../shared/components/ui';
 import { IconParent } from '../../../shared/components/icons/Icons';
+import { formaterDate } from '../../../shared/utils/dates';
 import './MesEnfants.css';
 
 const FORMULAIRE_VIDE = { matricule: '', dateNaissance: '' };
 
+/** Accueil du parent : il choisit l'enfant dont il veut consulter les modules. */
 function MesEnfants() {
-  const [enfants, setEnfants] = useState([]);
+  const { enfant: choisi, enfants, erreur: erreurListe, choisir, recharger } = useEnfant();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const toast = useToast();
   const [formulaire, setFormulaire] = useState(FORMULAIRE_VIDE);
   const [erreur, setErreur] = useState('');
-  const toast = useToast();
-  const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
   const [aRetirer, setARetirer] = useState(null);
-  const [retraitEnCours, setRetraitEnCours] = useState(false);
-
-  const charger = async () => {
-    try {
-      const rows = await eduramApi.parents.mesEnfants();
-      setEnfants(rows.map(mapEnfant));
-    } catch (err) {
-      setErreur(err.message);
-    } finally {
-      setChargement(false);
-    }
-  };
+  const [motif, setMotif] = useState('');
+  const [erreurRetrait, setErreurRetrait] = useState('');
+  const [demandeEnCours, setDemandeEnCours] = useState(false);
 
   useEffect(() => {
-    charger();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    recharger();
+  }, [recharger]);
+
+  const consulter = (enfant) => {
+    choisir(enfant);
+    // La page demandée avant le choix (lien d'une notification, favori), sinon l'accueil.
+    const depuis = state?.depuis;
+    navigate(depuis?.pathname ? `${depuis.pathname}${depuis.search || ''}` : '/tableau-de-bord');
+  };
 
   const rattacher = async (evenement) => {
     evenement.preventDefault();
@@ -49,7 +53,7 @@ function MesEnfants() {
     setEnvoi(true);
     try {
       const enfant = mapEnfant(await eduramApi.parents.rattacher(formulaire));
-      setEnfants((precedents) => [...precedents, enfant]);
+      await recharger();
       setFormulaire(FORMULAIRE_VIDE);
       toast.success(`${enfant.nom} est désormais rattaché à votre compte.`);
     } catch (err) {
@@ -59,34 +63,46 @@ function MesEnfants() {
     }
   };
 
-  const detacher = async () => {
-    const enfant = aRetirer;
-    setErreur('');
-    setRetraitEnCours(true);
+  const ouvrirRetrait = (enfant) => {
+    setMotif('');
+    setErreurRetrait('');
+    setARetirer(enfant);
+  };
+
+  const demanderRetrait = async () => {
+    setErreurRetrait('');
+    setDemandeEnCours(true);
     try {
-      await eduramApi.parents.detacher(enfant.id);
-      setEnfants((precedents) => precedents.filter((e) => e.id !== enfant.id));
-      toast.success(`${enfant.nom} a été retiré de votre compte.`);
-    } catch (err) {
-      setErreur(err.message);
-    } finally {
-      setRetraitEnCours(false);
+      await eduramApi.parents.demanderRetrait({
+        eleveId: aRetirer.id,
+        motif: motif.trim() || undefined,
+      });
+      await recharger();
+      toast.success('Demande envoyée. L’administration vous répondra dans l’application.');
       setARetirer(null);
+    } catch (err) {
+      setErreurRetrait(err.message);
+    } finally {
+      setDemandeEnCours(false);
     }
   };
 
   return (
     <div className="mes-enfants-page app-page">
       <PageHeader
-        eyebrow="Familles et finances"
+        eyebrow="Espace parent"
         title="Mes enfants"
-        subtitle="Rattachez chaque enfant à votre compte pour suivre ses résultats, ses absences et ses frais scolaires."
+        subtitle={
+          enfants?.length
+            ? 'Choisissez l’enfant dont vous voulez consulter les notes, l’agenda, les absences et les frais.'
+            : 'Rattachez chaque enfant à votre compte pour suivre sa scolarité.'
+        }
       />
 
-      {erreur && <Alert tone="danger">{erreur}</Alert>}
+      {(erreur || erreurListe) && <Alert tone="danger">{erreur || erreurListe}</Alert>}
 
-      {chargement ? (
-        <LoadingState label="Chargement de vos enfants…" variant="cards" count={2} />
+      {!enfants ? (
+        !erreurListe && <LoadingState label="Chargement de vos enfants…" variant="cards" count={2} />
       ) : enfants.length === 0 ? (
         <EmptyState
           icon={<IconParent size={28} />}
@@ -96,15 +112,22 @@ function MesEnfants() {
       ) : (
         <div className="mes-enfants-liste">
           {enfants.map((enfant) => (
-            <article key={enfant.id} className="carte-enfant">
+            <article
+              key={enfant.id}
+              className={`carte-enfant${choisi?.id === enfant.id ? ' carte-enfant-choisi' : ''}`}
+            >
               <div className="carte-enfant-entete">
                 <div>
                   <span className="carte-enfant-lien">{enfant.lienParente || 'tuteur'}</span>
-                  <h2 className="carte-enfant-nom">{enfant.nom}</h2>
+                  <h2 className="carte-enfant-nom">
+                    <button type="button" className="carte-enfant-ouvrir" onClick={() => consulter(enfant)}>
+                      {enfant.nom}
+                    </button>
+                  </h2>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => setARetirer(enfant)}>
-                  Retirer
-                </Button>
+                <span className="carte-enfant-fleche" aria-hidden="true">
+                  →
+                </span>
               </div>
               <dl className="carte-enfant-infos">
                 <div>
@@ -115,15 +138,18 @@ function MesEnfants() {
                   <dt>Classe</dt>
                   <dd>{enfant.classeNom || 'Non affecté'}</dd>
                 </div>
-                <div>
-                  <dt>Niveau</dt>
-                  <dd>{enfant.niveau || '-'}</dd>
-                </div>
-                <div>
-                  <dt>Statut</dt>
-                  <dd>{enfant.statutScolaire || '-'}</dd>
-                </div>
               </dl>
+              <div className="carte-enfant-pied">
+                {enfant.retraitDemandeLe ? (
+                  <Badge tone="warning">
+                    Retrait demandé le {formaterDate(enfant.retraitDemandeLe)}, en attente de l’école
+                  </Badge>
+                ) : (
+                  <Button variant="ghost" size="sm" onClick={() => ouvrirRetrait(enfant)}>
+                    Demander le retrait
+                  </Button>
+                )}
+              </div>
             </article>
           ))}
         </div>
@@ -160,16 +186,33 @@ function MesEnfants() {
         </form>
       </Section>
 
-      <ConfirmDialog
+      <Modal
         open={Boolean(aRetirer)}
-        tone="danger"
-        title={aRetirer ? `Retirer ${aRetirer.nom} de votre compte ?` : ''}
-        description="Vous ne verrez plus ses notes, absences ni son état de compte. Vous pourrez le rattacher à nouveau avec son matricule."
-        confirmLabel="Retirer"
-        loading={retraitEnCours}
-        onConfirm={detacher}
-        onCancel={() => setARetirer(null)}
-      />
+        onClose={demandeEnCours ? () => {} : () => setARetirer(null)}
+        size="sm"
+        title={aRetirer ? `Demander le retrait de ${aRetirer.nom} ?` : ''}
+        description="L’administration de l’école examinera votre demande. L’enfant reste sur votre compte jusqu’à son accord."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setARetirer(null)} disabled={demandeEnCours}>
+              Annuler
+            </Button>
+            <Button onClick={demanderRetrait} loading={demandeEnCours}>
+              Envoyer la demande
+            </Button>
+          </>
+        }
+      >
+        {erreurRetrait && <Alert tone="danger">{erreurRetrait}</Alert>}
+        <Field label="Motif (facultatif)">
+          <Textarea
+            rows={3}
+            maxLength={500}
+            value={motif}
+            onChange={(e) => setMotif(e.target.value)}
+          />
+        </Field>
+      </Modal>
     </div>
   );
 }

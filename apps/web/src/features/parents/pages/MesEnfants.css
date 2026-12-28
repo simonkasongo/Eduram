@@ -70,3 +70,69 @@
 .mes-enfants-formulaire .ui-field {
   flex: 1 1 220px;
 }
+
+/* Toute la carte ouvre l'espace de l'enfant ; le pied garde ses propres actions. */
+.carte-enfant {
+  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.carte-enfant:hover,
+.carte-enfant:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md, var(--shadow-sm));
+}
+
+.carte-enfant-choisi {
+  border-color: var(--color-primary);
+}
+
+.carte-enfant-ouvrir {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.carte-enfant-ouvrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+
+.carte-enfant-ouvrir:focus-visible {
+  outline: none;
+}
+
+.carte-enfant-ouvrir:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.carte-enfant-fleche {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.carte-enfant-pied {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 14px;
+}
+
+.carte-enfant-pied .btn,
+.carte-enfant-pied button {
+  margin-left: -12px;
+}
+
+.carte-enfant-pied .ui-badge {
+  border-radius: var(--radius-sm);
+  white-space: normal;
+}

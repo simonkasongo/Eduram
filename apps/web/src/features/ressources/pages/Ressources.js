@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { useEnfant } from '../../../app/providers/EnfantProvider';
 import { eduramApi, mapRessource } from '../../../shared/api/eduramApi';
 import { PERMISSIONS, roleAPermission } from '../../../shared/rbac';
 import CarteRessource from '../components/CarteRessource';
@@ -24,6 +25,8 @@ function versRessource(ligne) {
 
 function Ressources() {
   const { utilisateur } = useAuth();
+  const { enfant } = useEnfant();
+  const enfantId = enfant?.id;
   const peutEcrire = roleAPermission(utilisateur.role, PERMISSIONS.RESSOURCES_WRITE);
 
   const [ressources, setRessources] = useState([]);
@@ -44,7 +47,7 @@ function Ressources() {
   useEffect(() => {
     let annule = false;
     Promise.all([
-      eduramApi.ressources.lister(),
+      eduramApi.ressources.lister({ eleveId: enfantId }),
       eduramApi.ressources.dossiers().catch(() => []),
       peutEcrire ? eduramApi.classes().catch(() => []) : Promise.resolve([]),
       peutEcrire ? eduramApi.enseignants.cours().catch(() => []) : Promise.resolve([]),
@@ -65,7 +68,7 @@ function Ressources() {
     return () => {
       annule = true;
     };
-  }, [peutEcrire]);
+  }, [peutEcrire, enfantId]);
 
   const ajouter = async (payload) => {
     try {

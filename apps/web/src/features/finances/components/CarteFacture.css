@@ -68,3 +68,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.carte-facture-trimestres {
+  margin-top: 1rem;
+}

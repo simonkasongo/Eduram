@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-route
 import PropTypes from 'prop-types';
 import { AuthProvider, useAuth } from './providers/AuthProvider';
 import { ModulesProvider } from './providers/ModulesProvider';
+import { EnfantProvider } from './providers/EnfantProvider';
 import RouteProtegee from './routes/RouteProtegee';
 import Navbar from '../shared/components/layout/Navbar';
 import Footer from '../shared/components/layout/Footer';
@@ -66,169 +67,171 @@ function App() {
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <ModulesProvider>
-            <Coquille>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/connexion" element={<Login />} />
-                <Route path="/demande-ouverture" element={<DemandeOuverture />} />
-                {/* Anciennes adresses d’inscription : redirigées vers la demande d’ouverture */}
-                <Route
-                  path="/ecole/inscription"
-                  element={<Navigate to="/demande-ouverture" replace />}
-                />
-                <Route
-                  path="/rejoindre"
-                  element={<Navigate to="/demande-ouverture" replace />}
-                />
-                <Route
-                  path="/tableau-de-bord"
-                  element={
-                    <RouteProtegee>
-                      <Dashboard />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/notes"
-                  element={
-                    <RouteProtegee>
-                      <Notes />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/devoirs"
-                  element={
-                    <RouteProtegee>
-                      <Devoirs />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/presences"
-                  element={
-                    <RouteProtegee>
-                      <Presences />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/communication"
-                  element={
-                    <RouteProtegee>
-                      <Communication />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/finances"
-                  element={
-                    <RouteProtegee>
-                      <Finances />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/enseignants"
-                  element={
-                    <RouteProtegee>
-                      <Enseignants />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/agenda"
-                  element={
-                    <RouteProtegee>
-                      <Agenda />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/ressources"
-                  element={
-                    <RouteProtegee>
-                      <Ressources />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/bulletins"
-                  element={
-                    <RouteProtegee>
-                      <Bulletins />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/absences"
-                  element={
-                    <RouteProtegee>
-                      <Absences />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/discipline"
-                  element={
-                    <RouteProtegee>
-                      <Discipline />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/reinscription"
-                  element={
-                    <RouteProtegee>
-                      <Reinscription />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/mes-enfants"
-                  element={
-                    <RouteProtegee>
-                      <MesEnfants />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/administration/comptes"
-                  element={
-                    <RouteProtegee>
-                      <Comptes />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/administration/modules"
-                  element={
-                    <RouteProtegee>
-                      <ModulesEtablissement />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/administration/demandes"
-                  element={
-                    <RouteProtegee>
-                      <DemandesOuverture />
-                    </RouteProtegee>
-                  }
-                />
-                <Route
-                  path="/mon-compte"
-                  element={
-                    <RouteProtegee>
-                      <MonCompte />
-                    </RouteProtegee>
-                  }
-                />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Coquille>
-          </ModulesProvider>
+          <EnfantProvider>
+            <ModulesProvider>
+              <Coquille>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/connexion" element={<Login />} />
+                  <Route path="/demande-ouverture" element={<DemandeOuverture />} />
+                  {/* Anciennes adresses d’inscription : redirigées vers la demande d’ouverture */}
+                  <Route
+                    path="/ecole/inscription"
+                    element={<Navigate to="/demande-ouverture" replace />}
+                  />
+                  <Route
+                    path="/rejoindre"
+                    element={<Navigate to="/demande-ouverture" replace />}
+                  />
+                  <Route
+                    path="/tableau-de-bord"
+                    element={
+                      <RouteProtegee>
+                        <Dashboard />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/notes"
+                    element={
+                      <RouteProtegee>
+                        <Notes />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/devoirs"
+                    element={
+                      <RouteProtegee>
+                        <Devoirs />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/presences"
+                    element={
+                      <RouteProtegee>
+                        <Presences />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/communication"
+                    element={
+                      <RouteProtegee>
+                        <Communication />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/finances"
+                    element={
+                      <RouteProtegee>
+                        <Finances />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/enseignants"
+                    element={
+                      <RouteProtegee>
+                        <Enseignants />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/agenda"
+                    element={
+                      <RouteProtegee>
+                        <Agenda />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/ressources"
+                    element={
+                      <RouteProtegee>
+                        <Ressources />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/bulletins"
+                    element={
+                      <RouteProtegee>
+                        <Bulletins />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/absences"
+                    element={
+                      <RouteProtegee>
+                        <Absences />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/discipline"
+                    element={
+                      <RouteProtegee>
+                        <Discipline />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/reinscription"
+                    element={
+                      <RouteProtegee>
+                        <Reinscription />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/mes-enfants"
+                    element={
+                      <RouteProtegee>
+                        <MesEnfants />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/administration/comptes"
+                    element={
+                      <RouteProtegee>
+                        <Comptes />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/administration/modules"
+                    element={
+                      <RouteProtegee>
+                        <ModulesEtablissement />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/administration/demandes"
+                    element={
+                      <RouteProtegee>
+                        <DemandesOuverture />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route
+                    path="/mon-compte"
+                    element={
+                      <RouteProtegee>
+                        <MonCompte />
+                      </RouteProtegee>
+                    }
+                  />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Coquille>
+            </ModulesProvider>
+          </EnfantProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

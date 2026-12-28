@@ -851,3 +851,172 @@ test('fiches élève et parent : corrigées par le secrétariat, contrôlées av
     404
   );
 });
+
+/** Élève de la première classe de Boboto, avec le compte de son parent. */
+async function creerFamilleTest(secretaire) {
+  const classes = (await getAvecToken(server, '/api/etablissements/classes', secretaire)).body;
+  const id = unique();
+  const email = `famille.${id}@eduram.cd`;
+  const eleve = await postAvecToken(server, '/api/users/eleves', secretaire, {
+    matricule: `FAM-${id}`,
+    nom: 'Famille',
+    prenom: 'Enfant',
+    email: `enfant.${id}@eduram.cd`,
+    classeId: classes[0].Id,
+    tuteur: { nom: 'Famille', prenom: 'Parent', telephone: `+24383${id.slice(-7)}`, email },
+  });
+  assert.equal(eleve.status, 201);
+  const eleveId = eleve.body.utilisateur.Id;
+  const parent = await postAvecToken(server, '/api/users/parents', secretaire, { eleveId });
+  assert.equal(parent.status, 201);
+  const connexion = await fetch(`http://127.0.0.1:${server.address().port}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identifiant: email, motDePasse: parent.body.motDePasseTemporaire }),
+  });
+  assert.equal(connexion.status, 200);
+  return { eleveId, parent: (await connexion.json()).token };
+}
+
+async function putAvecToken(chemin, token, corps) {
+  const res = await fetch(`http://127.0.0.1:${server.address().port}${chemin}`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corps),
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+test('retrait d’un enfant : demandé par le parent, décidé par l’administration', async () => {
+  const secretaire = (await login(server, 'secretaire.boboto@eduram.cd')).body.token;
+  const { eleveId, parent } = await creerFamilleTest(secretaire);
+  const mesEnfants = async () => (await getAvecToken(server, '/api/parents/mes-enfants', parent)).body;
+  const enAttente = async () =>
+    (await getAvecToken(server, '/api/parents/retraits', secretaire)).body.find((d) => d.EleveId === eleveId);
+
+  // Plus de retrait direct.
+  const direct = await fetch(
+    `http://127.0.0.1:${server.address().port}/api/parents/rattachements/${eleveId}`,
+    { method: 'DELETE', headers: { Authorization: `Bearer ${parent}` } }
+  );
+  assert.equal(direct.status, 404);
+
+  const demande = await postAvecToken(server, '/api/parents/retraits', parent, { eleveId, motif: 'Essai' });
+  assert.equal(demande.status, 201);
+  assert.ok(demande.body.RetraitDemandeLe);
+  assert.equal((await postAvecToken(server, '/api/parents/retraits', parent, { eleveId })).status, 409);
+  assert.equal((await mesEnfants()).length, 1, 'l’enfant reste rattaché pendant l’examen');
+
+  // Ni le parent, ni un autre parent, ni une autre école ne peuvent décider.
+  const { Id } = await enAttente();
+  const accepter = { statut: 'acceptee' };
+  assert.equal((await putAvecToken(`/api/parents/retraits/${Id}`, parent, accepter)).status, 403);
+  const autreParent = (await login(server, 'parent.boboto@eduram.cd')).body.token;
+  assert.equal((await postAvecToken(server, '/api/parents/retraits', autreParent, { eleveId })).status, 404);
+  const malula = (await login(server, 'directeur.malula@eduram.cd')).body.token;
+  assert.equal((await putAvecToken(`/api/parents/retraits/${Id}`, malula, accepter)).status, 404);
+
+  const refus = await putAvecToken(`/api/parents/retraits/${Id}`, secretaire, { statut: 'refusee' });
+  assert.equal(refus.status, 200);
+  assert.equal((await mesEnfants())[0].RetraitDemandeLe, null);
+
+  assert.equal((await postAvecToken(server, '/api/parents/retraits', parent, { eleveId })).status, 201);
+  const seconde = await enAttente();
+  assert.equal((await putAvecToken(`/api/parents/retraits/${seconde.Id}`, secretaire, accepter)).status, 200);
+  assert.deepEqual(await mesEnfants(), []);
+  assert.equal((await putAvecToken(`/api/parents/retraits/${seconde.Id}`, secretaire, accepter)).status, 404);
+  const notifs = (await getAvecToken(server, '/api/communication/notifications', parent)).body;
+  assert.equal(notifs.filter((n) => n.Type === 'retrait_traite').length, 2);
+});
+
+test('justificatif : fichier joint contrôlé, lisible par la famille et l’école seulement', async () => {
+  const secretaire = (await login(server, 'secretaire.boboto@eduram.cd')).body.token;
+  const { eleveId, parent } = await creerFamilleTest(secretaire);
+  const demander = (extra) =>
+    postAvecToken(server, '/api/absences/justifications', parent, {
+      eleveId,
+      categorie: 'maladie',
+      motif: 'Grippe',
+      dateDebut: jourLocal(1),
+      dateFin: jourLocal(1),
+      ...extra,
+    });
+  const piece = (octets, nom) => ({ piece: { nom, contenu: Buffer.from(octets).toString('base64') } });
+
+  assert.equal((await demander(piece('<script>alert(1)</script>', 'certificat.pdf'))).status, 400);
+  assert.equal((await demander({ pieceJointeUrl: 'javascript:alert(1)' })).status, 400);
+  const lourd = Buffer.alloc(3 * 1024 * 1024 + 1);
+  lourd.write('%PDF-1.4');
+  assert.equal((await demander(piece(lourd, 'lourd.pdf'))).status, 413);
+  assert.equal((await demander(piece(Buffer.alloc(5 * 1024 * 1024), 'enorme.pdf'))).status, 413);
+
+  // La plus grande taille admise passe, au-delà de la limite JSON habituelle.
+  const fichier = lourd.subarray(0, 3 * 1024 * 1024);
+  const cree = await demander(piece(fichier, '../Certificat médical.exe'));
+  assert.equal(cree.status, 201, cree.body?.message);
+  const liste = (await getAvecToken(server, '/api/absences/justifications', parent)).body;
+  assert.equal(liste.length, 1, 'aucune demande n’est née des envois refusés');
+  assert.equal(liste[0].PieceNom, 'Certificat médical.pdf');
+  assert.ok(!('Contenu' in liste[0]));
+
+  const lire = async (token) =>
+    fetch(`http://127.0.0.1:${server.address().port}/api/absences/justifications/${cree.body.Id}/piece`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  for (const token of [parent, secretaire]) {
+    const recu = await lire(token);
+    assert.equal(recu.status, 200);
+    assert.equal(recu.headers.get('content-type'), 'application/pdf');
+    assert.ok(Buffer.from(await recu.arrayBuffer()).equals(fichier));
+  }
+  for (const [email, statut] of [
+    ['parent.boboto@eduram.cd', 404],
+    ['directeur.malula@eduram.cd', 404],
+    ['eleve.boboto@eduram.cd', 403],
+  ]) {
+    assert.equal((await lire((await login(server, email)).body.token)).status, statut, email);
+  }
+});
+
+test('agenda : le parent reçoit l’assiduité de son enfant, pas les autres rôles', async () => {
+  const secretaire = (await login(server, 'secretaire.boboto@eduram.cd')).body.token;
+  const discipline = (await login(server, 'discipline.boboto@eduram.cd')).body.token;
+  const { eleveId, parent } = await creerFamilleTest(secretaire);
+  const appel = (await getAvecToken(server, '/api/presences/saisie', discipline)).body;
+  const { classeId } = appel.eleves.find((e) => e.id === eleveId);
+  const date = jourLocal(-1);
+  const saisi = await postAvecToken(server, '/api/presences', discipline, {
+    classeId,
+    datePresence: date,
+    lignes: [{ eleveId, statut: 'absent' }],
+  });
+  assert.equal(saisi.status, 201);
+
+  const semaine = (token) => getAvecToken(server, `/api/agenda/semaine?date=${date}&eleveId=${eleveId}`, token);
+  const { presences } = (await semaine(parent)).body;
+  assert.deepEqual(
+    presences.map((p) => [String(p.DatePresence).slice(0, 10), p.Statut]),
+    [[date, 'absent']]
+  );
+  assert.equal((await semaine(secretaire)).body.presences, null);
+});
+
+test('minerval : la facture annuelle est présentée en trois trimestres', async () => {
+  const { token } = (await login(server, 'parent.boboto@eduram.cd')).body;
+  const factures = (await getAvecToken(server, '/api/finances/factures', token)).body;
+  const minerval = factures.find((f) => /minerval/i.test(f.FraisLibelle));
+  assert.equal(minerval.Tranches.length, 3);
+  const total = (champ) => Math.round(minerval.Tranches.reduce((s, t) => s + t[champ] * 100, 0));
+  assert.equal(total('MontantDu'), Math.round(minerval.MontantDu * 100));
+  assert.equal(total('Solde'), Math.round(minerval.Solde * 100));
+  assert.ok(factures.filter((f) => f !== minerval && !/minerval/i.test(f.FraisLibelle)).every((f) => f.Tranches === null));
+});
+
+test('tableau de bord : un parent peut le limiter à un de ses enfants', async () => {
+  const { token } = (await login(server, 'parent.boboto@eduram.cd')).body;
+  const [enfant] = (await getAvecToken(server, '/api/parents/mes-enfants', token)).body;
+  const cles = async (id) =>
+    (await getAvecToken(server, `/api/etablissements/tableau-de-bord?eleveId=${id}`, token)).body.indicateurs.map((i) => i.cle);
+  assert.deepEqual(await cles(enfant.Id), ['devoirs', 'absences', 'solde']);
+  assert.deepEqual(await cles(999999), ['enfants'], 'l’enfant d’un autre ne donne rien');
+});

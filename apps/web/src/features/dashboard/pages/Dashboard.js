@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { presencesDansAgenda, useEnfant } from '../../../app/providers/EnfantProvider';
 import { useModules } from '../../../app/providers/ModulesProvider';
 import { eduramApi } from '../../../shared/api/eduramApi';
 import {
@@ -53,7 +54,7 @@ const TUILES_COMPLEMENTAIRES = [
   {
     cle: 'mes-enfants',
     libelle: 'Mes enfants',
-    description: 'Rattachement de vos enfants à votre compte par matricule.',
+    description: 'Changer d’enfant, en rattacher un autre ou demander un retrait.',
     route: '/mes-enfants',
     Icon: IconParent,
   },
@@ -68,7 +69,9 @@ const TUILES_COMPLEMENTAIRES = [
 
 function Dashboard() {
   const { utilisateur } = useAuth();
-  const { configuration } = useModules();
+  const { configuration, routeActive } = useModules();
+  const { enfant } = useEnfant();
+  const enfantId = enfant?.id;
   const [infos, setInfos] = useState(null);
   const [erreur, setErreur] = useState('');
   const [indicateurs, setIndicateurs] = useState(null);
@@ -85,7 +88,7 @@ function Dashboard() {
       });
     // Les indicateurs sont un plus : leur échec ne doit pas masquer la page.
     eduramApi
-      .tableauDeBord()
+      .tableauDeBord({ eleveId: enfantId })
       .then((data) => {
         if (!annule) setIndicateurs(data.indicateurs || []);
       })
@@ -95,7 +98,7 @@ function Dashboard() {
     return () => {
       annule = true;
     };
-  }, []);
+  }, [enfantId]);
 
   // Les effectifs de l'école n'intéressent que l'équipe de direction et l'administration.
   const voitEffectifs = ![ROLES.ENSEIGNANT, ROLES.PARENT, ROLES.ELEVE].includes(utilisateur.role);
@@ -105,6 +108,7 @@ function Dashboard() {
   const stats = infos?.stats;
 
   const autorise = (route) => {
+    if (route === '/presences' && presencesDansAgenda(utilisateur.role, routeActive)) return false;
     const permissions = ACCES_ROUTES[route];
     return !permissions || roleAAuMoinsUne(utilisateur.role, permissions);
   };

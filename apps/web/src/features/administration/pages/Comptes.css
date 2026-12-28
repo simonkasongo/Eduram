@@ -80,3 +80,8 @@
   max-width: 420px;
   margin-bottom: 16px;
 }
+
+.comptes-retrait-actions {
+  display: inline-flex;
+  gap: 8px;
+}
