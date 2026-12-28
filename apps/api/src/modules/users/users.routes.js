@@ -9,6 +9,7 @@ import {
   creerParentDepuisEleve,
   creerStaff,
 } from './users.service.js';
+import { ficheEleve, ficheParent, modifierEleve, modifierParent } from './fiches.service.js';
 
 const router = Router();
 router.use(authentifier);
@@ -120,5 +121,29 @@ router.post(
     }
   }
 );
+
+/** Fiches élève et parent : lecture et correction par l'administration. */
+for (const [chemin, lire, modifier] of [
+  ['/eleves/:id', ficheEleve, modifierEleve],
+  ['/parents/:id', ficheParent, modifierParent],
+]) {
+  const acces = exigerPermissions(PERMISSIONS.ELEVES_WRITE, PERMISSIONS.USERS_MANAGE);
+  router.get(chemin, acces, async (req, res, next) => {
+    try {
+      return res.json(await lire(etablissementCible(req), req.params.id));
+    } catch (err) {
+      return next(err);
+    }
+  });
+  router.put(chemin, acces, async (req, res, next) => {
+    try {
+      return res.json(
+        await modifier(etablissementCible(req), req.params.id, req.body || {}, req.utilisateur.id)
+      );
+    } catch (err) {
+      return next(err);
+    }
+  });
+}
 
 export default router;

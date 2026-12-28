@@ -75,3 +75,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+.comptes-recherche {
+  max-width: 420px;
+  margin-bottom: 16px;
+}

@@ -753,3 +753,101 @@ test('agenda : un enseignant n’est jamais dans deux classes au même moment', 
   assert.ok(creneaux.length > 100, 'l’horaire de toute l’école est renvoyé');
   assert.deepEqual(conflits, []);
 });
+
+test('fiches élève et parent : corrigées par le secrétariat, contrôlées avant écriture', async () => {
+  const secretaire = (await login(server, 'secretaire.boboto@eduram.cd')).body.token;
+  const mettre = async (chemin, token, corps) => {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}${chemin}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  const classes = (await getAvecToken(server, '/api/etablissements/classes', secretaire)).body;
+  const id = unique();
+  const telephone = `+24382${id.slice(-7)}`;
+  const emailTuteur = `tuteur.${id}@eduram.cd`;
+  const cree = await postAvecToken(server, '/api/users/eleves', secretaire, {
+    matricule: `FICHE-${id}`,
+    nom: 'Avant',
+    prenom: 'Élève',
+    email: `fiche.${id}@eduram.cd`,
+    classeId: classes[0].Id,
+    tuteur: { nom: 'Tuteur', prenom: 'Avant', telephone, email: emailTuteur, lienParente: 'Père' },
+  });
+  assert.equal(cree.status, 201);
+  const chemin = `/api/users/eleves/${cree.body.utilisateur.Id}`;
+  const compteParent = await postAvecToken(server, '/api/users/parents', secretaire, {
+    eleveId: cree.body.utilisateur.Id,
+  });
+  const cheminParent = `/api/users/parents/${compteParent.body.utilisateur.Id}`;
+
+  const fiche = (await getAvecToken(server, chemin, secretaire)).body;
+  const autreClasse = fiche.Classes.find((c) => c.Id !== fiche.ClasseActuelleId);
+  const corps = {
+    matricule: `FICHE-${id}`,
+    nom: 'Après',
+    prenom: 'Élève',
+    email: `fiche.${id}@eduram.cd`,
+    dateNaissance: '2012-05-04',
+    sexe: 'F',
+    classeId: autreClasse.Id,
+    tuteur: { nom: 'Tuteur', prenom: 'Avant', telephone, email: emailTuteur, lienParente: 'Père' },
+  };
+  const modifie = await mettre(chemin, secretaire, corps);
+  assert.equal(modifie.status, 200, modifie.body.message);
+  assert.equal(modifie.body.Nom, 'Après');
+  assert.equal(modifie.body.DateNaissance, '2012-05-04');
+  assert.equal(modifie.body.ClasseActuelleId, autreClasse.Id);
+
+  // Saisies refusées : rien n'est enregistré, même partiellement.
+  const autre = (await getAvecToken(server, '/api/users?role=eleve', secretaire)).body.find(
+    (e) => e.Id !== fiche.Id
+  );
+  for (const [champs, statut] of [
+    [{ matricule: autre.MatriculeEleve }, 409],
+    [{ email: autre.Email }, 409],
+    [{ telephone }, 409],
+    [{ dateNaissance: '2090-01-01' }, 400],
+    [{ classeId: 999999 }, 400],
+    [{ tuteur: { ...corps.tuteur, telephone: 'abc' } }, 400],
+    [{ nom: ' ' }, 400],
+  ]) {
+    const refus = await mettre(chemin, secretaire, { ...corps, nom: 'Refusé', ...champs });
+    assert.equal(refus.status, statut, JSON.stringify(champs));
+  }
+  assert.equal((await getAvecToken(server, chemin, secretaire)).body.Nom, 'Après');
+
+  // La fiche du parent met à jour le tuteur recopié sur celle de l'enfant.
+  const parent = await mettre(cheminParent, secretaire, {
+    nom: 'Corrigé',
+    prenom: 'Parent',
+    telephone,
+    email: `nouveau.${id}@eduram.cd`,
+    profession: 'Infirmière',
+    enfants: [{ eleveId: fiche.Id, lienParente: 'Mère' }],
+  });
+  assert.equal(parent.status, 200, parent.body.message);
+  assert.equal(parent.body.Enfants[0].LienParente, 'Mère');
+  const apres = (await getAvecToken(server, chemin, secretaire)).body;
+  assert.equal(apres.TuteurNom, 'Corrigé');
+  assert.equal(apres.TuteurEmail, `nouveau.${id}@eduram.cd`);
+  assert.equal(apres.TuteurLienParente, 'Mère');
+
+  // Ni les autres rôles, ni les autres écoles, ni un compte d'un autre type.
+  for (const [email, statut] of [
+    ['prof1.boboto@eduram.cd', 403],
+    ['parent.boboto@eduram.cd', 403],
+    ['econome.boboto@eduram.cd', 403],
+    ['directeur.malula@eduram.cd', 404],
+  ]) {
+    const { token } = (await login(server, email)).body;
+    assert.equal((await getAvecToken(server, chemin, token)).status, statut, email);
+    assert.equal((await mettre(cheminParent, token, {})).status, statut, email);
+  }
+  assert.equal(
+    (await getAvecToken(server, `/api/users/eleves/${compteParent.body.utilisateur.Id}`, secretaire)).status,
+    404
+  );
+});

@@ -60,6 +60,12 @@ export const eduramApi = {
       apiFetch('/users/enseignants', { method: 'POST', body: JSON.stringify(payload) }),
     creerParent: (payload) =>
       apiFetch('/users/parents', { method: 'POST', body: JSON.stringify(payload) }),
+    ficheEleve: (id) => apiFetch(`/users/eleves/${id}`),
+    modifierEleve: (id, payload) =>
+      apiFetch(`/users/eleves/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+    ficheParent: (id) => apiFetch(`/users/parents/${id}`),
+    modifierParent: (id, payload) =>
+      apiFetch(`/users/parents/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
     creerStaff: (payload) =>
       apiFetch('/users/staff', { method: 'POST', body: JSON.stringify(payload) }),
   },

@@ -13,13 +13,23 @@ import {
   Button,
   DataTable,
   EmptyState,
+  Field,
+  Input,
   LoadingState,
   PageHeader,
   Tabs,
   tabPanelProps,
+  useToast,
 } from '../../../shared/components/ui';
 import { IconEleves } from '../../../shared/components/icons/Icons';
+import FicheCompte from '../components/FicheCompte';
 import './Comptes.css';
+
+const sansAccents = (texte) =>
+  String(texte || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 const ONGLETS = [
   { id: 'liste', label: 'Comptes' },
@@ -39,6 +49,9 @@ function Comptes() {
   const [erreur, setErreur] = useState('');
   const [succes, setSucces] = useState(null);
   const [chargement, setChargement] = useState(true);
+  const [recherche, setRecherche] = useState('');
+  const [ficheOuverte, setFicheOuverte] = useState(null);
+  const toast = useToast();
 
   const peutStaff = roleAPermission(utilisateur.role, PERMISSIONS.USERS_MANAGE);
   const peutEleves = roleAPermission(utilisateur.role, PERMISSIONS.ELEVES_WRITE) || peutStaff;
@@ -81,6 +94,32 @@ function Comptes() {
     charger();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const comptesAffiches = useMemo(() => {
+    const mots = sansAccents(recherche).split(/\s+/).filter(Boolean);
+    if (mots.length === 0) return comptes;
+    return comptes.filter((u) => {
+      const contenu = sansAccents(
+        [
+          LIBELLES_ROLES[u.Role],
+          u.Prenom,
+          u.Postnom,
+          u.Nom,
+          u.Email,
+          u.MatriculeEleve,
+          u.MatriculeEnseignant,
+          u.ClasseNom,
+        ].join(' ')
+      );
+      return mots.every((mot) => contenu.includes(mot));
+    });
+  }, [comptes, recherche]);
+
+  const apresModification = async (nom) => {
+    setFicheOuverte(null);
+    toast.success(`Fiche de ${nom} mise à jour.`);
+    await charger();
+  };
 
   const apresCreation = async (reponse) => {
     setSucces({
@@ -142,40 +181,72 @@ function Comptes() {
             {chargement ? (
               <LoadingState label="Chargement des comptes…" variant="table" />
             ) : (
-              <DataTable
-                caption="Comptes de l’établissement"
-                rowKey="Id"
-                rows={comptes}
-                pageSize={25}
-                columns={[
-                  { key: 'role', header: 'Rôle', render: (u) => LIBELLES_ROLES[u.Role] || u.Role },
-                  {
-                    key: 'nom',
-                    header: 'Nom',
-                    primary: true,
-                    render: (u) => [u.Prenom, u.Postnom, u.Nom].filter(Boolean).join(' '),
-                  },
-                  { key: 'Email', header: 'E-mail' },
-                  {
-                    key: 'detail',
-                    header: 'Détail',
-                    render: (u) =>
-                      u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '-',
-                  },
-                ]}
-                empty={
-                  <EmptyState
-                    icon={<IconEleves size={26} />}
-                    title="Aucun compte pour le moment"
-                    description="Commencez par inscrire un élève ou un enseignant."
-                    action={
-                      ongletsVisibles.some((o) => o.id === 'eleve') && (
-                        <Button onClick={() => setOnglet('eleve')}>Inscrire un élève</Button>
-                      )
-                    }
-                  />
-                }
-              />
+              <>
+                {comptes.length > 0 && (
+                  <Field label="Rechercher un compte" className="comptes-recherche">
+                    <Input
+                      type="search"
+                      value={recherche}
+                      onChange={(e) => setRecherche(e.target.value)}
+                      placeholder="Nom, e-mail, matricule, classe ou rôle"
+                    />
+                  </Field>
+                )}
+                <DataTable
+                  caption="Comptes de l’établissement"
+                  rowKey="Id"
+                  rows={comptesAffiches}
+                  pageSize={25}
+                  columns={[
+                    { key: 'role', header: 'Rôle', render: (u) => LIBELLES_ROLES[u.Role] || u.Role },
+                    {
+                      key: 'nom',
+                      header: 'Nom',
+                      primary: true,
+                      render: (u) => [u.Prenom, u.Postnom, u.Nom].filter(Boolean).join(' '),
+                    },
+                    { key: 'Email', header: 'E-mail' },
+                    {
+                      key: 'detail',
+                      header: 'Détail',
+                      render: (u) =>
+                        u.MatriculeEleve || u.MatriculeEnseignant || u.ClasseNom || '-',
+                    },
+                    peutEleves && {
+                      key: 'actions',
+                      header: <span className="ui-visuellement-cache">Actions</span>,
+                      align: 'right',
+                      render: (u) =>
+                        [ROLES.ELEVE, ROLES.PARENT].includes(u.Role) ? (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setFicheOuverte(u)}
+                            aria-label={`Modifier la fiche de ${[u.Prenom, u.Nom].filter(Boolean).join(' ')}`}
+                          >
+                            Modifier
+                          </Button>
+                        ) : null,
+                    },
+                  ].filter(Boolean)}
+                  empty={
+                    comptes.length > 0 ? (
+                      <EmptyState compact title="Aucun compte ne correspond à cette recherche" />
+                    ) : (
+                      <EmptyState
+                        icon={<IconEleves size={26} />}
+                        title="Aucun compte pour le moment"
+                        description="Commencez par inscrire un élève ou un enseignant."
+                        action={
+                          ongletsVisibles.some((o) => o.id === 'eleve') && (
+                            <Button onClick={() => setOnglet('eleve')}>Inscrire un élève</Button>
+                          )
+                        }
+                      />
+                    )
+                  }
+                />
+              </>
             )}
           </section>
         )}
@@ -195,6 +266,14 @@ function Comptes() {
         )}
         {onglet === 'staff' && <FormStaff onSucces={apresCreation} onErreur={gererErreur} />}
       </div>
+
+      {ficheOuverte && (
+        <FicheCompte
+          compte={ficheOuverte}
+          onFermer={() => setFicheOuverte(null)}
+          onEnregistre={apresModification}
+        />
+      )}
     </div>
   );
 }
